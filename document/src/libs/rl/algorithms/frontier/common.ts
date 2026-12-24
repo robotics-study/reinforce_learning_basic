@@ -106,22 +106,10 @@ export function clone(lm: TinyLM, rng: Rng): TinyLM {
     return out
 }
 
-// PPO's per-sample objective min(ratio * A, clip(ratio) * A), to be maximized.
-export function clippedObjective(logP: Tensor, old: Tensor, adv: Tensor, clip: number): Tensor {
-    const ratio = logP.sub(old).exp()
-    return ratio.mul(adv).minimum(ratio.clip(1 - clip, 1 + clip).mul(adv))
-}
-
 export const sum = (x: ArrayLike<number>): number => {
     let total = 0
     for (let i = 0; i < x.length; i++) total += x[i]
     return total
-}
-
-export function standardized(x: number[]): number[] {
-    const mean = sum(x) / x.length
-    const std = Math.sqrt(sum(x.map((v) => (v - mean) ** 2)) / x.length)
-    return x.map((v) => (v - mean) / (std + 1e-8))
 }
 
 // --- the toy language of the preference pages (rlhf, dpo) -------------------------------

@@ -18,17 +18,16 @@ from rl.frontier.common import (
     TinyLM,
     TokenBatch,
     Tokens,
-    clipped_objective,
     clone,
     corpus_sentence,
     fit_corpus,
     generate,
     padded,
     preference_pairs,
-    standardized,
     true_score,
 )
 from rl.nn.layers import MLP
+from rl.nn.objectives import clipped_objective, standardized
 from rl.nn.optim import Adam
 from rl.nn.tensor import Tensor
 

@@ -7,7 +7,8 @@ import {NOMINAL, Physics, VariableCartPole} from "../../envs/variable_cartpole"
 import {MLP} from "../../nn/layers"
 import {Adam} from "../../nn/optim"
 import {noGrad, Tensor} from "../../nn/tensor"
-import {clippedObjective, standardized, sum} from "./common"
+import {sum} from "./common"
+import {clippedObjective, standardized} from "../../nn/objectives"
 
 type Axis = keyof Physics
 

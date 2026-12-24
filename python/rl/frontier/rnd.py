@@ -16,9 +16,10 @@ from rl.core.frame import Frame, RunContext
 from rl.core.returns import gae
 from rl.core.rng import Rng
 from rl.envs.rooms import CHANNELS, Rooms
-from rl.frontier.common import clipped_objective, log_softmax, standardized
+from rl.frontier.common import log_softmax
 from rl.nn.distributions import categorical_entropy
 from rl.nn.layers import MLP
+from rl.nn.objectives import clipped_objective, standardized
 from rl.nn.optim import Adam
 from rl.nn.tensor import Tensor
 

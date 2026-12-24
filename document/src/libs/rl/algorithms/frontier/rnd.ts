@@ -6,7 +6,8 @@ import {categoricalEntropy} from "../../nn/distributions"
 import {MLP} from "../../nn/layers"
 import {Adam} from "../../nn/optim"
 import {noGrad, Tensor} from "../../nn/tensor"
-import {clippedObjective, standardized, sum} from "./common"
+import {sum} from "./common"
+import {clippedObjective, standardized} from "../../nn/objectives"
 
 // Intrinsic reward for a transition, high when the observation it leads to is novel.
 export class Bonus {

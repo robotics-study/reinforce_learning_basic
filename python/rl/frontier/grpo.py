@@ -13,17 +13,8 @@ import numpy as np
 from rl.core.frame import Frame, RunContext
 from rl.core.params import Params
 from rl.core.rng import Rng
-from rl.frontier.common import (
-    END,
-    TinyLM,
-    TokenBatch,
-    Tokens,
-    clipped_objective,
-    clone,
-    fit_corpus,
-    generate,
-    padded,
-)
+from rl.frontier.common import END, TinyLM, TokenBatch, Tokens, clone, fit_corpus, generate, padded
+from rl.nn.objectives import clipped_objective
 from rl.nn.optim import Adam
 from rl.nn.tensor import Tensor
 

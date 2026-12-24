@@ -8,7 +8,6 @@ from rl.frontier.common import (
     TinyLM,
     TokenBatch,
     annotate,
-    clipped_objective,
     clone,
     corpus_sentence,
     fit_corpus,
@@ -16,9 +15,9 @@ from rl.frontier.common import (
     is_grammatical,
     log_softmax,
     padded,
-    standardized,
     true_score,
 )
+from rl.nn.objectives import clipped_objective, standardized
 from rl.nn.tensor import Tensor
 
 THE, ROBOT, MOVES, FAST, SAFELY, PLEASE = 1, 2, 4, 7, 9, 10

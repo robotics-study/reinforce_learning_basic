@@ -5,9 +5,9 @@ import {MLP} from "../../nn/layers"
 import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
 import {
-    clippedObjective, clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, standardized, sum,
-    TinyLM, TokenBatch, Tokens, trueScore, WORDS,
+    clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, sum, TinyLM, TokenBatch, Tokens, trueScore, WORDS,
 } from "./common"
+import {clippedObjective, standardized} from "../../nn/objectives"
 
 const SHOWN = 8     // strings sent to the scene
 

@@ -127,19 +127,6 @@ def clone(lm: TinyLM, rng: Rng) -> TinyLM:
     return out
 
 
-def clipped_objective(log_p: Tensor, old: np.ndarray, adv: np.ndarray, clip: float) -> Tensor:
-    """PPO's per-sample objective min(ratio * A, clip(ratio) * A), to be maximized."""
-    ratio = log_p.sub(Tensor(old)).exp()
-    a = Tensor(adv)
-    return ratio.mul(a).minimum(ratio.clip(1.0 - clip, 1.0 + clip).mul(a))
-
-
-def standardized(x: Sequence[float]) -> np.ndarray:
-    a = np.asarray(x, dtype=np.float64)
-    out: np.ndarray = (a - a.mean()) / (a.std() + 1e-8)
-    return out
-
-
 # --- the toy language of the preference pages (rlhf, dpo) ---------------------------------
 WORDS = ["<end>", "the", "robot", "arm", "moves", "stops", "now", "fast", "slowly", "safely",
          "please"]

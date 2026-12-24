@@ -3,7 +3,8 @@ import {Params} from "../../core/params"
 import {Rng} from "../../core/rng"
 import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
-import {clippedObjective, clone, END, fitCorpus, generate, padded, sum, TinyLM, TokenBatch, Tokens} from "./common"
+import {clone, END, fitCorpus, generate, padded, sum, TinyLM, TokenBatch, Tokens} from "./common"
+import {clippedObjective} from "../../nn/objectives"
 
 // Token 0 ends a string, tokens 1 to 10 are the digits 0 to 9.
 const PLUS = 11
