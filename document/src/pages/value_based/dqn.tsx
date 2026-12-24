@@ -32,14 +32,14 @@ const DqnPage = () => {
                     dozens of Atari games from pixels. Here a smaller version learns to balance a pole in your browser.
                 </p>}
                 ko={<p>
-                    Q-learning의 표를 신경망으로 바꾸는 것은 작은 변화처럼 보이지만, 예전에는 잘 되지 않았다. 가치가 진동하거나 끝없이
+                    Q-learning의 표를 신경망으로 바꾸는 것은 작은 변화처럼 보이지만, 예전에는 잘 되지 않았다. value가 진동하거나 끝없이
                     커졌다. Deep Q-Network(Mnih et al., 2013, 2015)는 Q-learning의 갱신식을 그대로 두고 장치 두 개를 더했다. replay
                     buffer와 target network다. 이 둘 덕분에 같은 구조의 신경망이 화면 픽셀만 보고 Atari 게임 수십 개를 배웠다. 여기서는
                     작은 DQN이 브라우저 안에서 막대 세우기를 배운다.
                 </p>}
             />
 
-            <h2>{t("Approximating Q with a Neural Network", "신경망으로 Q 근사하기")}</h2>
+            <h2>{t("Approximating Q with a Neural Network", "Neural Network로 Q 근사하기")}</h2>
             <T
                 en={<>
                     <p>
@@ -68,7 +68,7 @@ const DqnPage = () => {
                     <p>
                         cart-pole의 상태는 위치, 속도, 각도, 각속도의 실수 네 개다. 이런 상태를 표에 모두 적을 수는 없다. 신경망{" "}
                         <InlineMath math="Q(s, \cdot\,; \theta)"/>는 상태를 받아 행동마다 값을 하나씩 내놓는다. 그래서 순전파 한 번이면
-                        최댓값을 구할 수 있다. 학습은 Q-learning의 목표값을 맞히는 회귀 문제가 된다.
+                        최댓값을 구할 수 있다. 학습은 Q-learning의 target을 맞히는 회귀 문제가 된다.
                     </p>
                     <BlockMath math="\begin{gathered} L(\theta) = \mathbb{E}_{(s,a,r,s',d) \sim D}\big[\,\ell\big(Q(s,a;\theta) - y\big)\,\big] \\[4pt] y = r + \gamma\,(1 - d)\,\max_{a'} Q(s', a'; \theta^-) \end{gathered}"/>
                     <Terms items={[
@@ -76,9 +76,9 @@ const DqnPage = () => {
                         ["\\theta^-", <><strong>새로 추가된 항</strong>. target network의 가중치. <InlineMath math="\theta"/>의 예전 사본이다</>],
                         ["D", <><strong>새로 추가된 항</strong>. 지난 전이를 모아 둔 replay buffer</>],
                         ["d", "s'에서 episode가 정말로 끝났으면 1, 아니면 0"],
-                        ["y", "회귀의 목표값. 미분할 때는 상수로 본다"],
+                        ["y", "회귀의 target. 미분할 때는 상수로 본다"],
                         ["\\ell", "Huber 손실. 0 근처에서는 이차식, 1을 넘으면 일차식이다"],
-                        ["\\gamma", "할인율"],
+                        ["\\gamma", "discount factor"],
                     ]}/>
                     <p>
                         기울기는 <InlineMath math="Q(s,a;\theta)"/>로만 흐르고 <InlineMath math="y"/>로는 흐르지 않는다. TD 학습과 같은
@@ -119,16 +119,73 @@ const DqnPage = () => {
                         이렇게 해도 되는 것은 Q-learning이 off-policy이기 때문이다. 저장된 행동은 예전 정책이 고른 것이다.
                     </p>
                     <p>
-                        <strong>목표값이 신경망과 함께 움직인다.</strong> 이웃한 상태는 가중치를 공유한다. 그래서{" "}
-                        <InlineMath math="Q(s,a)"/>를 올리면 <InlineMath math="Q(s', \cdot)"/>도 올라가고, 그러면 목표값이 올라가는 일이
-                        되풀이된다. <em>target network</em>는 목표값을 계산하는 가중치를 <InlineMath math="C"/>번 갱신하는 동안 고정해 이
-                        고리를 끊는다. 그동안의 학습은 고정된 숫자를 맞히는 평범한 회귀가 되고, 가중치를 복사할 때마다 근사 value iteration을
+                        <strong>target이 신경망과 함께 움직인다.</strong> 이웃한 상태는 가중치를 공유한다. 그래서{" "}
+                        <InlineMath math="Q(s,a)"/>를 올리면 <InlineMath math="Q(s', \cdot)"/>도 올라가고, 그러면 target이 올라가는 일이
+                        되풀이된다. <em>target network</em>는 target을 계산하는 가중치를 <InlineMath math="C"/>번 갱신하는 동안 고정해 이
+                        고리를 끊는다. 그동안의 학습은 고정된 숫자를 맞히는 평범한 회귀가 되고, 가중치를 복사할 때마다 approximate value iteration을
                         한 단계 진행한 셈이 된다.
                     </p>
                     <p>
-                        작지만 중요한 점이 두 가지 더 있다. Huber 손실은 잘못된 목표값 하나가 끼치는 영향을 제한한다. 그리고 시간 제한은
-                        실패가 아니다. episode가 200스텝에서 끊겨도 막대는 아직 서 있으므로 목표값에 bootstrap 항을 남겨야 한다. 정말로
+                        작지만 중요한 점이 두 가지 더 있다. Huber 손실은 잘못된 target 하나가 끼치는 영향을 제한한다. 그리고 시간 제한은
+                        실패가 아니다. episode가 200스텝에서 끊겨도 막대는 아직 서 있으므로 target에 bootstrap 항을 남겨야 한다. 정말로
                         넘어졌을 때만 <InlineMath math="d = 1"/>이다.
+                    </p>
+                </>}
+            />
+
+            <h2>{t("Reward and Input Scale", "보상과 입력의 크기")}</h2>
+            <T
+                en={<>
+                    <p>
+                        Cart-pole is usually posed with a reward of 1 per step. This engine learns from a different signal, 0 per
+                        step and <InlineMath math="-1"/> on a fall. If a policy falls after <InlineMath math="N"/> steps, its value
+                        under the two rewards is
+                    </p>
+                    <BlockMath math="V_{\text{step}} = \frac{1 - \gamma^{N}}{1 - \gamma}, \qquad V_{\text{fall}} = -\gamma^{N-1}, \qquad V_{\text{step}} = \frac{1 + \gamma V_{\text{fall}}}{1 - \gamma}"/>
+                    <Terms items={[
+                        ["N", "number of steps until the pole falls or the cart leaves the track"],
+                        ["V_{\text{step}}", "value when every step pays 1"],
+                        ["V_{\text{fall}}", "value when only a fall is punished, with -1"],
+                        ["\gamma", "discount factor, below 1"],
+                    ]}/>
+                    <p>
+                        The last equation is increasing in <InlineMath math="V_{\text{fall}}"/>, and it is linear, so it also holds
+                        in expectation. Both rewards therefore rank all policies the same way. What differs is what the network has
+                        to learn. A policy that never falls is worth <InlineMath math="1/(1-\gamma) = 100"/> with the first reward
+                        and 0 with the second. The network starts near 0, so in the first case it must raise every output to about
+                        100, a constant that says nothing about which action is better. It can only do so gradually, because with
+                        rewards of 1 the targets grow by at most a factor of <InlineMath math="\gamma"/> plus 1 per weight copy.
+                    </p>
+                    <p>
+                        The inputs are scaled for a similar reason. The pole angle stays within 0.21 rad while the velocities reach
+                        about 3, so the raw angle would hardly move the first layer. The engine multiplies each component by a
+                        constant that brings it to a size near 1.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        cart-pole은 보통 한 스텝마다 보상 1을 준다. 이 엔진은 다른 보상으로 학습한다. 스텝마다 0을 주고 넘어질 때만{" "}
+                        <InlineMath math="-1"/>을 준다. 어떤 정책이 <InlineMath math="N"/>스텝 뒤에 넘어진다면 두 보상에서의 value는
+                        다음과 같다.
+                    </p>
+                    <BlockMath math="V_{\text{step}} = \frac{1 - \gamma^{N}}{1 - \gamma}, \qquad V_{\text{fall}} = -\gamma^{N-1}, \qquad V_{\text{step}} = \frac{1 + \gamma V_{\text{fall}}}{1 - \gamma}"/>
+                    <Terms items={[
+                        ["N", "막대가 넘어지거나 카트가 트랙을 벗어날 때까지의 스텝 수"],
+                        ["V_{\text{step}}", "매 스텝 1을 줄 때의 value"],
+                        ["V_{\text{fall}}", "넘어질 때만 -1을 줄 때의 value"],
+                        ["\gamma", "discount factor. 1보다 작다"],
+                    ]}/>
+                    <p>
+                        마지막 식은 <InlineMath math="V_{\text{fall}}"/>에 대한 증가함수이고 선형이라 기댓값에서도 성립한다. 따라서 두 보상은
+                        모든 정책의 순위를 똑같이 매긴다. 다른 것은 신경망이 배워야 하는 값이다. 절대 넘어지지 않는 정책의 value는 첫 번째
+                        보상에서 <InlineMath math="1/(1-\gamma) = 100"/>이고 두 번째 보상에서 0이다. 신경망의 출력은 0 근처에서
+                        시작하므로, 첫 번째 보상을 쓰면 모든 출력을 100 가까이 끌어올려야 한다. 이 상수는 어느 행동이 나은지에 대해서는
+                        아무것도 알려 주지 않는다. 게다가 가중치를 한 번 복사할 때 target의 최댓값은 <InlineMath math="\gamma"/>배에 1을
+                        더한 만큼까지만 커질 수 있어서 오래 걸린다.
+                    </p>
+                    <p>
+                        입력의 크기도 비슷한 이유로 맞춘다. 막대의 각도는 0.21 rad 안에서 움직이는데 속도는 3 정도까지 커진다. 그대로 넣으면
+                        각도가 첫 layer의 출력을 거의 바꾸지 못한다. 엔진은 성분마다 상수를 곱해 크기를 1 근처로 맞춘다.
                     </p>
                 </>}
             />
@@ -137,9 +194,10 @@ const DqnPage = () => {
             <T
                 en={<ul>
                     <li><strong>No convergence guarantee.</strong> DQN combines function approximation, bootstrapping, and
-                        off-policy data, the deadly triad. Replay and the target network help in practice, but performance can
-                        still collapse after it was good. You can see this in the demo near the end of a long run.</li>
-                    <li><strong>Overestimates</strong>, because it keeps the maximum of Q-learning. Double DQN corrects this.</li>
+                        off-policy data, the deadly triad. Replay and the target network help in practice, but a good policy can
+                        still get worse again during training.</li>
+                    <li><strong>Overestimates</strong>, because it keeps the maximum of Q-learning. In the demo no state is worth
+                        more than 0, yet the mean predicted Q ends slightly above 0. Double DQN reduces this bias.</li>
                     <li><strong>Discrete actions only.</strong> The maximum enumerates the outputs. Continuous actions need DDPG or
                         SAC.</li>
                     <li><strong>Cost per update</strong>: one forward pass of the target network and one forward and backward pass
@@ -147,10 +205,11 @@ const DqnPage = () => {
                         <InlineMath math="O(|D| \cdot \dim s)"/> memory.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>수렴이 보장되지 않는다.</strong> DQN은 함수 근사, bootstrap, off-policy 데이터를 함께 쓴다. 이른바 deadly
-                        triad다. replay와 target network가 실제로 도움이 되지만, 잘하던 정책이 갑자기 무너지는 일은 여전히 생긴다.
-                        데모를 끝까지 돌리면 후반에 이런 모습을 볼 수 있다.</li>
-                    <li><strong>과대평가한다.</strong> Q-learning의 최댓값을 그대로 쓰기 때문이다. Double DQN이 이를 바로잡는다.</li>
+                    <li><strong>수렴이 보장되지 않는다.</strong> DQN은 function approximation, bootstrap, off-policy 데이터를 함께
+                        쓴다. 이른바 deadly triad다. replay buffer와 target network가 실제로 도움이 되지만, 잘하던 정책이 학습 도중에
+                        다시 나빠지는 일은 여전히 생긴다.</li>
+                    <li><strong>Overestimation이 있다.</strong> Q-learning의 max를 그대로 쓰기 때문이다. 데모에서는 어떤 상태의 value도
+                        0을 넘을 수 없는데, 예측한 Q의 평균은 0보다 약간 큰 값에서 끝난다. Double DQN이 이 bias를 줄인다.</li>
                     <li><strong>이산 행동에만 쓸 수 있다.</strong> 출력을 모두 비교해 최댓값을 구하기 때문이다. 연속 행동에는 DDPG나
                         SAC가 필요하다.</li>
                     <li><strong>갱신 한 번의 비용</strong>은 minibatch에 대한 target network의 순전파 한 번과 학습하는 신경망의 순전파,
@@ -180,14 +239,14 @@ const DqnPage = () => {
                         is too large, learning chases stale targets.</li>
                 </ol>}
                 ko={<ol>
-                    <li><InlineMath math="\varepsilon"/>-greedy로 탐색한다. 처음의 가치는 아무 의미가 없으므로{" "}
+                    <li><InlineMath math="\varepsilon"/>-greedy로 탐색한다. 처음의 value는 아무 의미가 없으므로{" "}
                         <InlineMath math="\varepsilon"/>은 1에서 시작해 줄어든다.</li>
                     <li>전이를 저장한다. buffer가 가득 차면 가장 오래된 것을 덮어쓴다.</li>
                     <li>무작위로 꺼낸다. 시간에 따른 상관이 끊어진다.</li>
-                    <li>고정된 가중치로 목표값을 만든다. 시간 제한이 아니라 진짜 종료인지를 확인해야 한다.</li>
+                    <li>고정된 가중치로 target을 만든다. 시간 제한이 아니라 진짜 종료인지를 확인해야 한다.</li>
                     <li>실제로 한 행동의 출력만 고친다. 다른 출력에는 기울기가 가지 않는다.</li>
-                    <li>가중치를 복사한다. <InlineMath math="C"/>가 너무 작으면 가치와 목표값이 서로를 밀어 올리는 고리가 다시 생기고,
-                        너무 크면 낡은 목표값을 좇게 된다.</li>
+                    <li>가중치를 복사한다. <InlineMath math="C"/>가 너무 작으면 value와 target이 서로를 밀어 올리는 고리가 다시 생기고,
+                        너무 크면 낡은 target을 좇게 된다.</li>
                 </ol>}
             />
 
@@ -218,7 +277,7 @@ const DqnPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            가중치 <InlineMath math="w"/> 하나로 두 상태의 가치를 <InlineMath math="V(s) = w"/>,{" "}
+                            가중치 <InlineMath math="w"/> 하나로 두 상태의 value를 <InlineMath math="V(s) = w"/>,{" "}
                             <InlineMath math="V(s') = 2w"/>로 나타내자(Tsitsiklis &amp; Van Roy, 1997). 전이{" "}
                             <InlineMath math="s \to s'"/>의 보상은 0이고, 이 전이만 되풀이해 학습한다. 참값은 0이다. semi-gradient 갱신은
                             다음과 같다.
@@ -227,8 +286,8 @@ const DqnPage = () => {
                         <Terms items={[
                             ["w", "하나뿐인 가중치"],
                             ["\\alpha", "step size"],
-                            ["\\gamma", "할인율"],
-                            ["2w", "다음 상태의 가치. w와 함께 움직인다"],
+                            ["\\gamma", "discount factor"],
+                            ["2w", "다음 상태의 value. w와 함께 움직인다"],
                         ]}/>
                         <p>
                             <InlineMath math="\gamma > \tfrac12"/>이면 곱하는 수가 1보다 크다. 0이 아닌 어떤 값에서 시작해도{" "}
@@ -244,18 +303,34 @@ const DqnPage = () => {
 
             <h2>Demo</h2>
             <T
-                en={<p>
-                    The cart replays the latest episode at real speed, and a perfect episode lasts 200 steps. Expect the return to
-                    climb after roughly 3,000 to 6,000 steps. Then turn off <code>use_replay</code> or <code>use_target</code> and
-                    train again. The old curve stays on the chart, and the difference between runs shows what each part
-                    contributes. One seed proves little, so try several.
-                </p>}
-                ko={<p>
-                    카트는 가장 최근 episode를 실제 속도로 다시 보여 준다. 200스텝을 버티면 만점이다. 대략 3,000~6,000스텝부터 return이
-                    올라간다. 그다음 <code>use_replay</code>나 <code>use_target</code>을 끄고 다시 학습시켜 보자. 이전 곡선이 그래프에
-                    남아 있어서 장치마다 어떤 역할을 하는지 비교할 수 있다. seed 하나의 결과로는 단정하기 어려우니 여러 번 돌려 보는 것이
-                    좋다.
-                </p>}
+                en={<>
+                    <p>
+                        The cart replays the latest episode at real speed, and a perfect episode lasts 200 steps. With the default
+                        settings the average return over the last eighth of the run was about 200 for all ten seeds we tried.
+                    </p>
+                    <ul>
+                        <li>Turn <code>use_target</code> off. The predicted Q exploded and the policy fell within about 10 steps, on
+                            four out of four seeds.</li>
+                        <li>Set <code>reward</code> to <code>step</code>. The return rises and then wanders without settling at 200,
+                            also on four out of four seeds.</li>
+                        <li>Turn <code>use_replay</code> off. On this small task the run still reaches 200. The 64 latest
+                            transitions cover enough of a four-dimensional state, so cart-pole does not show why Atari needed the
+                            buffer.</li>
+                    </ul>
+                </>}
+                ko={<>
+                    <p>
+                        카트는 가장 최근 episode를 실제 속도로 다시 보여 준다. 200스텝을 버티면 만점이다. 기본 설정에서 seed 10개를 돌려
+                        보니 마지막 1/8 구간의 평균 return이 모두 200 정도였다.
+                    </p>
+                    <ul>
+                        <li><code>use_target</code>을 끈다. seed 4개 모두 예측한 Q가 폭발하고, 정책은 10스텝 정도 만에 넘어졌다.</li>
+                        <li><code>reward</code>를 <code>step</code>으로 바꾼다. return이 오르다가 200에 자리 잡지 못하고 오르내린다.
+                            이것도 seed 4개에서 모두 같았다.</li>
+                        <li><code>use_replay</code>를 끈다. 이 작은 과제에서는 그래도 200에 도달한다. 최근 전이 64개만으로도 4차원 상태를
+                            충분히 덮기 때문으로 보인다. Atari에서 replay buffer가 왜 필요했는지는 cart-pole로 확인할 수 없다.</li>
+                    </ul>
+                </>}
             />
             <TrainingLab
                 slug="dqn"
@@ -264,6 +339,7 @@ const DqnPage = () => {
                 controls={[
                     {name: "use_replay", values: [true, false]},
                     {name: "use_target", values: [true, false]},
+                    {name: "reward", values: ["fall", "step"]},
                     {name: "lr", values: [0.0003, 0.001, 0.003]},
                     {name: "target_every", values: [50, 250, 1000]},
                 ]}
@@ -274,8 +350,10 @@ const DqnPage = () => {
                     },
                     {
                         title: {en: "Mean predicted Q", ko: "예측한 Q의 평균"},
-                        series: [{metric: "mean_q", label: {en: "mean Q", ko: "Q 평균"}}],
-                        marks: [{y: 100, label: {en: "true value if the pole never falls", ko: "막대가 끝까지 서 있을 때의 참값"}}],
+                        series: [
+                            {metric: "mean_q", label: {en: "mean Q", ko: "Q 평균"}},
+                            {metric: "perfect_q", label: {en: "value of never falling", ko: "넘어지지 않을 때의 value"}, dashed: true},
+                        ],
                     },
                 ]}
                 scene={({frame}) => <CartPoleScene poses={frame.arrays.poses}/>}

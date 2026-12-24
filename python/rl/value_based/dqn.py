@@ -13,6 +13,14 @@ from rl.nn.layers import MLP, copy_params
 from rl.nn.optim import Adam
 from rl.nn.tensor import Tensor
 
+# Brings position, velocity, angle, and angular velocity to a similar size. The angle that
+# decides everything stays within 0.21 rad, while velocities reach 3.
+OBS_SCALE = [1.0 / 2.4, 0.5, 1.0 / 0.21, 0.5]
+
+
+def scaled(obs: list[float]) -> list[float]:
+    return [x * k for x, k in zip(obs, OBS_SCALE, strict=True)]
+
 
 def huber(error: Tensor) -> Tensor:
     """Mean Huber loss: e^2 / 2 near zero, |e| - 1/2 beyond 1 (DQN's error clipping)."""
@@ -31,7 +39,11 @@ def run(ctx: RunContext) -> Iterator[Frame]:
     buffer = ReplayBuffer(p.i("buffer"), env.obs_dim, 1)
     batch_size, gamma = p.i("batch"), p.f("gamma")
 
-    obs = env.reset(rng)
+    # Value of a policy that never falls, the reference for the learned values.
+    fall_only = p.s("reward") == "fall"
+    perfect_q = 0.0 if fall_only or gamma == 1.0 else 1.0 / (1.0 - gamma)
+
+    obs = scaled(env.reset(rng))
     ret, updates, loss, mean_q = 0.0, 0, 0.0, 0.0
     poses = env.pose()
     for step in range(1, p.i("steps") + 1):
@@ -41,8 +53,10 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         else:
             action = int(np.argmax(q_net.predict([obs])[0]))
         out = env.step([float(action)])
-        slot = buffer.add(obs, [float(action)], out.reward, out.obs, out.terminated)
-        obs = out.obs
+        reward = (-1.0 if out.terminated else 0.0) if fall_only else out.reward
+        next_obs = scaled(out.obs)
+        slot = buffer.add(obs, [float(action)], reward, next_obs, out.terminated)
+        obs = next_obs
         ret += out.reward
         poses += env.pose()
 
@@ -57,6 +71,8 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             y = batch.rew + gamma * (1.0 - batch.done) * best_next
             q = q_net(Tensor(batch.obs)).gather([int(a) for a in batch.act[:, 0]])
             objective = huber(q.sub(Tensor(y)))
+            if p.b("lr_decay"):
+                opt.lr = p.f("lr") * (1.0 - step / p.i("steps"))
             opt.step(objective)
             loss, mean_q = objective.item(), float(q.data.mean())
             updates += 1
@@ -66,8 +82,11 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         if out.over:
             yield Frame(
                 t=step,
-                metrics={"return": ret, "epsilon": epsilon, "loss": loss, "mean_q": mean_q},
+                metrics={
+                    "return": ret, "epsilon": epsilon, "loss": loss,
+                    "mean_q": mean_q, "perfect_q": perfect_q,
+                },
                 arrays={"poses": poses},
             )
-            obs, ret = env.reset(rng), 0.0
+            obs, ret = scaled(env.reset(rng)), 0.0
             poses = env.pose()

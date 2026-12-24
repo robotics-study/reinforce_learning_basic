@@ -1,15 +1,17 @@
 {
   "params": [
-    {"name": "steps", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "environment steps"},
+    {"name": "steps", "type": "int", "default": 30000, "min": 100, "max": 200000, "desc": "environment steps"},
     {"name": "hidden", "type": "int", "default": 64, "min": 4, "max": 256, "desc": "units per hidden layer"},
     {"name": "lr", "type": "float", "default": 0.001, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
     {"name": "gamma", "type": "float", "default": 0.99, "min": 0.0, "max": 1.0, "desc": "discount factor"},
     {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 512, "desc": "transitions per update"},
-    {"name": "buffer", "type": "int", "default": 10000, "min": 100, "max": 200000, "desc": "replay capacity"},
+    {"name": "reward", "type": "str", "default": "fall", "choices": ["fall", "step"], "desc": "learn from -1 on a fall, or from +1 on every step"},
+    {"name": "lr_decay", "type": "bool", "default": true, "desc": "decrease the step size linearly to 0"},
+    {"name": "buffer", "type": "int", "default": 30000, "min": 100, "max": 200000, "desc": "replay capacity"},
     {"name": "warmup", "type": "int", "default": 500, "min": 1, "max": 50000, "desc": "steps before the first update"},
     {"name": "train_every", "type": "int", "default": 2, "min": 1, "max": 100, "desc": "environment steps per update"},
-    {"name": "target_every", "type": "int", "default": 250, "min": 1, "max": 10000, "desc": "updates between target network copies"},
-    {"name": "eps_end", "type": "float", "default": 0.05, "min": 0.0, "max": 1.0, "desc": "final exploration rate"},
+    {"name": "target_every", "type": "int", "default": 50, "min": 1, "max": 10000, "desc": "updates between target network copies"},
+    {"name": "eps_end", "type": "float", "default": 0.02, "min": 0.0, "max": 1.0, "desc": "final exploration rate"},
     {"name": "eps_decay", "type": "int", "default": 4000, "min": 1, "max": 200000, "desc": "steps over which epsilon falls from 1"},
     {"name": "use_replay", "type": "bool", "default": true, "desc": "sample from the replay buffer instead of the latest transitions"},
     {"name": "use_target", "type": "bool", "default": true, "desc": "bootstrap from a frozen copy of the network"}

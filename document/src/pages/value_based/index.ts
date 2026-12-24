@@ -26,12 +26,13 @@ const section: ISection = {
                 en: "Q-learning with a neural network. A replay buffer decorrelates the samples, and a target " +
                     "network keeps the regression target still.",
                 ko: "신경망을 쓰는 Q-learning. replay buffer가 표본 사이의 상관을 끊고, target network가 회귀의 " +
-                    "목표값을 붙잡아 둔다.",
+                    "target을 붙잡아 둔다.",
             },
             contents: lazy(() => import("./dqn")),
             sections: [
-                {en: "Approximating Q with a Neural Network", ko: "신경망으로 Q 근사하기"},
+                {en: "Approximating Q with a Neural Network", ko: "Neural Network로 Q 근사하기"},
                 {en: "Replay Buffer and Target Network", ko: "Replay buffer와 target network"},
+                {en: "Reward and Input Scale", ko: "보상과 입력의 크기"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},

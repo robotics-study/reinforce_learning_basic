@@ -17,10 +17,18 @@ def test_huber_loss_and_gradient() -> None:
 
 
 def test_learns_to_balance(train: Train) -> None:
-    returns = [f.metrics["return"] for f in train("dqn", steps=12000)]
+    frames = train("dqn", steps=12000)
+    returns = [f.metrics["return"] for f in frames]
     assert np.mean(returns[:20]) < 40
-    assert np.mean(returns[-10:]) > 120
+    # The end of the run counts, not the best moment of it.
+    assert np.mean(returns[-10:]) > 170
+    assert abs(frames[-1].metrics["mean_q"]) < 1.0  # a policy that never falls is worth 0
 
 
 def test_ablation_switches_run(train: Train) -> None:
-    assert train("dqn", steps=800, use_replay=False, use_target=False)
+    assert train("dqn", steps=800, use_replay=False, use_target=False, lr_decay=False)
+
+
+def test_reward_choice_sets_the_reference_value(train: Train) -> None:
+    assert train("dqn", frames=1)[0].metrics["perfect_q"] == 0.0
+    assert np.isclose(train("dqn", frames=1, reward="step")[0].metrics["perfect_q"], 100.0)
