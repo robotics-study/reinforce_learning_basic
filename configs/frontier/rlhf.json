@@ -1,0 +1,21 @@
+{
+  "params": [
+    {"name": "iters", "type": "int", "default": 150, "min": 1, "max": 1000, "desc": "PPO iterations"},
+    {"name": "beta", "type": "float", "default": 1.0, "min": 0.0, "max": 10.0, "desc": "weight of the KL penalty that holds the policy near the reference"},
+    {"name": "pairs", "type": "int", "default": 2000, "min": 2, "max": 5000, "desc": "comparisons labelled by the annotator"},
+    {"name": "rm_steps", "type": "int", "default": 300, "min": 1, "max": 5000, "desc": "updates of the reward model"},
+    {"name": "rm_hidden", "type": "int", "default": 16, "min": 1, "max": 128, "desc": "hidden units of the reward model"},
+    {"name": "rm_lr", "type": "float", "default": 0.01, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the reward model"},
+    {"name": "batch", "type": "int", "default": 64, "min": 2, "max": 512, "desc": "strings sampled per iteration"},
+    {"name": "epochs", "type": "int", "default": 4, "min": 1, "max": 20, "desc": "passes over each batch"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the policy and the critic"},
+    {"name": "clip", "type": "float", "default": 0.2, "min": 0.01, "max": 1.0, "desc": "PPO clip range"},
+    {"name": "lam", "type": "float", "default": 0.95, "min": 0.0, "max": 1.0, "desc": "GAE decay"},
+    {"name": "pretrain_steps", "type": "int", "default": 400, "min": 1, "max": 5000, "desc": "supervised updates that build the reference model"},
+    {"name": "window", "type": "int", "default": 5, "min": 1, "max": 16, "desc": "tokens of context"},
+    {"name": "embed", "type": "int", "default": 8, "min": 1, "max": 64, "desc": "embedding size"},
+    {"name": "hidden", "type": "int", "default": 48, "min": 4, "max": 256, "desc": "hidden units of the language model"},
+    {"name": "max_new", "type": "int", "default": 10, "min": 2, "max": 32, "desc": "longest string"}
+  ],
+  "golden": {"frames": 6, "overrides": {"pretrain_steps": 30, "pairs": 40, "rm_steps": 20, "batch": 16, "hidden": 12}}
+}

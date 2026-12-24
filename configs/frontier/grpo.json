@@ -1,0 +1,20 @@
+{
+  "params": [
+    {"name": "iters", "type": "int", "default": 400, "min": 1, "max": 5000, "desc": "GRPO iterations"},
+    {"name": "group", "type": "int", "default": 8, "min": 2, "max": 128, "desc": "answers sampled per question"},
+    {"name": "questions", "type": "int", "default": 16, "min": 1, "max": 100, "desc": "questions per iteration"},
+    {"name": "baseline", "type": "str", "default": "group", "choices": ["group", "batch", "none"], "desc": "what is subtracted from the reward"},
+    {"name": "scale_std", "type": "bool", "default": true, "desc": "divide by the standard deviation of the rewards"},
+    {"name": "beta", "type": "float", "default": 0.04, "min": 0.0, "max": 10.0, "desc": "weight of the KL penalty toward the base model"},
+    {"name": "epochs", "type": "int", "default": 2, "min": 1, "max": 20, "desc": "passes over each batch"},
+    {"name": "clip", "type": "float", "default": 0.2, "min": 0.01, "max": 1.0, "desc": "clip range of the probability ratio"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
+    {"name": "easy_rate", "type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "desc": "share of correct answers in the pretraining data, sums below 10"},
+    {"name": "hard_rate", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "share of correct answers in the pretraining data, sums of 10 and more"},
+    {"name": "held_out", "type": "int", "default": 20, "min": 0, "max": 90, "desc": "questions never used by GRPO"},
+    {"name": "pretrain_steps", "type": "int", "default": 1500, "min": 1, "max": 10000, "desc": "supervised updates that build the base model"},
+    {"name": "embed", "type": "int", "default": 8, "min": 1, "max": 64, "desc": "embedding size"},
+    {"name": "hidden", "type": "int", "default": 64, "min": 4, "max": 256, "desc": "hidden units"}
+  ],
+  "golden": {"frames": 8, "overrides": {"pretrain_steps": 40, "hidden": 16, "group": 4, "questions": 6, "easy_rate": 0.9, "hard_rate": 0.9}}
+}

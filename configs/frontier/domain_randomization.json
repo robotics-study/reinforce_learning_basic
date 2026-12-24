@@ -1,0 +1,19 @@
+{
+  "params": [
+    {"name": "axis", "type": "str", "default": "length", "choices": ["length", "force", "delay"], "desc": "physical constant that is uncertain"},
+    {"name": "width", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "desc": "share of the test range that training covers"},
+    {"name": "privileged", "type": "bool", "default": false, "desc": "tell the randomized policy the true constant"},
+    {"name": "iters", "type": "int", "default": 40, "min": 1, "max": 1000, "desc": "PPO iterations"},
+    {"name": "horizon", "type": "int", "default": 1000, "min": 16, "max": 20000, "desc": "environment steps per iteration and policy"},
+    {"name": "epochs", "type": "int", "default": 6, "min": 1, "max": 50, "desc": "passes over each batch"},
+    {"name": "minibatch", "type": "int", "default": 250, "min": 8, "max": 20000, "desc": "steps per gradient update"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
+    {"name": "gamma", "type": "float", "default": 0.99, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "lam", "type": "float", "default": 0.95, "min": 0.0, "max": 1.0, "desc": "GAE decay"},
+    {"name": "clip", "type": "float", "default": 0.2, "min": 0.01, "max": 1.0, "desc": "PPO clip range"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 2, "max": 256, "desc": "units in the hidden layer"},
+    {"name": "eval_every", "type": "int", "default": 2, "min": 1, "max": 100, "desc": "iterations between robustness measurements"},
+    {"name": "eval_episodes", "type": "int", "default": 4, "min": 1, "max": 50, "desc": "test episodes per value of the constant"}
+  ],
+  "golden": {"frames": 5, "overrides": {"horizon": 80, "minibatch": 40, "hidden": 8, "eval_every": 1, "eval_episodes": 1, "axis": "delay", "privileged": true}}
+}

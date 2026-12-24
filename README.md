@@ -47,7 +47,7 @@ where every model trains live in the browser.*
 | tabular | [Sarsa와 Expected Sarsa](https://robotics-study.github.io/reinforce_learning_basic/algo/sarsa) | ✅ | Rummery & Niranjan (Cambridge TR 1994) · van Seijen et al. (ADPRL 2009) |
 | tabular | [Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/q_learning) | ✅ | Watkins & Dayan (Machine Learning 1992) · van Hasselt (NeurIPS 2010) |
 | tabular | [Dyna-Q](https://robotics-study.github.io/reinforce_learning_basic/algo/dyna_q) | ✅ | Sutton (ICML 1990) |
-| value_based | 함수 근사 | 🚧 | |
+| value_based | Function Approximation | 🚧 | |
 | value_based | [Deep Q-Network](https://robotics-study.github.io/reinforce_learning_basic/algo/dqn) | ✅ | Mnih et al. (Nature 2015) |
 | value_based | Double, Dueling, Prioritized | 🚧 | |
 | value_based | Distributional RL | 🚧 | |
@@ -67,11 +67,11 @@ where every model trains live in the browser.*
 | offline | Implicit Q-Learning | 🚧 | |
 | offline | Decision Transformer | 🚧 | |
 | offline | Diffusion Policy | 🚧 | |
-| frontier | 호기심과 RND | 🚧 | |
-| frontier | Domain Randomization | 🚧 | |
-| frontier | RLHF | 🚧 | |
-| frontier | Direct Preference Optimization | 🚧 | |
-| frontier | GRPO와 추론 학습 | 🚧 | |
+| frontier | [Curiosity와 RND](https://robotics-study.github.io/reinforce_learning_basic/algo/rnd) | ✅ | Burda et al. (ICLR 2019) |
+| frontier | [Domain Randomization](https://robotics-study.github.io/reinforce_learning_basic/algo/domain_randomization) | ✅ | Tobin et al. (IROS 2017) |
+| frontier | [RLHF](https://robotics-study.github.io/reinforce_learning_basic/algo/rlhf) | ✅ | Christiano et al. (NeurIPS 2017) · Ouyang et al. (NeurIPS 2022) |
+| frontier | [Direct Preference Optimization](https://robotics-study.github.io/reinforce_learning_basic/algo/dpo) | ✅ | Rafailov et al. (NeurIPS 2023) |
+| frontier | [GRPO와 Reasoning](https://robotics-study.github.io/reinforce_learning_basic/algo/grpo) | ✅ | Shao et al. (arXiv 2024) |
 <!-- status:end -->
 
 ## 🚀 빠른 시작
