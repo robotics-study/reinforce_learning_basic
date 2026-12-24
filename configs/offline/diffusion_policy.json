@@ -1,0 +1,17 @@
+{
+  "params": [
+    {"name": "policy", "type": "str", "default": "diffusion", "choices": ["diffusion", "mse"], "desc": "denoise a random chunk, or regress the chunk with a squared error"},
+    {"name": "horizon", "type": "int", "default": 8, "min": 1, "max": 16, "desc": "actions predicted at once (one chunk)"},
+    {"name": "execute", "type": "int", "default": 4, "min": 1, "max": 16, "desc": "actions executed before the next prediction"},
+    {"name": "levels", "type": "int", "default": 20, "min": 2, "max": 100, "desc": "number of noise levels"},
+    {"name": "demos", "type": "int", "default": 60, "min": 2, "max": 1000, "desc": "expert drives in the dataset"},
+    {"name": "updates", "type": "int", "default": 4000, "min": 1, "max": 100000, "desc": "gradient steps"},
+    {"name": "eval_every", "type": "int", "default": 200, "min": 1, "max": 100000, "desc": "gradient steps between evaluations"},
+    {"name": "hidden", "type": "int", "default": 96, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
+    {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 1024, "desc": "chunks per gradient step"},
+    {"name": "averaging", "type": "float", "default": 0.01, "min": 0.0, "max": 1.0, "desc": "rate of the running average of the weights used for sampling"},
+    {"name": "tests", "type": "int", "default": 20, "min": 1, "max": 200, "desc": "test drives per evaluation"}
+  ],
+  "golden": {"frames": 2, "overrides": {"demos": 4, "updates": 20, "eval_every": 10, "tests": 3, "hidden": 12, "batch": 16, "levels": 5}}
+}

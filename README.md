@@ -58,15 +58,15 @@ where every model trains live in the browser.*
 | continuous | [DDPG](https://robotics-study.github.io/reinforce_learning_basic/algo/ddpg) | ✅ | Lillicrap et al. (ICLR 2016) |
 | continuous | [TD3](https://robotics-study.github.io/reinforce_learning_basic/algo/td3) | ✅ | Fujimoto et al. (ICML 2018) |
 | continuous | [SAC](https://robotics-study.github.io/reinforce_learning_basic/algo/sac) | ✅ | Haarnoja et al. (ICML 2018) |
-| model_based | 학습한 동역학과 MPC | 🚧 | |
+| model_based | Learned Dynamics와 MPC | 🚧 | |
 | model_based | Monte Carlo Tree Search | 🚧 | |
 | model_based | AlphaZero | 🚧 | |
 | model_based | World Model과 Dreamer | 🚧 | |
-| offline | Behavior Cloning과 DAgger | 🚧 | |
-| offline | Conservative Q-Learning | 🚧 | |
-| offline | Implicit Q-Learning | 🚧 | |
-| offline | Decision Transformer | 🚧 | |
-| offline | Diffusion Policy | 🚧 | |
+| offline | [Behavior Cloning과 DAgger](https://robotics-study.github.io/reinforce_learning_basic/algo/behavior_cloning) | ✅ | Pomerleau (NeurIPS 1988) · Ross et al. (AISTATS 2011) |
+| offline | [Conservative Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/cql) | ✅ | Kumar et al. (NeurIPS 2020) |
+| offline | [Implicit Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/iql) | ✅ | Kostrikov et al. (ICLR 2022) |
+| offline | [Decision Transformer](https://robotics-study.github.io/reinforce_learning_basic/algo/decision_transformer) | ✅ | Chen et al. (NeurIPS 2021) |
+| offline | [Diffusion Policy](https://robotics-study.github.io/reinforce_learning_basic/algo/diffusion_policy) | ✅ | Chi et al. (RSS 2023) |
 | frontier | [Curiosity와 RND](https://robotics-study.github.io/reinforce_learning_basic/algo/rnd) | ✅ | Burda et al. (ICLR 2019) |
 | frontier | [Domain Randomization](https://robotics-study.github.io/reinforce_learning_basic/algo/domain_randomization) | ✅ | Tobin et al. (IROS 2017) |
 | frontier | [RLHF](https://robotics-study.github.io/reinforce_learning_basic/algo/rlhf) | ✅ | Christiano et al. (NeurIPS 2017) · Ouyang et al. (NeurIPS 2022) |

@@ -1,0 +1,16 @@
+{
+  "params": [
+    {"name": "shortcut", "type": "bool", "default": true, "desc": "include logs of the short way from S to G"},
+    {"name": "context", "type": "int", "default": 6, "min": 1, "max": 30, "desc": "time steps the model sees, three tokens each"},
+    {"name": "condition", "type": "bool", "default": true, "desc": "feed the return-to-go; off replaces it with zero"},
+    {"name": "episodes", "type": "int", "default": 200, "min": 4, "max": 5000, "desc": "logged walks in the dataset"},
+    {"name": "noise", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "probability of a random move in the logged walks"},
+    {"name": "updates", "type": "int", "default": 1500, "min": 1, "max": 100000, "desc": "gradient steps"},
+    {"name": "eval_every", "type": "int", "default": 25, "min": 1, "max": 100000, "desc": "gradient steps between frames"},
+    {"name": "width", "type": "int", "default": 32, "min": 4, "max": 128, "desc": "size of every token vector"},
+    {"name": "layers", "type": "int", "default": 2, "min": 1, "max": 6, "desc": "transformer blocks"},
+    {"name": "lr", "type": "float", "default": 0.002, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
+    {"name": "batch", "type": "int", "default": 16, "min": 1, "max": 256, "desc": "subsequences per gradient step"}
+  ],
+  "golden": {"frames": 3, "overrides": {"episodes": 10, "updates": 15, "eval_every": 5, "width": 8, "batch": 4, "context": 4}}
+}

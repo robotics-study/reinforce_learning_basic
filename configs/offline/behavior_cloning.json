@@ -1,0 +1,13 @@
+{
+  "params": [
+    {"name": "dagger", "type": "bool", "default": false, "desc": "let the learner drive and label its states with the expert"},
+    {"name": "clearance", "type": "float", "default": 0.12, "min": 0.0, "max": 1.0, "desc": "gap in metres the expert leaves to an obstacle"},
+    {"name": "episodes", "type": "int", "default": 30, "min": 1, "max": 500, "desc": "driven episodes, each labelled by the expert"},
+    {"name": "updates", "type": "int", "default": 300, "min": 1, "max": 5000, "desc": "gradient steps after each episode"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
+    {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 1024, "desc": "states per gradient step"},
+    {"name": "tests", "type": "int", "default": 40, "min": 1, "max": 500, "desc": "fixed start positions used for evaluation"}
+  ],
+  "golden": {"frames": 4, "overrides": {"dagger": true, "updates": 10, "tests": 4, "hidden": 12, "batch": 16}}
+}
