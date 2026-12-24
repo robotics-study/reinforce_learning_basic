@@ -1,0 +1,83 @@
+# reinforce_learning_basic
+
+강화학습 학습 노트. 알고리즘을 numpy만으로 Python에 구현하고, 같은 알고리즘을 TypeScript로 옮겨 문서 사이트에서 **브라우저가 직접 학습**하게 한다. 저장된 결과를 재생하지 않는다.
+
+자매 저장소: [navigation_basic](https://github.com/robotics-study/navigation_basic), [slam_basic](https://github.com/robotics-study/slam_basic), [mrmp_introduction](https://github.com/robotics-study/mrmp_introduction), [modern_robotics](https://github.com/robotics-study/modern_robotics).
+
+## 저장소 구조
+
+```
+configs/<section>/<slug>.json     파라미터 선언과 golden 설정. Python과 브라우저가 같은 파일을 읽는다
+configs/envs/gridworlds.json      격자 지도
+python/rl/core, nn, envs          난수, 파라미터, Frame, replay, 정책 / 자동미분, MLP, Adam / 환경
+python/rl/<section>/<slug>.py     알고리즘. run(ctx) 제너레이터 하나
+python/tests/test_<section>_<slug>.py
+tools/export_golden.py            Python 실행 결과를 document/scripts/golden/<slug>.json으로 저장
+document/src/libs/rl/             위 python/rl의 TypeScript 미러 (algorithms/<section>/<slug>.ts)
+document/src/components/lab/      TrainingLab(실험대), LineChart, scenes(장면)
+document/src/pages/registry.ts    사이트 목차. 페이지 정보는 pages/<section>/index.ts에 있다
+document/src/pages/<section>/     intro.tsx(대분류 소개)와 <slug>.tsx(알고리즘 페이지)
+```
+
+대분류는 `foundations`, `tabular`, `value_based`, `policy_gradient`, `continuous`, `model_based`, `offline`, `frontier`다. 디렉토리 이름은 어디서나 같다.
+
+## 엔진 규칙
+
+- 알고리즘은 `run(ctx)` 하나를 내보내고 볼 만한 시점(episode, sweep, 갱신)마다 `Frame{t, metrics, arrays}`를 낸다. `metrics`는 곡선이 되는 스칼라, `arrays`는 장면이 그리는 1차원 숫자 배열이다. 화면이 필요로 하는 정보는 모두 Frame으로 내보내고, 화면이 알고리즘 내부를 들여다보지 않는다.
+- 난수는 `core/rng`만 쓴다. **두 언어가 난수를 뽑는 순서까지 같아야** 결과가 일치한다. `np.random`, `Math.random`은 금지다.
+- 파라미터는 config에 선언하고 매직 넘버를 코드에 심지 않는다. 배우는 사람이 바꿔 보면 차이가 보이는 것(ablation 스위치 포함)을 파라미터로 만든다.
+- 외부 학습 프레임워크를 쓰지 않는다. Python은 numpy, TypeScript는 의존성 없음.
+- 의존 방향: `core` ← `envs`, `nn` ← 알고리즘. 대분류끼리 서로 import하지 않는다. 둘 이상이 쓰는 코드는 `core`, `nn`, `envs`로 올리고, 한 대분류 안에서만 쓰면 그 대분류의 `common`에 둔다.
+- 시간 제한으로 끊긴 것(`truncated`)과 진짜 종료(`terminated`)를 구분한다. bootstrap을 없애는 것은 진짜 종료뿐이다.
+- 브라우저에서 기본 설정으로 1분 안에 배운 티가 나야 한다. 상태가 작은 환경과 작은 신경망을 쓴다.
+- `python/rl/**`와 `document/src/libs/rl/algorithms/**`는 사이트에 소스로 그대로 노출된다. **주석을 영어로** 쓴다. 나머지 `document/src`의 주석은 한국어다. 주석은 WHY만 적는다.
+
+### 새 알고리즘 추가 순서
+
+1. `configs/<section>/<slug>.json` 작성. `golden`에는 몇 초 안에 끝나는 작은 설정을 둔다.
+2. `python/rl/<section>/<slug>.py` 구현.
+3. 테스트 작성. (a) 정답을 아는 작은 문제나 손으로 계산한 값과 비교, (b) 학습 뒤 성능이 처음보다 분명히 좋아지는지, (c) ablation 스위치가 도는지. 파일별 라인 커버리지 90% 이상.
+4. `document/src/libs/rl/algorithms/<section>/<slug>.ts`로 옮기고 `python tools/export_golden.py <slug>` 뒤 `node document/scripts/check-parity.mjs <slug>`가 통과하는지 확인.
+5. 페이지를 쓰고 `pages/<section>/index.ts`에 `blurb`, `contents`, `sections`를 채운다.
+6. README 표 갱신.
+
+## 페이지 규칙
+
+견본은 `pages/tabular/q_learning.tsx`(표 기반)와 `pages/value_based/dqn.tsx`(심층 학습)다.
+
+- 순서: 도입 문단 → 개념과 유도(h2 한두 개) → Properties and Complexity → The Algorithm → 증명(`Proof`) → Demo → Implementation → References. `index.ts`의 `sections`는 렌더된 h2와 **글자까지 같아야** 한다.
+- 대분류 소개(`intro.tsx`)는 그 갈래가 푸는 문제, 페이지들의 관계, 읽는 데 필요한 배경을 다룬다.
+- **수식**: 모든 `BlockMath` 바로 아래에 `Terms`로 그 수식의 **모든** 기호를 설명한다. 다른 페이지에서 정의한 기호도 다시 적는다. 그 알고리즘이 새로 도입한 항은 "새로 추가된 항"으로 표시한다. 본문 폭(약 720px)을 넘는 식은 `gathered`로 나눈다.
+- **The Algorithm**: 요약 문단 → `Pseudocode`(`# 1`, `# 2` 표시) → 같은 번호의 목록으로 무엇을 왜 하는지 설명. 흔한 실수를 적는다.
+- **증명**: 가정 → 부등식 전개 → 결론의 단계형. 성립하지 않는 보장을 성립한다고 쓰지 않는다.
+- **Demo**: `TrainingLab`을 쓴다. 본문이 "이렇게 해 보면 이렇게 된다"고 쓴 것은 실제로 seed 여러 개로 돌려 확인한 것이어야 한다. 하이퍼파라미터의 뜻은 이론 문단에서 설명하고 Parameters 절은 만들지 않는다.
+- **Implementation**: `?raw`로 저장소 파일을 그대로 `Source`에 넘긴다. 사본 금지.
+- **References**: 원 논문의 DOI나 arXiv 링크. 제목, 저자, 연도가 링크와 맞는지 확인한다.
+
+### 글쓰기 규칙
+
+- `<T en ko>`와 `t(en, ko)`로 두 언어를 쓴다. 한국어는 번역이 아니라 같은 내용을 한국어로 새로 쓴다. 영어 페이지에 한국어가 보이면 안 된다.
+- **AI가 쓴 티가 나는 상투적인 표현 금지.** 제목과 본문, 홈 카드, 메타 설명 모두 해당한다.
+  - "From X to Y", "X에서 Y로", "~부터 ~까지", "~를 한눈에", "~의 여정", "살펴보자", "파헤친다"
+  - 짝을 맞춘 구호("문제 둘, 장치 둘"), "단순한 X가 아니라 Y다", "핵심은 ~이다", "마법", "강력한", "delve", "unlock", "seamless", "powerful", "It's not X, it's Y"
+  - 문단 끝마다 붙는 요약 한 줄, 습관적인 세 개 나열
+  - 제목은 다루는 대상을 그대로 적는다: "Approximating Q with a Neural Network" / "신경망으로 Q 근사하기"
+- 한국어 문장에 em-dash 삽입구와 세미콜론 연결을 쓰지 않는다. 문장을 나눈다.
+- 조사는 앞의 영어나 수식에 붙인다: "DQN은", "`<InlineMath/>`를".
+- replay buffer, target network, on-policy, return, episode 같은 용어는 억지로 번역하지 않는다. Demo, Implementation, References 제목도 영어로 둔다.
+
+## 검증
+
+```bash
+cd python && pip install -e ".[dev]"
+pytest -n auto --cov=rl && ruff check . ../tools && mypy rl
+cd ../document && yarn && yarn typecheck
+python ../tools/export_golden.py && yarn check:parity   # golden 다시 쓰기, 두 엔진 비교
+yarn build                                              # sitemap, 번들, 페이지별 정적 셸
+```
+
+화면은 브라우저에서 실제로 확인한다. 두 언어, 밝은 테마와 어두운 테마, 휴대폰 폭에서 보고 데모를 끝까지 학습시켜 본다.
+
+## Git
+
+- 커밋은 종류별로 나눈다(`feat:`, `docs:`, `fix:`, `chore:`). 머지된 브랜치에 이어서 push하지 않는다.
