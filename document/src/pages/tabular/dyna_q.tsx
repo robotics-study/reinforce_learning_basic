@@ -5,7 +5,7 @@ import Proof from "../../components/Proof";
 import Pseudocode from "../../components/Pseudocode";
 import Source from "../../components/Source";
 import TrainingLab from "../../components/lab/TrainingLab";
-import {GridScene} from "../../components/lab/scenes";
+import {RobotGridScene} from "../../components/lab/scenes";
 import {PathsScene} from "../../components/lab/scenes_tabular";
 import {GridSpec} from "../../libs/rl/envs/gridworld";
 import python from "../../../../python/rl/tabular/dyna_q.py?raw";
@@ -362,7 +362,8 @@ const DynaQPage = () => {
                     },
                 ]}
                 scene={({frame, grid, onToggleWall}) => grid && (
-                    <GridScene grid={grid} q={frame.arrays.q} path={frame.arrays.path} onToggleWall={onToggleWall}/>
+                    <RobotGridScene grid={grid} q={frame.arrays.q} walks={[{states: frame.arrays.path}]}
+                                    onToggleWall={onToggleWall}/>
                 )}
             />
             <T

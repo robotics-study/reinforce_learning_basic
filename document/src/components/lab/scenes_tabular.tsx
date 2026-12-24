@@ -1,9 +1,7 @@
 import {GridSpec} from "../../libs/rl/envs/gridworld"
-import {GridScene} from "./scenes"
+import {RobotGridScene} from "./scenes"
 
 // tabular 페이지에서만 쓰는 장면들.
-
-const CELL = 44     // GridScene의 칸 크기와 같아야 겹쳐 그린 선이 맞는다
 
 // 발산한 학습은 NaN이나 무한대를 낸다. 그림 밖으로 나가지 않게 범위 안으로 자른다.
 const clamp = (v: number, low: number, high: number) => (Number.isNaN(v) ? high : Math.min(high, Math.max(low, v)))
@@ -25,26 +23,13 @@ const Legend = ({items}: {items: Array<{color: string; label: string}>}) => (
     </div>
 )
 
-// 한 지도 위에 여러 방법의 greedy 경로를 겹쳐 그린다. 겹친 구간이 보이도록 조금씩 어긋나게 놓는다.
+// 한 지도 위에서 방법마다 Go2 한 대가 자기 greedy 경로를 걷는다.
 export const PathsScene = ({grid, q, paths, onToggleWall}: {
     grid: GridSpec; q?: number[]; paths: GridPath[]; onToggleWall?: (state: number) => void
 }) => {
-    const width = grid.rows[0].length
-    const height = grid.rows.length
-    const at = (s: number, shift: number) =>
-        `${(s % width + 0.5) * CELL + shift},${(Math.floor(s / width) + 0.5) * CELL + shift}`
     return (
         <div>
-            <div className="relative">
-                <GridScene grid={grid} q={q} onToggleWall={onToggleWall}/>
-                <svg viewBox={`-1 -1 ${width * CELL + 2} ${height * CELL + 2}`} aria-hidden="true"
-                     className="absolute inset-0 w-full h-full" style={{pointerEvents: "none"}}>
-                    {paths.map((p, i) => (
-                        <polyline key={p.label} points={p.states.map((s) => at(s, (i - (paths.length - 1) / 2) * 6)).join(" ")}
-                                  fill="none" stroke={p.color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    ))}
-                </svg>
-            </div>
+            <RobotGridScene grid={grid} q={q} walks={paths} onToggleWall={onToggleWall}/>
             <Legend items={paths}/>
         </div>
     )

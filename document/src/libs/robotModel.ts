@@ -11,12 +11,15 @@ interface Header {
 
 const cache = new Map<string, Promise<ArrayBuffer>>()
 
-const download = (name: string): Promise<ArrayBuffer> => {
+export const robotFile = async (name: string): Promise<Response> => {
     const base = import.meta.env.BASE_URL.replace(/\/$/, "")
-    const file = cache.get(name) ?? fetch(`${base}/robots/${name}.bin`).then((res) => {
-        if (!res.ok) throw new Error(`robots/${name}.bin: HTTP ${res.status}`)
-        return res.arrayBuffer()
-    })
+    const res = await fetch(`${base}/robots/${name}`)
+    if (!res.ok) throw new Error(`robots/${name}: HTTP ${res.status}`)
+    return res
+}
+
+const download = (name: string): Promise<ArrayBuffer> => {
+    const file = cache.get(name) ?? robotFile(`${name}.bin`).then((res) => res.arrayBuffer())
     cache.set(name, file)
     return file
 }

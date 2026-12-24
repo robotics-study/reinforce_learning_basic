@@ -1,7 +1,7 @@
 import {ReactNode} from "react"
 import {useTr} from "../../libs/i18n"
 import {ROOMS} from "../../libs/rl/envs/rooms"
-import {GridScene, heat} from "./scenes"
+import {GridScene, heat, RobotGridScene} from "./scenes"
 
 // frontier 대분류의 장면들. 색은 CSS 변수라 두 테마에 모두 맞는다.
 
@@ -21,7 +21,7 @@ export const ExplorationScene = ({visits, bonus, path, noisyTv}: {
         <div className="grid sm:grid-cols-2 gap-3">
             <div>
                 <Caption>{t("Visits so far (log scale), latest path", "누적 방문 횟수(log), 최근 경로")}</Caption>
-                <GridScene grid={ROOMS} values={visits.map((n) => Math.log1p(n))} path={path} marks={marks} showNumbers={false}/>
+                <RobotGridScene grid={ROOMS} values={visits.map((n) => Math.log1p(n))} walks={[{states: path}]} marks={marks}/>
             </div>
             <div>
                 <Caption>{t("Bonus paid now for leaving each cell", "지금 칸마다 받을 수 있는 보너스")}</Caption>

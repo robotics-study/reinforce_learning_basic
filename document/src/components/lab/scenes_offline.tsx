@@ -2,7 +2,7 @@ import {ReactNode} from "react"
 import {useTr} from "../../libs/i18n"
 import {CROSSING} from "../../libs/rl/algorithms/offline/common"
 import {Pillar} from "../../libs/rl/envs/pillar"
-import {BarScene, GridScene, PointNavScene, Trail} from "./scenes"
+import {BarScene, GridScene, PointNavScene, RobotGridScene, Trail} from "./scenes"
 import {SceneProps} from "./TrainingLab"
 
 // 고정된 데이터에서 배우는 방법들의 장면.
@@ -70,7 +70,7 @@ export const LoggedDrivesScene = ({frame}: SceneProps) => {
 }
 
 export const CrossingValueScene = ({frame}: SceneProps) => (
-    <GridScene grid={CROSSING} values={frame.arrays.values} path={frame.arrays.path}/>
+    <RobotGridScene grid={CROSSING} values={frame.arrays.values} walks={[{states: frame.arrays.path}]}/>
 )
 
 const Panel = ({title, children}: {title: string; children: ReactNode}) => (

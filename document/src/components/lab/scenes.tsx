@@ -1,10 +1,11 @@
-import {CartPole, Pendulum, PointNav} from "../../libs/rl/envs/control"
+import {ComponentType, lazy, Suspense} from "react"
 import {GridSpec, MOVES} from "../../libs/rl/envs/gridworld"
-import {usePlayback} from "./usePlayback"
 
-// 환경을 그리는 SVG 장면들. 색은 CSS 변수라 밝은 테마와 어두운 테마에 자동으로 맞는다.
+export type {Trail} from "./scenes3d"
 
-const mix = (color: string, pct: number) => `color-mix(in srgb, ${color} ${Math.round(pct)}%, var(--bg))`
+// 환경을 그리는 장면들. 색은 CSS 변수라 밝은 테마와 어두운 테마에 자동으로 맞는다.
+
+export const mix = (color: string, pct: number) => `color-mix(in srgb, ${color} ${Math.round(pct)}%, var(--bg))`
 
 // 값 0은 배경색, 양수는 청록, 음수는 주황 쪽으로 진해진다.
 export const heat = (v: number, scale: number): string => {
@@ -96,89 +97,16 @@ export const GridScene = ({
     )
 }
 
-const pairs = (r: number[]) => r.length / 2
-
-// poses: [카트 위치, 막대 각도]의 나열. 방금 끝난 episode를 실제 속도(50 fps)로 재생한다.
-export const CartPoleScene = ({poses}: {poses: number[]}) => {
-    const {current, index} = usePlayback(poses, pairs, 50)
-    const x = 230 + (current[2 * index] ?? 0) * 70
-    const th = current[2 * index + 1] ?? 0
-    const lim = CartPole.X_LIMIT * 70
-    return (
-        <svg viewBox="0 0 460 190" className="w-full h-auto block" role="img" aria-label="cart-pole">
-            <line x1={230 - lim - 26} x2={230 + lim + 26} y1="160" y2="160" stroke="var(--border)" strokeWidth="2"/>
-            {[-1, 1].map((k) => <line key={k} x1={230 + k * lim} x2={230 + k * lim} y1="152" y2="168" stroke="#f43f5e" strokeWidth="2"/>)}
-            <rect x={x - 24} y="140" width="48" height="20" rx="4" fill="var(--accent)"/>
-            <line x1={x} y1="142" x2={x + Math.sin(th) * 110} y2={142 - Math.cos(th) * 110} stroke="var(--accent-2)"
-                  strokeWidth="7" strokeLinecap="round"/>
-            <circle cx={x} cy="142" r="4" fill="var(--bg)"/>
-            <text x="8" y="16" fontSize="11" fill="var(--muted)">{`${index} / ${pairs(current) - 1}`}</text>
-        </svg>
-    )
+// 3D 장면. three.js는 이런 장면이 있는 페이지에서만 받는다. shape은 받는 동안 자리를 잡아 둔다.
+const lazy3d = <P extends object>(pick: (m: typeof import("./scenes3d")) => ComponentType<P>, shape: string) => {
+    const Scene = lazy(async () => ({default: pick(await import("./scenes3d")) as ComponentType<object>}))
+    return (props: P) => <Suspense fallback={<div className={shape}/>}><Scene {...props}/></Suspense>
 }
 
-// poses: [각도, 토크]의 나열 (20 fps). 각도 0이 위쪽이다.
-export const PendulumScene = ({poses}: {poses: number[]}) => {
-    const {current, index} = usePlayback(poses, pairs, 20)
-    const th = current[2 * index] ?? 0
-    const u = (current[2 * index + 1] ?? 0) / Pendulum.MAX_TORQUE
-    const sweep = u * 1.9
-    const arc = `M100 58A42 42 0 0 ${sweep > 0 ? 1 : 0} ${100 + 42 * Math.sin(sweep)} ${100 - 42 * Math.cos(sweep)}`
-    return (
-        <svg viewBox="0 0 200 200" className="w-full h-auto block mx-auto" style={{maxWidth: 300}} role="img" aria-label="pendulum">
-            <circle cx="100" cy="100" r="78" fill="none" stroke="var(--border)" strokeDasharray="3 5"/>
-            <line x1="100" y1="100" x2={100 + Math.sin(th) * 74} y2={100 - Math.cos(th) * 74} stroke="var(--accent)"
-                  strokeWidth="9" strokeLinecap="round"/>
-            {Math.abs(u) > 0.04 && <path d={arc} fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round"/>}
-            <circle cx="100" cy="100" r="4" fill="var(--text)"/>
-        </svg>
-    )
-}
-
-export interface Trail {
-    points: number[]            // x, y가 번갈아 나온다 (m)
-    color?: string
-    opacity?: number
-    dashed?: boolean
-}
-
-// 바닥 지도와 여러 궤적. arrows는 [x, y, dx, dy]의 나열로 정책의 방향장을 그린다.
-export const PointNavScene = ({trails, arrows = []}: {trails: Trail[]; arrows?: number[]}) => {
-    const k = 30
-    const X = (x: number) => x * k
-    const Y = (y: number) => (PointNav.SIZE - y) * k
-    const side = PointNav.SIZE * k
-    return (
-        <svg viewBox={`-2 -2 ${side + 4} ${side + 4}`} className="w-full h-auto block mx-auto" style={{maxWidth: 420}}
-             role="img" aria-label="point robot navigation">
-            <rect x="0" y="0" width={side} height={side} fill="var(--bg)" stroke="var(--border)" strokeWidth="2"/>
-            {PointNav.OBSTACLES.map(([x, y, r]) => (
-                <circle key={`${x},${y}`} cx={X(x)} cy={Y(y)} r={r * k} fill={mix("var(--muted)", 45)}/>
-            ))}
-            <circle cx={X(PointNav.GOAL[0])} cy={Y(PointNav.GOAL[1])} r={PointNav.GOAL_RADIUS * k} fill={mix("#22c55e", 40)}
-                    stroke="#22c55e"/>
-            {Array.from({length: arrows.length / 4}, (_, i) => {
-                const [x, y, dx, dy] = arrows.slice(4 * i, 4 * i + 4)
-                return <line key={i} x1={X(x)} y1={Y(y)} x2={X(x) + dx * 13} y2={Y(y) - dy * 13} stroke="var(--muted)"
-                             strokeWidth="1.4" opacity="0.7"/>
-            })}
-            {trails.map((tr, i) => {
-                const pts = Array.from({length: tr.points.length / 2}, (_, j) => `${X(tr.points[2 * j])},${Y(tr.points[2 * j + 1])}`)
-                const n = tr.points.length
-                const color = tr.color ?? "var(--accent)"
-                return n < 2 ? null : (
-                    <g key={i} opacity={tr.opacity ?? 1}>
-                        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.4" strokeLinejoin="round"
-                                  strokeDasharray={tr.dashed ? "6 4" : undefined}/>
-                        <circle cx={X(tr.points[0])} cy={Y(tr.points[1])} r="3.5" fill={color}/>
-                        <circle cx={X(tr.points[n - 2])} cy={Y(tr.points[n - 1])} r={PointNav.RADIUS * k} fill="none"
-                                stroke={color} strokeWidth="2"/>
-                    </g>
-                )
-            })}
-        </svg>
-    )
-}
+export const CartPoleScene = lazy3d((m) => m.CartPole3D, "aspect-[2/1]")
+export const PendulumScene = lazy3d((m) => m.Pendulum3D, "aspect-square")
+export const PointNavScene = lazy3d((m) => m.PointNav3D, "aspect-[5/4]")
+export const RobotGridScene = lazy3d((m) => m.Grid3D, "aspect-[4/3]")
 
 // 막대 그래프. 확률, action value, 방문 횟수에 쓴다.
 export const BarScene = ({values, labels, highlight, range, marks}: {

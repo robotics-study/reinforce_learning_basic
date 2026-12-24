@@ -5,7 +5,7 @@ import Proof from "../../components/Proof";
 import Pseudocode from "../../components/Pseudocode";
 import Source from "../../components/Source";
 import TrainingLab from "../../components/lab/TrainingLab";
-import {GridScene} from "../../components/lab/scenes";
+import {RobotGridScene} from "../../components/lab/scenes";
 import python from "../../../../python/rl/tabular/q_learning.py?raw";
 import typescript from "../../libs/rl/algorithms/tabular/q_learning.ts?raw";
 
@@ -351,7 +351,8 @@ const QLearningPage = () => {
                     },
                 ]}
                 scene={({frame, grid, onToggleWall}) => grid && (
-                    <GridScene grid={grid} q={frame.arrays.q} path={frame.arrays.path} onToggleWall={onToggleWall}/>
+                    <RobotGridScene grid={grid} q={frame.arrays.q} walks={[{states: frame.arrays.path}]}
+                                    onToggleWall={onToggleWall}/>
                 )}
             />
 
