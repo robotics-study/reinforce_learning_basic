@@ -230,7 +230,7 @@ const SacPage = () => {
                             ["\\alpha", "temperature"],
                         ]}/>
                         <p>
-                            <strong>2단계.</strong> 이전 정책의 soft Bellman equation에서 다음 상태의 가치에 이 부등식을 넣는다. 그 뒤의
+                            <strong>2단계.</strong> 이전 정책의 soft Bellman equation에서 다음 상태의 value에 이 부등식을 넣는다. 그 뒤의
                             상태에도 같은 부등식을 되풀이해 쓴다.
                         </p>
                         <BlockMath math="\begin{gathered} Q^{\pi_{\text{old}}}(s, a) = r + \gamma\, \mathbb{E}_{s'}\big[V^{\pi_{\text{old}}}(s')\big] \\[2pt] \le r + \gamma\, \mathbb{E}_{s'}\, \mathbb{E}_{a' \sim \pi_{\text{new}}}\big[Q^{\pi_{\text{old}}}(s', a') - \alpha \log \pi_{\text{new}}(a' \mid s')\big] \\[2pt] \le \cdots \le Q^{\pi_{\text{new}}}(s, a) \end{gathered}"/>

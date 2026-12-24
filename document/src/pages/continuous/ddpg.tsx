@@ -152,7 +152,7 @@ const DdpgPage = () => {
                         </p>
                         <p>
                             <strong>1단계.</strong> 정책이 deterministic하므로 <InlineMath math="V^\mu(s) = Q^\mu(s, \mu_\theta(s))"/>이다. 한
-                            스텝을 풀어 쓰고 미분한다. 가중치는 행동과 다음 상태의 가치, 두 곳을 통해 영향을 준다.
+                            스텝을 풀어 쓰고 미분한다. 가중치는 행동과 다음 상태의 value, 두 곳을 통해 영향을 준다.
                         </p>
                         <BlockMath math="\begin{gathered} V^\mu(s) = r(s, \mu_\theta(s)) + \gamma \int p(s' \mid s, \mu_\theta(s))\, V^\mu(s')\, ds' \\[4pt] \nabla_\theta V^\mu(s) = \underbrace{\nabla_\theta \mu_\theta(s)\, \nabla_a Q^\mu(s, a)\big|_{a = \mu_\theta(s)}}_{g(s)} + \gamma \int p(s' \mid s, \mu_\theta(s))\, \nabla_\theta V^\mu(s')\, ds' \end{gathered}"/>
                         <Terms items={[
@@ -230,7 +230,7 @@ const DdpgPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        실제 가치 <InlineMath math="Q^\mu"/>는 알 수 없으므로 신경망 <InlineMath math="Q_w"/>로 대신한다. DQN처럼 회귀로
+                        실제 value <InlineMath math="Q^\mu"/>는 알 수 없으므로 신경망 <InlineMath math="Q_w"/>로 대신한다. DQN처럼 회귀로
                         학습하되, 다음 행동에 대한 최댓값 자리에는 target actor의 출력을 넣는다.
                     </p>
                     <BlockMath math="\begin{gathered} y = r + \gamma\,(1 - d)\; Q_{w'}\big(s', \mu_{\theta'}(s')\big) \\[4pt] L(w) = \mathbb{E}_{D}\big[(Q_w(s, a) - y)^2\big], \qquad L(\theta) = -\,\mathbb{E}_{s \sim D}\big[Q_w(s, \mu_\theta(s))\big] \end{gathered}"/>
@@ -330,7 +330,7 @@ const DdpgPage = () => {
                         of choosing an action does not grow exponentially with the number of joints.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>수렴이 보장되지 않는다.</strong> 정리는 실제 가치를 알 때의 정확한 기울기에 관한 것이다. off-policy
+                    <li><strong>수렴이 보장되지 않는다.</strong> 정리는 실제 value를 알 때의 정확한 기울기에 관한 것이다. off-policy
                         데이터로 두 신경망이 서로를 기준 삼아 학습하면 성능이 진동하거나 무너질 수 있다.</li>
                     <li><strong>critic이 overestimation을 일으키는 경향이 있다.</strong> actor는 critic이 지나치게 높게 매긴 행동 쪽으로 움직인다. TD3
                         페이지에서 이 현상을 측정하고 줄인다.</li>

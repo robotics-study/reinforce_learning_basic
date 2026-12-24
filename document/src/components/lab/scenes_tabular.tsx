@@ -57,7 +57,7 @@ export interface ValueLine {
     dashed?: boolean
 }
 
-// 일렬로 놓인 상태의 가치. values의 양 끝은 종료 상태라 그리지 않는다. trace는 아래쪽 막대다.
+// 일렬로 놓인 상태의 value. values의 양 끝은 종료 상태라 그리지 않는다. trace는 아래쪽 막대다.
 export const WalkScene = ({lines, trace, traceLabel}: {
     lines: ValueLine[]; trace?: number[]; traceLabel?: string
 }) => {

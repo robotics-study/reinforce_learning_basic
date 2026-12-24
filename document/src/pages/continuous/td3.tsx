@@ -126,7 +126,7 @@ const Td3Page = () => {
                     ko={<>
                         <p>
                             Fujimoto et al. 4.1절의 논증이다. 현재 가중치에서 critic <InlineMath math="Q_w"/>의 기울기를 정규화해 조금만
-                            움직인 정책을 <InlineMath math="\pi_{\text{approx}}"/>라 하자. 실제 가치 <InlineMath math="Q^\pi"/>의 기울기로
+                            움직인 정책을 <InlineMath math="\pi_{\text{approx}}"/>라 하자. 실제 value <InlineMath math="Q^\pi"/>의 기울기로
                             똑같이 움직인 정책은 <InlineMath math="\pi_{\text{true}}"/>라 하자. 기댓값은 모두 상태에 대한 것이다.
                         </p>
                         <p>
@@ -144,7 +144,7 @@ const Td3Page = () => {
                             ["Q_w", "학습한 critic"],
                             ["Q^\\pi", "갱신하기 전 정책의 참 action value"],
                             ["\\pi_{\\text{approx}}", "학습한 critic을 따라 움직인 정책. DDPG가 실제로 얻는 정책이다"],
-                            ["\\pi_{\\text{true}}", "실제 가치를 따라 움직인 정책. 실제로는 알 수 없다"],
+                            ["\\pi_{\\text{true}}", "실제 value를 따라 움직인 정책. 실제로는 알 수 없다"],
                         ]}/>
                         <p>
                             <strong>결론.</strong> 맨 앞과 맨 뒤를 비교하면, critic은 갱신한 actor의 행동에 실제보다 높은 값을 준다. 이 결론은 작은

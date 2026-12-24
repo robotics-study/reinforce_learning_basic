@@ -180,7 +180,7 @@ export const PointNavScene = ({trails, arrows = []}: {trails: Trail[]; arrows?: 
     )
 }
 
-// 막대 그래프. 확률, 행동 가치, 방문 횟수에 쓴다.
+// 막대 그래프. 확률, action value, 방문 횟수에 쓴다.
 export const BarScene = ({values, labels, highlight, range, marks}: {
     values: number[]; labels: string[]; highlight?: number; range?: [number, number]; marks?: number[]
 }) => {
