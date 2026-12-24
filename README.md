@@ -9,16 +9,16 @@
 **numpy만으로 구현한 강화학습 알고리즘과, 같은 알고리즘을 브라우저에서 학습시키는 문서 사이트**
 
 *Reinforcement learning algorithms written from scratch in Python and TypeScript, with a bilingual site
-where every model trains live in the browser.*
+with models that train live in the browser.*
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)
 ![Dependencies](https://img.shields.io/badge/engine-numpy%20only-4DABCF.svg)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-| Q-learning이 미로를 배우는 과정 | DQN이 막대 세우기를 배우는 과정 |
-|:---:|:---:|
-| ![Q-learning on a maze](docs/media/q_learning.gif) | ![DQN on cart-pole](docs/media/dqn.gif) |
+| G1 휴머노이드를 밀어 보기 | 브라우저에서 걷기를 배운 Go2 | Q-learning이 찾은 경로 |
+|:---:|:---:|:---:|
+| ![G1 humanoid recovering from pushes](docs/media/g1_walk.gif) | ![Go2 walking](docs/media/go2_walk.gif) | ![Go2 following the learned path through a maze](docs/media/q_learning.gif) |
 
 </div>
 
@@ -27,7 +27,7 @@ where every model trains live in the browser.*
 ## ✨ 특징
 
 - **🧠 브라우저에서 학습**: 녹화한 결과를 재생하지 않는다. 무작위 가중치에서 시작해 web worker에서 학습하고, 파라미터를 바꾸면 이전 학습 곡선과 비교할 수 있다.
-- **🐕 3D 로봇**: Unitree Go2가 브라우저 안의 MuJoCo 물리 시뮬레이션에서 걷는 법을 배운다. 학습 도중의 어느 정책이든 다시 재생해 볼 수 있다.
+- **🐕 3D 로봇**: Unitree Go2가 브라우저 안의 MuJoCo 물리 시뮬레이션에서 걷는 법을 배운다. 학습 도중의 어느 정책이든 다시 재생해 볼 수 있다. G1 휴머노이드는 미리 학습한 정책으로 걷고, 브라우저에서 실시간으로 조종하거나 밀어 볼 수 있다.
 - **🔧 프레임워크 없는 구현**: 자동미분, 신경망, Adam, 학습 알고리즘을 모두 직접 구현했다. 학습 코드는 Python에서 numpy만 쓰고 TypeScript에서는 의존성이 없다. 3D 로봇의 물리만 MuJoCo가 계산한다.
 - **🪞 두 언어의 결과 비교**: Python과 TypeScript가 난수를 같은 순서로 뽑는다. 스크립트가 두 구현의 학습 과정을 프레임마다 비교해 상대 오차 1e-6 안에서 같은지 확인한다.
 - **📐 유도와 증명**: 수식마다 기호의 뜻을 바로 아래에 적고, 증명은 단계별로 펼쳐 볼 수 있다. 원 논문 링크를 단다.
@@ -74,6 +74,7 @@ where every model trains live in the browser.*
 | frontier | [Direct Preference Optimization](https://robotics-study.github.io/reinforce_learning_basic/algo/dpo) | ✅ | Rafailov et al. (NeurIPS 2023) |
 | frontier | [GRPO와 Reasoning](https://robotics-study.github.io/reinforce_learning_basic/algo/grpo) | ✅ | Shao et al. (arXiv 2024) |
 | robotics | [ARS로 배우는 Go2 보행](https://robotics-study.github.io/reinforce_learning_basic/algo/go2_walk) | ✅ | Mania et al. (NeurIPS 2018) |
+| robotics | [PPO로 배운 G1 휴머노이드 보행](https://robotics-study.github.io/reinforce_learning_basic/algo/g1_walk) | ✅ | Schulman et al. (arXiv 2017) · Rudin et al. (CoRL 2021) |
 <!-- status:end -->
 
 ## 🚀 빠른 시작
@@ -86,6 +87,9 @@ pip install -e "python[dev]"
 # 학습 실행: 이름, 파라미터, seed를 준다
 python -m rl.run q_learning --set grid=maze --seed 1
 python -m rl.run dqn --set use_target=false --every 20
+
+# G1 휴머노이드 정책을 처음부터 다시 학습 (노트북에서 약 30분)
+python -m rl.robotics.g1_train --steps 30000000
 ```
 
 ```bash
@@ -116,7 +120,7 @@ document/src/pages/<section>/      문서 페이지
 
 ## 🙏 외부 자료
 
-Go2 모델은 Unitree Robotics가 공개한 것을 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie)에서 가져와 줄였다(BSD-3-Clause, [라이선스](third_party/unitree_go2/LICENSE)). 물리 계산은 [MuJoCo](https://github.com/google-deepmind/mujoco)(Apache-2.0), 3D 화면은 [three.js](https://github.com/mrdoob/three.js)(MIT)를 쓴다.
+Go2와 G1 모델은 Unitree Robotics가 공개한 것을 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie)에서 가져와 줄였다(BSD-3-Clause, [Go2](third_party/unitree_go2/LICENSE), [G1](third_party/unitree_g1/LICENSE)). 물리 계산은 [MuJoCo](https://github.com/google-deepmind/mujoco)(Apache-2.0), 3D 화면은 [three.js](https://github.com/mrdoob/three.js)(MIT)를 쓴다.
 
 ## 🔗 자매 저장소
 

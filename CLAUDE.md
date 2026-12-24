@@ -1,6 +1,6 @@
 # reinforce_learning_basic
 
-강화학습 학습 노트. 로보틱스 사이트이므로 예시는 되도록 로봇을 3D로 보여 준다. 알고리즘을 numpy만으로 Python에 구현하고, 같은 알고리즘을 TypeScript로 옮겨 문서 사이트에서 **브라우저가 직접 학습**하게 한다. 저장된 결과를 재생하지 않는다.
+강화학습 학습 노트. 로보틱스 사이트이므로 예시는 되도록 로봇을 3D로 보여 준다. 알고리즘을 numpy만으로 Python에 구현하고, 같은 알고리즘을 TypeScript로 옮겨 문서 사이트에서 **브라우저가 직접 학습**하게 한다. 저장된 결과를 재생하지 않는다. 예외는 브라우저에서 배우기에 너무 오래 걸리는 G1뿐이다. 저장소 코드로 미리 학습한 정책을 쓰고, 화면에 그렇게 밝히며, 물리는 실시간으로 계산한다.
 
 자매 저장소: [navigation_basic](https://github.com/robotics-study/navigation_basic), [slam_basic](https://github.com/robotics-study/slam_basic), [mrmp_introduction](https://github.com/robotics-study/mrmp_introduction), [modern_robotics](https://github.com/robotics-study/modern_robotics).
 
@@ -14,6 +14,8 @@ tools/pack_robot.py               MuJoCo Menagerie의 로봇을 위 두 파일�
 python/rl/core, nn, envs          난수, 파라미터, Frame, replay, 정책 / 자동미분, MLP, Adam / 환경
 python/rl/<section>/<slug>.py     알고리즘. run(ctx) 제너레이터 하나
 python/tests/test_<section>_<slug>.py
+tools/record_stride.py            경로를 따라 걷는 장면에 쓰는 Go2의 한 걸음을 기록한다
+policies/g1_walk.json             미리 학습한 G1 정책. `python -m rl.robotics.g1_train`이 쓴다
 tools/export_golden.py            Python 실행 결과를 document/scripts/golden/<slug>.json으로 저장
 document/src/libs/rl/             위 python/rl의 TypeScript 미러 (algorithms/<section>/<slug>.ts)
 document/src/components/lab/      TrainingLab(실험대), LineChart, scenes(장면)
@@ -26,10 +28,10 @@ document/src/pages/<section>/     intro.tsx(대분류 소개)와 <slug>.tsx(알�
 ## 엔진 규칙
 
 - 알고리즘은 `run(ctx)` 하나를 내보내고 볼 만한 시점(episode, sweep, 갱신)마다 `Frame{t, metrics, arrays}`를 낸다. `metrics`는 곡선이 되는 스칼라, `arrays`는 장면이 그리는 1차원 숫자 배열이다. 화면이 필요로 하는 정보는 모두 Frame으로 내보내고, 화면이 알고리즘 내부를 들여다보지 않는다.
-- 난수는 `core/rng`만 쓴다. **두 언어가 난수를 뽑는 순서까지 같아야** 결과가 일치한다. `np.random`, `Math.random`은 금지다.
+- 난수는 `core/rng`만 쓴다. **두 언어가 난수를 뽑는 순서까지 같아야** 결과가 일치한다. `np.random`, `Math.random`은 금지다. TypeScript 짝이 없는 `g1_train`만 예외다.
 - 파라미터는 config에 선언하고 매직 넘버를 코드에 심지 않는다. 배우는 사람이 바꿔 보면 차이가 보이는 것(ablation 스위치 포함)을 파라미터로 만든다.
 - 외부 학습 프레임워크를 쓰지 않는다. Python은 numpy, TypeScript는 의존성 없음. 물리 엔진만 예외로 MuJoCo를 쓰고, 두 언어의 MuJoCo 버전을 똑같이 맞춘다. 비동기로 받아야 하는 것은 알고리즘 모듈이 `prepare()`로 내보낸다.
-- 3D 로봇은 `RobotView`에 body들의 자세(`poses`)를 Frame으로 넘겨 그린다. three.js는 lazy import로만 부른다.
+- 3D 로봇은 `RobotView`에 body들의 자세(`poses`)를 Frame으로 넘겨 그린다. 격자, 카트, 진자, 이동 로봇은 `scenes`의 3D 장면(`RobotGridScene`, `CartPoleScene`, `PendulumScene`, `PointNavScene`)을 쓴다. 새 3D 장면은 `useStage` 위에 만든다. three.js는 lazy import로만 부른다.
 - 의존 방향: `core` ← `envs`, `nn` ← 알고리즘. 대분류끼리 서로 import하지 않는다. 둘 이상이 쓰는 코드는 `core`, `nn`, `envs`로 올리고, 한 대분류 안에서만 쓰면 그 대분류의 `common`에 둔다.
 - 시간 제한으로 끊긴 것(`truncated`)과 진짜 종료(`terminated`)를 구분한다. bootstrap을 없애는 것은 진짜 종료뿐이다.
 - 브라우저에서 기본 설정으로 1분 안에 배운 티가 나야 한다. 상태가 작은 환경과 작은 신경망을 쓴다.

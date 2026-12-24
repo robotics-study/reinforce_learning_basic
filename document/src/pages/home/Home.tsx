@@ -68,7 +68,7 @@ const Home = () => {
                     )}
                 </p>
                 <div className="lander-chips">
-                    <span className="chip">Unitree Go2 · 3D</span>
+                    <span className="chip">Go2 · G1 in 3D</span>
                     <span className="chip">Bandits</span>
                     <span className="chip">Bellman Equations</span>
                     <span className="chip">Q-Learning</span>
