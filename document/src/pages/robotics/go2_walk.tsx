@@ -342,19 +342,20 @@ const Go2WalkPage = () => {
                         hours of robot time. It takes well under a minute on a recent laptop.
                     </p>
                     <p>
-                        With the default settings the robot walked at least 2.2 m of the requested 2.4 m at the end on all eight seeds,
+                        With the default settings the robot walked 2.3 to 2.6 m at the end, close to the requested 2.4 m, on all eight seeds,
                         without falling. Other settings, five seeds each:
                     </p>
                     <ul>
                         <li><code>gait</code> off removes the rhythm. The robot starts from a plain standing pose and finds its own way
-                            of moving its legs. It still walked at least 2.1 m on every seed.</li>
+                            of moving its legs. It still walked at least 2.2 m on every seed.</li>
                         <li><code>reward</code> = <code>exp</code> uses an exponential of the squared speed error, a common choice for
                             legged robots. At 0.6 m/s of error it is nearly flat, so standing still is almost as good as creeping
-                            forward. The robot waits longer before it starts to walk, and two of five seeds had covered only about 1 m
-                            by the end.</li>
-                        <li><code>command</code> = 1.0 is harder. The robot covered 2.4 to 3.8 m of the requested 4 m.</li>
-                        <li><code>joints</code> on adds the angles and velocities of all joints. The matrix grows to 444 numbers, and
-                            the result becomes erratic: 0.6 to 2.6 m, depending on the seed.</li>
+                            forward. The robot waits longer before it starts to walk. After a third of the training it covered 0.1 to 1.4 m,
+                            against 1.8 to 2.4 m with the default reward, and 1.8 to 2.2 m at the end.</li>
+                        <li><code>command</code> = 1.0 is harder. The robot covered 3.7 to 3.8 m of the requested 4 m.</li>
+                        <li><code>joints</code> on adds the angles and velocities of all joints. The matrix grows to 444 numbers. The robot
+                            still covers 2.2 to 2.7 m, but with a rougher walk: the return ends at 106 to 238, depending on the seed,
+                            against 259 to 294 with the default.</li>
                     </ul>
                 </>}
                 ko={<>
@@ -364,18 +365,20 @@ const Go2WalkPage = () => {
                         한 번 학습하는 동안 제어 스텝 45만 번, 로봇의 시간으로 두 시간 반을 시뮬레이션한다. 최근 노트북에서는 1분이 걸리지 않는다.
                     </p>
                     <p>
-                        기본 설정에서는 여덟 seed 모두 끝까지 넘어지지 않았고, 요청한 2.4 m 가운데 2.2 m 이상을 걸었다. 다른 설정의 결과는
+                        기본 설정에서는 여덟 seed 모두 끝까지 넘어지지 않았고, 요청한 2.4 m에 가까운 2.3~2.6 m를 걸었다. 다른 설정의 결과는
                         다음과 같다. 각각 seed 다섯 개로 쟀다.
                     </p>
                     <ul>
                         <li><code>gait</code>를 끄면 리듬이 없어진다. 로봇은 서 있는 자세에서 출발해 다리를 움직이는 법을 스스로 찾는다. 그래도
-                            모든 seed에서 2.1 m 이상 걸었다.</li>
+                            모든 seed에서 2.2 m 이상 걸었다.</li>
                         <li><code>reward</code>를 <code>exp</code>로 바꾸면 속도 오차 제곱의 지수함수를 쓴다. 다리 로봇에 흔히 쓰는 꼴이다.
                             오차가 0.6 m/s이면 이 함수는 거의 평평해서, 가만히 서 있어도 조금씩 나아가는 것과 점수가 비슷하다. 로봇이 걷기
-                            시작하기까지 더 오래 걸리고, 다섯 seed 중 둘은 끝까지 1 m 정도밖에 가지 못했다.</li>
-                        <li><code>command</code>가 1.0이면 더 어렵다. 요청한 4 m 가운데 2.4~3.8 m를 갔다.</li>
-                        <li><code>joints</code>를 켜면 모든 관절의 각도와 속도가 입력에 더해진다. 행렬의 숫자가 444개로 늘고 결과가
-                            들쭉날쭉해진다. seed에 따라 0.6~2.6 m였다.</li>
+                            시작하기까지 더 오래 걸린다. 학습을 3분의 1쯤 했을 때 기본 보상으로는 1.8~2.4 m를 걸었지만 이 보상으로는
+                            0.1~1.4 m였고, 끝에는 1.8~2.2 m였다.</li>
+                        <li><code>command</code>가 1.0이면 더 어렵다. 요청한 4 m 가운데 3.7~3.8 m를 갔다.</li>
+                        <li><code>joints</code>를 켜면 모든 관절의 각도와 속도가 입력에 더해진다. 행렬의 숫자가 444개로 늘어난다. 거리는
+                            2.2~2.7 m로 비슷하지만 걸음이 거칠어진다. 마지막 return이 seed에 따라 106~238로, 기본 설정의 259~294보다
+                            낮았다.</li>
                     </ul>
                 </>}
             />

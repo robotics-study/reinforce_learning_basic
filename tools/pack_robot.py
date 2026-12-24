@@ -1,7 +1,8 @@
 """Turn a MuJoCo Menagerie robot into the two files this repository uses.
 
     python tools/pack_robot.py <menagerie>/unitree_go2/go2_mjx.xml go2
-    python tools/pack_robot.py <menagerie>/unitree_g1/g1_mjx.xml g1 <menagerie>/unitree_g1/scene_mjx.xml
+    python tools/pack_robot.py <menagerie>/unitree_g1/g1_mjx.xml g1 \\
+        <menagerie>/unitree_g1/scene_mjx.xml
 
 The third argument names a scene whose <contact> block lists the pairs that may collide.
 
@@ -107,6 +108,10 @@ def pack(source: Path, name: str, scene: Path | None = None) -> None:
     text = re.sub(r"\s*<mesh\b[^>]*>", "", text)
     text = re.sub(r'\s*<geom\b[^>]*(class="visual"|type="mesh")[^>]*/>', "", text)
     text = text.replace("<worldbody>", f"<worldbody>\n    {FLOOR}")
+    # The original stops the contact solver after a few iterations to suit GPUs. Unconverged
+    # forces differ between builds of MuJoCo, so Python and the browser would drift apart.
+    limits = r'\biterations="\d+" ls_iterations="\d+"'
+    text = re.sub(limits, 'iterations="50" ls_iterations="50"', text)
     if 'timestep=' not in text:
         text = text.replace("<option ", '<option timestep="0.004" ', 1)
     if scene:
