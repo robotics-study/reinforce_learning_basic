@@ -238,7 +238,7 @@ const QLearningPage = () => {
                     <li>행동하고 결과를 관측한다. 환경의 모델은 쓰지 않는다.</li>
                     <li>다음 상태의 가장 큰 값을 가져온다. 종료 상태라면 더 받을 보상이 없으므로 0이다. 이 경우를 빠뜨려 value가 너무
                         커지는 버그가 흔하다.</li>
-                    <li>target 쪽으로 옮긴다. 대괄호 안이 TD 오차이고, <InlineMath math="Q = q_*"/>가 되면 평균이 0이다.</li>
+                    <li>target 쪽으로 옮긴다. 대괄호 안이 TD error이고, <InlineMath math="Q = q_*"/>가 되면 평균이 0이다.</li>
                 </ol>}
             />
 

@@ -40,7 +40,7 @@ const A2cPage = () => {
                 </p>}
             />
 
-            <h2>{t("Advantage and the TD Error", "Advantage와 TD 오차")}</h2>
+            <h2>{t("Advantage and the TD Error", "Advantage와 TD error")}</h2>
             <T
                 en={<>
                     <p>
@@ -89,11 +89,11 @@ const A2cPage = () => {
                     ]}/>
                     <p>
                         <InlineMath math="Q"/>까지 배우려면 신경망이 하나 더 필요하다. 하지만 한 스텝의 경험과{" "}
-                        <InlineMath math="V"/>만 있으면 advantage를 추정할 수 있다. TD 오차가 그 추정값이다.
+                        <InlineMath math="V"/>만 있으면 advantage를 추정할 수 있다. TD error가 그 추정값이다.
                     </p>
                     <BlockMath math="\delta_t = r_t + \gamma\,(1 - d_t)\, V_w(s_{t+1}) - V_w(s_t)"/>
                     <Terms items={[
-                        ["\\delta_t", "t번째 스텝의 TD 오차. 여기서는 advantage의 한 스텝 추정값으로 쓴다"],
+                        ["\\delta_t", "t번째 스텝의 TD error. 여기서는 advantage의 한 스텝 추정값으로 쓴다"],
                         ["r_t", "보상"],
                         ["\\gamma", "discount factor"],
                         ["d_t", "이 스텝에서 episode가 정말로 끝났으면 1, 아니면 0. 시간 제한으로 끊겼을 때도 0이다"],
@@ -147,14 +147,14 @@ const A2cPage = () => {
                 ko={<>
                     <p>
                         실제 보상을 <InlineMath math="n"/>개 쓰고 그다음부터 critic에 맡기는 방법도 있다. <InlineMath math="n"/>이
-                        크면 critic에 덜 의존하는 대신 잡음이 더 쌓인다. TD 오차로 쓰면 중간의 value는 서로 지워진다.
+                        크면 critic에 덜 의존하는 대신 잡음이 더 쌓인다. TD error로 쓰면 중간의 value는 서로 지워진다.
                     </p>
                     <BlockMath math="\hat A_t^{(n)} = \sum_{k=0}^{n-1} \gamma^k r_{t+k} + \gamma^n V_w(s_{t+n}) - V_w(s_t) = \sum_{k=0}^{n-1} \gamma^k \delta_{t+k}"/>
                     <Terms items={[
                         ["\\hat A_t^{(n)}", "실제 보상 n개와 critic으로 추정한 advantage"],
                         ["r_{t+k}", "k스텝 뒤의 보상"],
                         ["V_w", "critic"],
-                        ["\\delta_{t+k}", "k스텝 뒤의 TD 오차"],
+                        ["\\delta_{t+k}", "k스텝 뒤의 TD error"],
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <p>
@@ -166,14 +166,14 @@ const A2cPage = () => {
                         ["\\hat A_t", "GAE로 추정한 advantage"],
                         ["\\lambda", <><strong>새로 추가된 항</strong>. 가중치가 줄어드는 속도를 정하는 0과 1 사이의 파라미터</>],
                         ["\\hat A_t^{(n)}", "n스텝 추정값"],
-                        ["\\delta_{t+k}", "k스텝 뒤의 TD 오차"],
+                        ["\\delta_{t+k}", "k스텝 뒤의 TD error"],
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <GaeWeights/>
                     <p>
-                        <InlineMath math="\lambda = 0"/>이면 TD 오차 하나만 남는다. <InlineMath math="\lambda = 1"/>이면 합이 정리되어
+                        <InlineMath math="\lambda = 0"/>이면 TD error 하나만 남는다. <InlineMath math="\lambda = 1"/>이면 합이 정리되어
                         표본 return에서 <InlineMath math="V_w(s_t)"/>를 뺀 값이 된다. baseline을 쓰는 REINFORCE의 가중치와 같다. 그
-                        사이에서는 먼 미래의 TD 오차가 작게 반영되어 잡음이 제한되고, critic은 일부만 믿는다. 보통 0.95 근처의 값을
+                        사이에서는 먼 미래의 TD error가 작게 반영되어 잡음이 제한되고, critic은 일부만 믿는다. 보통 0.95 근처의 값을
                         쓴다.
                     </p>
                 </>}
@@ -282,14 +282,14 @@ const A2cPage = () => {
                     <li>다음 상태의 value를 없애는 것은 진짜 종료일 때뿐이다. 시간 제한으로 끊겼을 때는 마지막에 도달한 상태의 value를
                         쓴다. 초기화한 뒤의 첫 상태의 value를 쓰면 안 된다. 둘을 혼동하는 버그가 흔하다.</li>
                     <li>episode가 끝날 때마다, 그리고 사본마다 자기 구간이 끝날 때 합을 끊어야 한다. 그러지 않으면 관계없는 episode의
-                        TD 오차가 섞여 들어온다.</li>
+                        TD error가 섞여 들어온다.</li>
                     <li>actor에게 advantage는 상수다. 코드는 critic에 별도의 신경망을 쓴다. 그래서 두 손실의 크기를 맞출 필요가
                         없다.</li>
                     <li>target에는 critic 자신이 들어 있다. TD 학습처럼 갱신하는 동안에는 고정된 값으로 본다.</li>
                 </ol>}
             />
 
-            <Proof title={t("GAE as a sum of TD errors", "GAE가 TD 오차의 합이 되는 이유")}>
+            <Proof title={t("GAE as a sum of TD errors", "GAE가 TD error의 합이 되는 이유")}>
                 <T
                     en={<>
                         <p>Assume <InlineMath math="0 \le \lambda < 1"/> and bounded TD errors, so that the sums converge
@@ -323,9 +323,9 @@ const A2cPage = () => {
                         </p>
                     </>}
                     ko={<>
-                        <p><InlineMath math="0 \le \lambda < 1"/>이고 TD 오차가 유계라고 가정한다. 그러면 합이 절대수렴하므로 순서를 바꿀 수
+                        <p><InlineMath math="0 \le \lambda < 1"/>이고 TD error가 유계라고 가정한다. 그러면 합이 절대수렴하므로 순서를 바꿀 수
                             있다.</p>
-                        <p><strong>1단계.</strong> TD 오차 <InlineMath math="n"/>개의 합에 <InlineMath math="\delta"/>의 정의를 넣는다.
+                        <p><strong>1단계.</strong> TD error <InlineMath math="n"/>개의 합에 <InlineMath math="\delta"/>의 정의를 넣는다.
                             처음과 마지막을 뺀 모든 value는 더하기로 한 번, 빼기로 한 번 나온다.</p>
                         <BlockMath math="\sum_{k=0}^{n-1} \gamma^k \big(r_{t+k} + \gamma V_w(s_{t+k+1}) - V_w(s_{t+k})\big) = \sum_{k=0}^{n-1} \gamma^k r_{t+k} + \gamma^n V_w(s_{t+n}) - V_w(s_t)"/>
                         <Terms items={[
@@ -334,14 +334,14 @@ const A2cPage = () => {
                             ["\\gamma", "discount factor"],
                             ["n", "실제 보상을 쓰는 스텝 수"],
                         ]}/>
-                        <p><strong>2단계.</strong> 이것을 가중 평균에 넣고 두 합의 순서를 바꾼다. <InlineMath math="k"/>번째 TD 오차는{" "}
+                        <p><strong>2단계.</strong> 이것을 가중 평균에 넣고 두 합의 순서를 바꾼다. <InlineMath math="k"/>번째 TD error는{" "}
                             <InlineMath math="n \ge k + 1"/>인 모든 추정값에 들어 있다.</p>
                         <BlockMath math="(1-\lambda)\sum_{n=1}^{\infty} \lambda^{n-1} \sum_{k=0}^{n-1} \gamma^k \delta_{t+k} = (1-\lambda) \sum_{k=0}^{\infty} \gamma^k \delta_{t+k} \sum_{n=k+1}^{\infty} \lambda^{n-1}"/>
                         <Terms items={[
                             ["\\lambda", "GAE 파라미터"],
-                            ["\\delta_{t+k}", "t에서 k스텝 뒤의 TD 오차"],
+                            ["\\delta_{t+k}", "t에서 k스텝 뒤의 TD error"],
                             ["\\gamma", "discount factor"],
-                            ["n, k", "추정값의 번호와 TD 오차의 번호"],
+                            ["n, k", "추정값의 번호와 TD error의 번호"],
                         ]}/>
                         <p>
                             <strong>3단계.</strong> 안쪽 합은 <InlineMath math="\lambda^k / (1 - \lambda)"/>이다. 앞의 인자와 약분되어{" "}

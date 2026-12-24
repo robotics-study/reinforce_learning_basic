@@ -43,7 +43,7 @@ document/src/pages/<section>/     intro.tsx(대분류 소개)와 <slug>.tsx(알�
 
 ## 페이지 규칙
 
-견본은 `pages/tabular/q_learning.tsx`(표 기반)와 `pages/value_based/dqn.tsx`(심층 학습)다.
+견본은 `pages/tabular/q_learning.tsx`(tabular)와 `pages/value_based/dqn.tsx`(심층 학습)다.
 
 - 순서: 도입 문단 → 개념과 유도(h2 한두 개) → Properties and Complexity → The Algorithm → 증명(`Proof`) → Demo → Implementation → References. `index.ts`의 `sections`는 렌더된 h2와 **글자까지 같아야** 한다.
 - 대분류 소개(`intro.tsx`)는 그 갈래가 푸는 문제, 페이지들의 관계, 읽는 데 필요한 배경을 다룬다.
@@ -65,7 +65,7 @@ document/src/pages/<section>/     intro.tsx(대분류 소개)와 <slug>.tsx(알�
 - 한국어 문장에 em-dash 삽입구와 세미콜론 연결을 쓰지 않는다. 문장을 나눈다.
 - 조사는 앞의 영어나 수식에 붙인다: "DQN은", "`<InlineMath/>`를".
 - **RL 용어는 번역하지 않고 영어 그대로 쓴다.** 직역한 용어는 어색하고 논문과 대조하기도 어렵다. 제목에도 적용한다. Demo, Implementation, References 제목도 영어로 둔다.
-  - 영어로 쓰는 말: discount factor(할인율 ✗), step size / learning rate(학습률 ✗), value function, state value, action value, Q-value(행동 가치 ✗), optimal policy, optimal value, behaviour policy, target, bootstrap, baseline, advantage, return, episode, rollout, trajectory, replay buffer, target network, function approximation(함수 근사 ✗), overestimation(과대평가 ✗), maximization bias(최대화 편향 ✗), importance sampling(중요도 표집 ✗), eligibility trace(적격 흔적 ✗), policy gradient(정책 경사 ✗), exploration / exploitation, contraction(축약 사상 ✗), fixed point(고정점 ✗), stochastic approximation(확률적 근사 ✗), tabular(표 기반 ✗), model-based, on-policy, off-policy, offline RL, reward model, preference
+  - 영어로 쓰는 말: discount factor(할인율 ✗), step size / learning rate(학습률 ✗), value function, state value, action value, Q-value(행동 가치 ✗), optimal policy, optimal value, behaviour policy, target, bootstrap, baseline, advantage, return, episode, rollout, trajectory, replay buffer, target network, function approximation(함수 근사 ✗), overestimation(과대평가 ✗), maximization bias(최대화 편향 ✗), importance sampling(중요도 표집 ✗), TD error(TD 오차 ✗), eligibility trace(적격 흔적 ✗), policy gradient(정책 경사 ✗), exploration / exploitation, contraction(축약 사상 ✗), fixed point(고정점 ✗), stochastic approximation(확률적 근사 ✗), tabular(표 기반 ✗), model-based, on-policy, off-policy, offline RL, reward model, preference
   - 한국어로 쓰는 말: 이미 일상적으로 쓰는 상태, 행동, 보상, 정책, 학습, 신경망, 가중치, 기울기, 손실, 분산, 편향, 기댓값, 확률, 수렴, 난수
   - 영어 용어를 넣은 문장도 어순과 서술어는 자연스러운 한국어여야 한다.
 

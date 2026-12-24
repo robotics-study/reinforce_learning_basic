@@ -51,7 +51,7 @@ const section: ISection = {
             },
             contents: lazy(() => import("./a2c")),
             sections: [
-                {en: "Advantage and the TD Error", ko: "Advantage와 TD 오차"},
+                {en: "Advantage and the TD Error", ko: "Advantage와 TD error"},
                 {en: "Generalized Advantage Estimation", ko: "Generalized Advantage Estimation"},
                 {en: "Entropy Bonus and Parallel Environments", ko: "Entropy 보너스와 병렬 환경"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},

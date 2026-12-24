@@ -179,7 +179,7 @@ const PpoPage = () => {
                     <ul>
                         <li><strong>Advantage 정규화.</strong> minibatch마다 평균을 0, 표준편차를 1로 맞춘다. 그러면 step size가 보상의
                             크기에 좌우되지 않는다.</li>
-                        <li><strong>시간 제한.</strong> 시간이 다 되어 끊긴 episode는 실패가 아니다. 마지막 TD 오차에 도달한 상태의 value를
+                        <li><strong>시간 제한.</strong> 시간이 다 되어 끊긴 episode는 실패가 아니다. 마지막 TD error에 도달한 상태의 value를
                             남긴다. 이 value를 0으로 두는 것은 진짜 종료뿐이다.</li>
                         <li><strong>기울기 제한.</strong> actor 기울기의 norm을 0.5 이하로 제한한다.</li>
                         <li><strong>작은 마지막 층.</strong> 정책의 출력층 가중치를 보통보다 100배 작게 시작한다. 그래서 첫 정책은 모든

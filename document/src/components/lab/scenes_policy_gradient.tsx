@@ -8,13 +8,13 @@ const LAMBDAS = [0, 0.5, 0.9, 0.95, 1]
 const TERMS = 20
 const GAMMA = 0.99
 
-// GAE가 k스텝 뒤의 TD 오차에 주는 가중치 (gamma * lambda)^k.
+// GAE가 k스텝 뒤의 TD error에 주는 가중치 (gamma * lambda)^k.
 export const GaeWeights = () => {
     const t = useTr()
     const [lam, setLam] = useState(0.95)
     const w = 430 / TERMS
     return (
-        <CanvasFigure label={t("Weight of each TD error in GAE", "GAE에서 TD 오차마다 붙는 가중치")}>
+        <CanvasFigure label={t("Weight of each TD error in GAE", "GAE에서 TD error마다 붙는 가중치")}>
             <div className="w-full max-w-[520px] mx-auto">
                 <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs mb-2">
                     <span className="text-muted mr-1">λ</span>
