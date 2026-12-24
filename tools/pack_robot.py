@@ -1,6 +1,9 @@
 """Turn a MuJoCo Menagerie robot into the two files this repository uses.
 
     python tools/pack_robot.py <menagerie>/unitree_go2/go2_mjx.xml go2
+    python tools/pack_robot.py <menagerie>/unitree_g1/g1_mjx.xml g1 <menagerie>/unitree_g1/scene_mjx.xml
+
+The third argument names a scene whose <contact> block lists the pairs that may collide.
 
 configs/envs/<name>.xml keeps the physics (joints, inertias, collision shapes, actuators)
 and a flat floor. document/public/robots/<name>.bin keeps the meshes, simplified and
@@ -23,7 +26,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 FLOOR = '<geom name="floor" type="plane" size="0 0 .05" condim="3" friction="0.8"/>'
-TRIANGLES = 2500  # upper limit per mesh
+# Share of the triangles that is kept, and the count below which a mesh stays as it is.
+KEEP, SMALL = 0.14, 900
 
 
 def read_obj(path: Path) -> tuple[np.ndarray, np.ndarray]:
@@ -36,6 +40,13 @@ def read_obj(path: Path) -> tuple[np.ndarray, np.ndarray]:
             ids = [int(p.split("/")[0]) - 1 for p in parts[1:]]
             faces += [[ids[0], ids[k], ids[k + 1]] for k in range(1, len(ids) - 1)]
     return np.array(verts, np.float32), np.array(faces, np.int32)
+
+
+def read_stl(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    """Binary STL: an 80-byte header, the count, then 50 bytes per triangle."""
+    layout = np.dtype([("normal", "<f4", 3), ("corners", "<f4", (3, 3)), ("unused", "<u2")])
+    corners = np.frombuffer(path.read_bytes(), layout, offset=84)["corners"]
+    return corners.reshape(-1, 3).copy(), np.arange(len(corners) * 3, dtype=np.int32).reshape(-1, 3)
 
 
 def weld(verts: np.ndarray, faces: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -51,7 +62,7 @@ def numbers(text: str | None, default: list[float]) -> list[float]:
     return [float(x) for x in text.split()] if text else default
 
 
-def pack(source: Path, name: str) -> None:
+def pack(source: Path, name: str, scene: Path | None = None) -> None:
     text = source.read_text()
     root = ET.fromstring(text)
     files = {m.get("name") or Path(m.attrib["file"]).stem: m.attrib["file"]
@@ -78,9 +89,11 @@ def pack(source: Path, name: str) -> None:
 
     meshes, blob = {}, b""
     for mesh in dict.fromkeys(g["mesh"] for g in geoms):
-        verts, faces = weld(*read_obj(source.parent / "assets" / files[mesh]))
-        if len(faces) > TRIANGLES:
-            verts, faces = fast_simplification.simplify(verts, faces, 1 - TRIANGLES / len(faces))
+        path = source.parent / "assets" / files[mesh]
+        verts, faces = weld(*(read_obj if path.suffix == ".obj" else read_stl)(path))
+        if len(faces) > SMALL:
+            keep = max(KEEP, SMALL / len(faces))
+            verts, faces = fast_simplification.simplify(verts, faces, 1 - keep)
         low, size = verts.min(0), float((verts.max(0) - verts.min(0)).max())
         meshes[mesh] = {"offset": len(blob), "vertices": len(verts), "triangles": len(faces),
                         "low": low.round(6).tolist(), "size": round(size, 6)}
@@ -94,7 +107,12 @@ def pack(source: Path, name: str) -> None:
     text = re.sub(r"\s*<mesh\b[^>]*>", "", text)
     text = re.sub(r'\s*<geom\b[^>]*(class="visual"|type="mesh")[^>]*/>', "", text)
     text = text.replace("<worldbody>", f"<worldbody>\n    {FLOOR}")
-    text = text.replace("<option ", '<option timestep="0.004" ', 1)
+    if 'timestep=' not in text:
+        text = text.replace("<option ", '<option timestep="0.004" ', 1)
+    if scene:
+        pairs = re.search(r"  <contact>.*?</contact>\n", scene.read_text(), re.DOTALL)
+        assert pairs is not None
+        text = text.replace("</mujoco>", f"\n{pairs.group()}</mujoco>")
     note = (f"<!-- Physics of {source.name} from MuJoCo Menagerie, packed by tools/pack_robot.py. "
             f"License: third_party/{source.parent.name}/LICENSE -->\n")
     (ROOT / "configs" / "envs" / f"{name}.xml").write_text(note + text)
@@ -103,4 +121,4 @@ def pack(source: Path, name: str) -> None:
 
 
 if __name__ == "__main__":
-    pack(Path(sys.argv[1]), sys.argv[2])
+    pack(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]) if len(sys.argv) > 3 else None)
