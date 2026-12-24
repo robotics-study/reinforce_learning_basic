@@ -1,0 +1,19 @@
+{
+  "params": [
+    {"name": "task", "type": "str", "default": "fixed", "choices": ["fixed", "blocked", "shortcut"], "desc": "a maze that stays the same, or one that changes during learning"},
+    {"name": "grid", "type": "str", "default": "maze", "choices": ["maze", "open", "cliff"], "desc": "map of the fixed task"},
+    {"name": "prioritized", "type": "bool", "default": false, "desc": "prioritized sweeping instead of random planning (fixed task)"},
+    {"name": "episodes", "type": "int", "default": 60, "min": 1, "max": 5000, "desc": "episodes of the fixed task"},
+    {"name": "steps", "type": "int", "default": 6000, "min": 1, "max": 100000, "desc": "environment steps of a changing task"},
+    {"name": "planning", "type": "int", "default": 10, "min": 0, "max": 200, "desc": "simulated updates per real step"},
+    {"name": "alpha", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "desc": "step size"},
+    {"name": "gamma", "type": "float", "default": 0.95, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "epsilon", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "exploration rate"},
+    {"name": "kappa", "type": "float", "default": 0.001, "min": 0.0, "max": 1.0, "desc": "weight of the Dyna-Q+ exploration bonus"},
+    {"name": "theta", "type": "float", "default": 0.0001, "min": 0.0, "max": 1.0, "desc": "smallest change that enters the priority queue"},
+    {"name": "runs", "type": "int", "default": 10, "min": 1, "max": 100, "desc": "independent agents averaged in a changing task"},
+    {"name": "report_every", "type": "int", "default": 50, "min": 1, "max": 10000, "desc": "steps between frames in a changing task"},
+    {"name": "max_steps", "type": "int", "default": 2000, "min": 1, "max": 10000, "desc": "step limit per episode of the fixed task"}
+  ],
+  "golden": {"frames": 8, "overrides": {"prioritized": true}}
+}

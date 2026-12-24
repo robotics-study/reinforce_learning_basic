@@ -1,0 +1,13 @@
+{
+  "params": [
+    {"name": "grid", "type": "str", "default": "cliff", "choices": ["cliff", "classic", "open", "maze"], "desc": "map"},
+    {"name": "episodes", "type": "int", "default": 500, "min": 1, "max": 5000, "desc": "number of episodes"},
+    {"name": "alpha", "type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "desc": "step size"},
+    {"name": "gamma", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "epsilon", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "exploration rate"},
+    {"name": "decay", "type": "bool", "default": false, "desc": "divide epsilon by the episode number"},
+    {"name": "runs", "type": "int", "default": 20, "min": 1, "max": 200, "desc": "independent agents per method whose returns are averaged"},
+    {"name": "max_steps", "type": "int", "default": 500, "min": 1, "max": 5000, "desc": "step limit per episode"}
+  ],
+  "golden": {"frames": 25, "overrides": {"runs": 2, "alpha": 0.3}}
+}

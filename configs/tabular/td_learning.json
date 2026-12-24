@@ -1,0 +1,15 @@
+{
+  "params": [
+    {"name": "task", "type": "str", "default": "online", "choices": ["online", "batch"], "desc": "learn from each episode once, or fit all episodes seen so far"},
+    {"name": "method", "type": "str", "default": "n_step", "choices": ["n_step", "lambda_return", "td_lambda", "true_online"], "desc": "prediction algorithm"},
+    {"name": "states", "type": "int", "default": 19, "min": 3, "max": 99, "desc": "non-terminal states of the walk"},
+    {"name": "episodes", "type": "int", "default": 100, "min": 1, "max": 5000, "desc": "number of episodes"},
+    {"name": "alpha", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "step size"},
+    {"name": "gamma", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "n", "type": "int", "default": 1, "min": 1, "max": 1000, "desc": "rewards summed before bootstrapping (n_step)"},
+    {"name": "lam", "type": "float", "default": 0.8, "min": 0.0, "max": 1.0, "desc": "lambda, the decay of the trace"},
+    {"name": "offline", "type": "bool", "default": false, "desc": "td_lambda only: apply the changes at the end of the episode"},
+    {"name": "runs", "type": "int", "default": 50, "min": 1, "max": 1000, "desc": "independent learners whose error is averaged"}
+  ],
+  "golden": {"frames": 20, "overrides": {"method": "true_online", "runs": 5}}
+}

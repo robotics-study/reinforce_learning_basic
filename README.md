@@ -42,11 +42,11 @@ where every model trains live in the browser.*
 | foundations | [Multi-Armed Bandit](https://robotics-study.github.io/reinforce_learning_basic/algo/bandit) | ✅ | Auer, Cesa-Bianchi & Fischer (Machine Learning 2002) |
 | foundations | [MDP와 Bellman 방정식](https://robotics-study.github.io/reinforce_learning_basic/algo/mdp) | ✅ | Bellman (J. Math. Mech. 1957) |
 | foundations | [Dynamic Programming](https://robotics-study.github.io/reinforce_learning_basic/algo/dynamic_programming) | ✅ | Puterman & Shin (Management Science 1978) |
-| tabular | Monte Carlo Control | 🚧 | |
-| tabular | TD 학습과 TD(λ) | 🚧 | |
-| tabular | Sarsa와 Expected Sarsa | 🚧 | |
+| tabular | [Monte Carlo Control](https://robotics-study.github.io/reinforce_learning_basic/algo/monte_carlo) | ✅ | Singh & Sutton (Machine Learning 1996) |
+| tabular | [TD 학습과 TD(λ)](https://robotics-study.github.io/reinforce_learning_basic/algo/td_learning) | ✅ | Sutton (Machine Learning 1988) |
+| tabular | [Sarsa와 Expected Sarsa](https://robotics-study.github.io/reinforce_learning_basic/algo/sarsa) | ✅ | Rummery & Niranjan (Cambridge TR 1994) · van Seijen et al. (ADPRL 2009) |
 | tabular | [Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/q_learning) | ✅ | Watkins & Dayan (Machine Learning 1992) · van Hasselt (NeurIPS 2010) |
-| tabular | Dyna-Q | 🚧 | |
+| tabular | [Dyna-Q](https://robotics-study.github.io/reinforce_learning_basic/algo/dyna_q) | ✅ | Sutton (ICML 1990) |
 | value_based | 함수 근사 | 🚧 | |
 | value_based | [Deep Q-Network](https://robotics-study.github.io/reinforce_learning_basic/algo/dqn) | ✅ | Mnih et al. (Nature 2015) |
 | value_based | Double, Dueling, Prioritized | 🚧 | |

@@ -28,3 +28,29 @@ def greedy_path(world: GridWorld, q: Sequence[Sequence[float]], limit: int = 100
 
 def flatten(q: Sequence[Sequence[float]]) -> list[float]:
     return [float(v) for row in q for v in row]
+
+
+def policy_probs(q: Sequence[float], epsilon: float) -> list[float]:
+    """Action probabilities of the epsilon-greedy policy; tied maxima share the greedy part."""
+    best = max(q)
+    ties = sum(1 for v in q if v == best)
+    return [epsilon / len(q) + ((1.0 - epsilon) / ties if v == best else 0.0) for v in q]
+
+
+def optimal_q(world: GridWorld, gamma: float, tol: float = 1e-10) -> list[list[float]]:
+    """Value iteration on the true model. Only used to know the right answer, never to learn."""
+    q = [[0.0] * world.n_actions for _ in range(world.n_states)]
+    change = 1.0
+    while change > tol:
+        change = 0.0
+        for s in range(world.n_states):
+            if world.is_wall(s) or world.is_terminal(s):
+                continue
+            for a in range(world.n_actions):
+                new = 0.0
+                for o in world.outcomes(s, a):
+                    future = 0.0 if o.terminated else gamma * max(q[o.state])
+                    new += o.prob * (o.reward + future)
+                change = max(change, abs(new - q[s][a]))
+                q[s][a] = new
+    return q

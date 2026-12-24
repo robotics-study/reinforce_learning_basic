@@ -1,0 +1,14 @@
+{
+  "params": [
+    {"name": "task", "type": "str", "default": "control", "choices": ["control", "evaluate"], "desc": "learn a policy, or evaluate a fixed one from another policy's episodes"},
+    {"name": "grid", "type": "str", "default": "maze", "choices": ["maze", "open", "classic", "cliff"], "desc": "map"},
+    {"name": "episodes", "type": "int", "default": 500, "min": 1, "max": 20000, "desc": "number of episodes"},
+    {"name": "gamma", "type": "float", "default": 0.99, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "epsilon", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "random share of the policy that acts"},
+    {"name": "alpha", "type": "float", "default": 0.0, "min": 0.0, "max": 1.0, "desc": "step size of control; 0 averages all returns equally"},
+    {"name": "first_visit", "type": "bool", "default": true, "desc": "use only the first visit of an episode"},
+    {"name": "runs", "type": "int", "default": 100, "min": 1, "max": 1000, "desc": "independent repetitions of the evaluation"},
+    {"name": "max_steps", "type": "int", "default": 1000, "min": 1, "max": 10000, "desc": "step limit per episode"}
+  ],
+  "golden": {"frames": 60, "overrides": {"grid": "classic", "alpha": 0.1, "first_visit": false}}
+}
