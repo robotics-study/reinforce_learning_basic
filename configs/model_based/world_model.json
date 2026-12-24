@@ -1,0 +1,25 @@
+{
+  "params": [
+    {"name": "episodes", "type": "int", "default": 400, "min": 1, "max": 10000, "desc": "real episodes of 29 steps"},
+    {"name": "warmup", "type": "int", "default": 10, "min": 1, "max": 1000, "desc": "random episodes before training starts"},
+    {"name": "train_steps", "type": "int", "default": 8, "min": 1, "max": 200, "desc": "gradient steps after each episode"},
+    {"name": "stochastic", "type": "bool", "default": true, "desc": "sample the latent state; off passes the probabilities on instead"},
+    {"name": "recurrent", "type": "bool", "default": true, "desc": "keep the recurrent state; off clears it at every step"},
+    {"name": "batch", "type": "int", "default": 10, "min": 1, "max": 256, "desc": "sequences per minibatch"},
+    {"name": "seq", "type": "int", "default": 12, "min": 2, "max": 30, "desc": "steps per training sequence"},
+    {"name": "deter", "type": "int", "default": 48, "min": 4, "max": 256, "desc": "size of the recurrent state h"},
+    {"name": "groups", "type": "int", "default": 4, "min": 1, "max": 32, "desc": "categorical variables in z"},
+    {"name": "classes", "type": "int", "default": 6, "min": 2, "max": 32, "desc": "classes per categorical variable"},
+    {"name": "hidden", "type": "int", "default": 48, "min": 4, "max": 256, "desc": "hidden units of every head"},
+    {"name": "free_nats", "type": "float", "default": 0.1, "min": 0.0, "max": 10.0, "desc": "KL below this value is not penalized"},
+    {"name": "rep_scale", "type": "float", "default": 0.1, "min": 0.0, "max": 10.0, "desc": "weight of the KL term that trains the posterior"},
+    {"name": "model_lr", "type": "float", "default": 0.008, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the world model"},
+    {"name": "starts", "type": "int", "default": 64, "min": 1, "max": 4096, "desc": "imagined trajectories per gradient step"},
+    {"name": "horizon", "type": "int", "default": 8, "min": 1, "max": 50, "desc": "imagined steps"},
+    {"name": "gamma", "type": "float", "default": 0.95, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "lam", "type": "float", "default": 0.95, "min": 0.0, "max": 1.0, "desc": "lambda of the lambda-return"},
+    {"name": "entropy", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "entropy bonus of the actor"},
+    {"name": "actor_lr", "type": "float", "default": 0.006, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the actor and the critic"}
+  ],
+  "golden": {"frames": 5, "overrides": {"warmup": 3, "train_steps": 2, "batch": 3, "seq": 4, "deter": 6, "groups": 2, "classes": 3, "hidden": 6, "starts": 5, "horizon": 3}}
+}

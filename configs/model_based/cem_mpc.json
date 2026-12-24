@@ -1,0 +1,21 @@
+{
+  "params": [
+    {"name": "episodes", "type": "int", "default": 12, "min": 1, "max": 200, "desc": "episodes; the first one acts at random"},
+    {"name": "model", "type": "str", "default": "learned", "choices": ["learned", "true"], "desc": "plan with the learned ensemble or with the real equations"},
+    {"name": "planner", "type": "str", "default": "cem", "choices": ["cem", "mppi", "random"], "desc": "how action sequences are improved"},
+    {"name": "ensemble", "type": "int", "default": 4, "min": 1, "max": 10, "desc": "networks in the ensemble"},
+    {"name": "horizon", "type": "int", "default": 12, "min": 1, "max": 50, "desc": "planned decisions"},
+    {"name": "population", "type": "int", "default": 64, "min": 2, "max": 1000, "desc": "candidate sequences per planning iteration"},
+    {"name": "elites", "type": "int", "default": 8, "min": 1, "max": 500, "desc": "candidates that refit the CEM distribution"},
+    {"name": "plan_iters", "type": "int", "default": 3, "min": 1, "max": 20, "desc": "planning iterations per decision"},
+    {"name": "init_std", "type": "float", "default": 0.7, "min": 0.01, "max": 5.0, "desc": "initial standard deviation of each planned action"},
+    {"name": "temperature", "type": "float", "default": 0.1, "min": 0.001, "max": 100.0, "desc": "MPPI temperature lambda"},
+    {"name": "repeat", "type": "int", "default": 2, "min": 1, "max": 10, "desc": "simulator steps of 0.05 s per decision"},
+    {"name": "noise", "type": "float", "default": 0.0, "min": 0.0, "max": 5.0, "desc": "standard deviation of a random kick to the angular velocity at every simulator step"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
+    {"name": "updates", "type": "int", "default": 300, "min": 1, "max": 10000, "desc": "minibatches per network after each episode"},
+    {"name": "batch", "type": "int", "default": 32, "min": 1, "max": 512, "desc": "transitions per minibatch"}
+  ],
+  "golden": {"frames": 3, "overrides": {"ensemble": 2, "horizon": 4, "population": 10, "elites": 3, "plan_iters": 2, "hidden": 8, "updates": 10, "noise": 0.2}}
+}

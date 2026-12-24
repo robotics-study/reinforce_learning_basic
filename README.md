@@ -58,10 +58,10 @@ where every model trains live in the browser.*
 | continuous | [DDPG](https://robotics-study.github.io/reinforce_learning_basic/algo/ddpg) | ✅ | Lillicrap et al. (ICLR 2016) |
 | continuous | [TD3](https://robotics-study.github.io/reinforce_learning_basic/algo/td3) | ✅ | Fujimoto et al. (ICML 2018) |
 | continuous | [SAC](https://robotics-study.github.io/reinforce_learning_basic/algo/sac) | ✅ | Haarnoja et al. (ICML 2018) |
-| model_based | Learned Dynamics와 MPC | 🚧 | |
-| model_based | Monte Carlo Tree Search | 🚧 | |
-| model_based | AlphaZero | 🚧 | |
-| model_based | World Model과 Dreamer | 🚧 | |
+| model_based | [Learned Dynamics와 MPC](https://robotics-study.github.io/reinforce_learning_basic/algo/cem_mpc) | ✅ | Chua et al. (NeurIPS 2018) |
+| model_based | [Monte Carlo Tree Search](https://robotics-study.github.io/reinforce_learning_basic/algo/mcts) | ✅ | Kocsis & Szepesvári (ECML 2006) |
+| model_based | [AlphaZero](https://robotics-study.github.io/reinforce_learning_basic/algo/alphazero) | ✅ | Silver et al. (Science 2018) |
+| model_based | [World Model과 Dreamer](https://robotics-study.github.io/reinforce_learning_basic/algo/world_model) | ✅ | Hafner et al. (Nature 2025) |
 | offline | [Behavior Cloning과 DAgger](https://robotics-study.github.io/reinforce_learning_basic/algo/behavior_cloning) | ✅ | Pomerleau (NeurIPS 1988) · Ross et al. (AISTATS 2011) |
 | offline | [Conservative Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/cql) | ✅ | Kumar et al. (NeurIPS 2020) |
 | offline | [Implicit Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/iql) | ✅ | Kostrikov et al. (ICLR 2022) |

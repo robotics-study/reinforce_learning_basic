@@ -1,0 +1,10 @@
+{
+  "params": [
+    {"name": "position", "type": "str", "default": "corners", "choices": ["corners", "edges", "empty", "connect4"], "desc": "position to analyse"},
+    {"name": "simulations", "type": "int", "default": 2000, "min": 1, "max": 50000, "desc": "simulations from the root"},
+    {"name": "c", "type": "float", "default": 1.414, "min": 0.0, "max": 100.0, "desc": "exploration constant of UCT"},
+    {"name": "grow", "type": "bool", "default": true, "desc": "expand the tree below the root; off gives flat Monte Carlo"},
+    {"name": "tree_nodes", "type": "int", "default": 40, "min": 1, "max": 500, "desc": "most visited nodes exported for the drawing"}
+  ],
+  "golden": {"frames": 60, "overrides": {"tree_nodes": 12}}
+}

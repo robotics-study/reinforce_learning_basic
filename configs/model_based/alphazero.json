@@ -1,0 +1,18 @@
+{
+  "params": [
+    {"name": "iterations", "type": "int", "default": 150, "min": 1, "max": 1000, "desc": "rounds of self-play followed by training"},
+    {"name": "games", "type": "int", "default": 10, "min": 1, "max": 500, "desc": "self-play games per iteration"},
+    {"name": "simulations", "type": "int", "default": 32, "min": 1, "max": 1000, "desc": "simulations per move"},
+    {"name": "c_puct", "type": "float", "default": 1.5, "min": 0.0, "max": 20.0, "desc": "weight of the prior and exploration term in PUCT"},
+    {"name": "noise", "type": "float", "default": 0.25, "min": 0.0, "max": 1.0, "desc": "share of Dirichlet noise mixed into the root prior"},
+    {"name": "search_targets", "type": "bool", "default": true, "desc": "train the policy on visit counts; off uses the move that was played"},
+    {"name": "hidden", "type": "int", "default": 64, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size"},
+    {"name": "weight_decay", "type": "float", "default": 0.0001, "min": 0.0, "max": 0.1, "desc": "coefficient of the squared weights in the loss"},
+    {"name": "updates", "type": "int", "default": 60, "min": 1, "max": 1000, "desc": "minibatches per iteration"},
+    {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 512, "desc": "positions per minibatch"},
+    {"name": "window", "type": "int", "default": 5000, "min": 10, "max": 100000, "desc": "most recent positions kept for training"},
+    {"name": "eval_games", "type": "int", "default": 20, "min": 2, "max": 200, "desc": "evaluation games per opponent and iteration"}
+  ],
+  "golden": {"frames": 4, "overrides": {"games": 3, "simulations": 10, "hidden": 12, "updates": 5, "batch": 16, "eval_games": 4}}
+}
