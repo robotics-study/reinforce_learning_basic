@@ -146,7 +146,9 @@ const TrainingLab = ({
             points: frames.map((f) => [f.t, f.metrics[s.metric]] as [number, number]),
         }))
         if (!previous) return now
-        const s = spec.series[0]
+        // 바꾼 파라미터가 영향을 준 곡선을 비교 대상으로 고른다. 고정된 기준선은 달라지지 않는다.
+        const s = spec.series.find(({metric}) => previous.frames.some((f, i) =>
+            frames[i] && f.metrics[metric] !== frames[i].metrics[metric])) ?? spec.series[0]
         return [{
             label: previous.label, color: "var(--muted)", faint: true,
             points: previous.frames.map((f) => [f.t, f.metrics[s.metric]] as [number, number]),
