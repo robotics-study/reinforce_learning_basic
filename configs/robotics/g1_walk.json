@@ -1,0 +1,12 @@
+{
+  "params": [
+    {"name": "forward", "type": "float", "default": 0.6, "min": -0.5, "max": 1.2, "desc": "requested forward speed (m/s)"},
+    {"name": "sideways", "type": "float", "default": 0.0, "min": -0.5, "max": 0.5, "desc": "requested speed to the left (m/s)"},
+    {"name": "turn", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0, "desc": "requested turning rate, positive to the left (rad/s)"},
+    {"name": "push", "type": "float", "default": 0.5, "min": -3.0, "max": 3.0, "desc": "sideways change of velocity when the robot is pushed (m/s)"},
+    {"name": "push_at", "type": "int", "default": 250, "min": 0, "max": 100000, "desc": "control step of the push, 0 for none"},
+    {"name": "snapshot", "type": "int", "default": -1, "min": -1, "max": 3, "desc": "which saved policy to run, -1 for the last one"},
+    {"name": "steps", "type": "int", "default": 500, "min": 1, "max": 100000, "desc": "control steps, 20 ms each"}
+  ],
+  "golden": {"frames": 2, "overrides": {"steps": 60, "push_at": 20}}
+}

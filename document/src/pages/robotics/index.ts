@@ -5,10 +5,10 @@ const section: ISection = {
     id: "robotics",
     title: {en: "Robot Locomotion", ko: "Robot Locomotion"},
     desc: {
-        en: "Walking robots in a full 3D physics simulator. A Unitree Go2 learns in the browser, contacts and motor " +
-            "limits included.",
-        ko: "3D 물리 시뮬레이터에서 걷는 로봇을 학습시킨다. Unitree Go2가 접촉과 모터의 한계까지 계산하는 환경에서 " +
-            "브라우저로 직접 배운다.",
+        en: "Walking robots in a full 3D physics simulator. A Unitree Go2 learns in the browser, and a G1 " +
+            "humanoid can be steered and pushed.",
+        ko: "3D 물리 시뮬레이터에서 걷는 로봇을 학습시킨다. Unitree Go2는 브라우저에서 직접 배우고, " +
+            "G1 휴머노이드는 조종하거나 밀어 볼 수 있다.",
     },
     contents: lazy(() => import("./intro")),
     sections: [
@@ -34,6 +34,28 @@ const section: ISection = {
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},
+                {en: "Implementation", ko: "Implementation"},
+                {en: "References", ko: "References"},
+            ],
+        },
+        {
+            slug: "g1_walk",
+            title: {en: "G1 Humanoid Walking with PPO", ko: "PPO로 배운 G1 휴머노이드 보행"},
+            section: "robotics",
+            blurb: {
+                en: "Steer and push a simulated humanoid. The policy was trained with PPO, mirrored samples, and rising " +
+                    "difficulty, and runs live in the browser.",
+                ko: "시뮬레이션 속 휴머노이드를 조종하고 밀어 본다. PPO에 거울 표본과 점점 어려워지는 과제를 더해 학습한 " +
+                    "정책이 브라우저에서 실시간으로 돈다.",
+            },
+            contents: lazy(() => import("./g1_walk")),
+            sections: [
+                {en: "Demo", ko: "Demo"},
+                {en: "Observation, Action, and Rhythm", ko: "관측, 행동, 걸음 리듬"},
+                {en: "A Reward That Rules Out Standing Still", ko: "가만히 서 있지 못하게 하는 보상"},
+                {en: "Learning from the Mirror Image", ko: "거울에 비친 경험으로 배우기"},
+                {en: "Properties and Complexity", ko: "성질과 복잡도"},
+                {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Implementation", ko: "Implementation"},
                 {en: "References", ko: "References"},
             ],

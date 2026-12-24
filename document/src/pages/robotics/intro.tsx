@@ -8,18 +8,18 @@ const RoboticsIntro = () => {
             <T
                 en={<p>
                     The earlier sections used small tasks so that one idea could be seen at a time. Here the same ideas control a
-                    robot with twelve motors, whose feet hit and leave the ground many times per second. The robot is simulated in
+                    robots with twelve or more motors, whose feet hit and leave the ground many times per second. The robots are simulated in
                     three dimensions while the page is open.
                 </p>}
                 ko={<p>
-                    앞의 대분류에서는 개념을 하나씩 보려고 작은 과제를 썼다. 여기서는 같은 개념으로 모터 열두 개짜리 로봇을 움직인다. 발은
+                    앞의 대분류에서는 개념을 하나씩 보려고 작은 과제를 썼다. 여기서는 같은 개념으로 모터가 열두 개 이상 달린 로봇을 움직인다. 발은
                     1초에도 몇 번씩 땅을 딛고 뗀다. 로봇은 페이지를 열어 둔 동안 3차원으로 시뮬레이션된다.
                 </p>}
             />
             <h2>{t("Why Walking Is Difficult", "보행이 어려운 이유")}</h2>
             <T
                 en={<ul>
-                    <li><strong>The trunk has no motor.</strong> Six of the 18 degrees of freedom, the position and orientation of
+                    <li><strong>The trunk has no motor.</strong> Six degrees of freedom, the position and orientation of
                         the trunk, can only be moved by pushing the feet against the ground.</li>
                     <li><strong>Contacts switch.</strong> The equations of motion change whenever a foot lands or lifts, so a small
                         change of the policy can change the outcome of a rollout completely.</li>
@@ -29,7 +29,7 @@ const RoboticsIntro = () => {
                         Standing still can be a tempting local optimum.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>몸통에는 모터가 없다.</strong> 자유도 18개 가운데 몸통의 위치와 자세 6개는 발로 땅을 밀어야만 움직인다.</li>
+                    <li><strong>몸통에는 모터가 없다.</strong> 몸통의 위치와 자세를 정하는 자유도 6개는 발로 땅을 밀어야만 움직인다.</li>
                     <li><strong>접촉이 바뀐다.</strong> 발이 닿거나 떨어질 때마다 운동 방정식이 달라진다. 그래서 정책을 조금만 바꿔도
                         rollout의 결과가 완전히 달라질 수 있다.</li>
                     <li><strong>실수하면 거기서 끝난다.</strong> 넘어진 뒤에는 그 rollout에서 더 배울 것이 없다.</li>
@@ -55,14 +55,18 @@ const RoboticsIntro = () => {
             <T
                 en={<p>
                     <Link to="/algo/go2_walk">Go2 Walking with ARS</Link> uses a small linear policy and random search, which is enough
-                    for flat ground and fits in a browser. Research robots are usually trained with{" "}
-                    <Link to="/algo/ppo">PPO</Link> on thousands of simulated copies, with{" "}
-                    <Link to="/algo/domain_randomization">domain randomization</Link> so that the policy survives the step to hardware.
+                    for a quadruped on flat ground and fits in a browser. A humanoid falls much more easily.{" "}
+                    <Link to="/algo/g1_walk">G1 Humanoid Walking with PPO</Link> uses a neural network, hundreds of simulated robots
+                    and <Link to="/algo/ppo">PPO</Link>, which is also the usual choice in research. For a real robot,{" "}
+                    <Link to="/algo/domain_randomization">domain randomization</Link> is added so that the policy tolerates the
+                    differences between simulation and hardware.
                 </p>}
                 ko={<p>
-                    <Link to="/algo/go2_walk">ARS로 배우는 Go2 보행</Link>에서는 작은 선형 정책과 무작위 탐색을 쓴다. 평지에서는 이것으로 충분하고
-                    브라우저에서도 돌아간다. 연구용 로봇은 보통 시뮬레이션 수천 개를 함께 돌리며 <Link to="/algo/ppo">PPO</Link>로 학습한다. 실제
-                    로봇에서도 버티도록 <Link to="/algo/domain_randomization">domain randomization</Link>을 함께 쓴다.
+                    <Link to="/algo/go2_walk">ARS로 배우는 Go2 보행</Link>에서는 작은 선형 정책과 무작위 탐색을 쓴다. 사족보행 로봇이
+                    평지를 걷는 데에는 이것으로 충분하고 브라우저에서도 돌아간다. 휴머노이드는 훨씬 쉽게 넘어진다.{" "}
+                    <Link to="/algo/g1_walk">PPO로 배운 G1 휴머노이드 보행</Link>에서는 신경망과 시뮬레이션 로봇 수백 대,{" "}
+                    <Link to="/algo/ppo">PPO</Link>를 쓴다. 연구에서도 보통 이렇게 한다. 실제 로봇에 올릴 때는 시뮬레이션과 다른 점을 견디도록{" "}
+                    <Link to="/algo/domain_randomization">domain randomization</Link>을 더한다.
                 </p>}
             />
         </>
