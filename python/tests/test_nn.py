@@ -108,3 +108,12 @@ def test_target_updates() -> None:
     np.testing.assert_allclose(a.weights[0].data, mid)
     copy_params(a.params, b.params)
     np.testing.assert_array_equal(a.weights[0].data, b.weights[0].data)
+
+
+def test_second_backward_over_a_shared_node() -> None:
+    x = Tensor([[2.0]], requires_grad=True)
+    shared = x.square()
+    shared.sum().backward()
+    shared.mul(3.0).sum().backward()
+    assert x.grad is not None
+    assert x.grad.item() == 4.0 + 12.0  # leaves accumulate, the shared node starts over

@@ -76,6 +76,11 @@ class Tensor:
                 seen.add(id(node))
                 stack.append((node, True))
                 stack.extend((p, False) for p in node.parents)
+        # Only leaves accumulate across calls. A leftover gradient on a shared node would be
+        # propagated a second time.
+        for node in order:
+            if node._backward is not None:
+                node.grad = None
         self.grad = np.ones((1, 1))
         for node in reversed(order):
             if node._backward is not None and node.grad is not None:

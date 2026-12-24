@@ -99,6 +99,8 @@ export class Tensor {
                 for (const p of node.parents) stack.push([p, false])
             }
         }
+        // 여러 번 부를 때 기울기를 쌓는 것은 leaf뿐이다. 중간 노드에 남은 값은 두 번 전파된다.
+        for (const node of order) if (node.back) node.grad = null
         this.grad = new Float64Array([1])
         for (let k = order.length - 1; k >= 0; k--) {
             const node = order[k]
