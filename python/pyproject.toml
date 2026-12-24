@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rl-study"
 version = "0.1.0"
-description = "Reinforcement learning algorithms written from scratch on numpy"
+description = "Reinforcement learning algorithms written from scratch on numpy, with MuJoCo for the 3D robots"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.23"]
+dependencies = ["numpy>=1.23", "mujoco==4.2.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "pytest-cov>=4.0", "pytest-xdist>=3.0", "ruff>=0.1", "mypy>=1.0"]
@@ -28,3 +28,7 @@ python_version = "3.10"
 warn_unused_ignores = true
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
+
+[[tool.mypy.overrides]]
+module = "mujoco"  # ships without type information
+ignore_missing_imports = true

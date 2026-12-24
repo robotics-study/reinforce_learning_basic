@@ -6,6 +6,8 @@ export default defineConfig(({mode}) => {
         base: mode == 'production' ? '/reinforce_learning_basic' : '/',
         // 알고리즘을 필요할 때만 불러오려면 worker도 ES 모듈이어야 한다.
         worker: {format: 'es'},
+        // 미리 묶으면 옆에 있는 .wasm 파일을 찾지 못한다.
+        optimizeDeps: {exclude: ['@mujoco/mujoco']},
         server: {
             host: true,
             port: 3000,

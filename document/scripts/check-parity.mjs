@@ -2,7 +2,6 @@
 // scripts/golden/<slug>.json의 실행을 그대로 되풀이해 모든 숫자를 비교한다.
 //   node scripts/check-parity.mjs [slug ...]
 import {existsSync, mkdtempSync, readdirSync, readFileSync, rmSync} from "node:fs"
-import {tmpdir} from "node:os"
 import {dirname, join} from "node:path"
 import {fileURLToPath, pathToFileURL} from "node:url"
 import {build} from "esbuild"
@@ -33,14 +32,22 @@ const ready = picked.filter(({slug, section}) => {
 const entry = `
 export {Rng} from "${lib}/core/rng.ts"
 export {resolve} from "${lib}/core/params.ts"
-${ready.map((e) => `import {run as ${e.slug}} from "${lib}/algorithms/${e.section}/${e.slug}.ts"`).join("\n")}
+${ready.map((e) => `import * as ${e.slug} from "${lib}/algorithms/${e.section}/${e.slug}.ts"`).join("\n")}
 export const engines = {${ready.map((e) => e.slug).join(", ")}}
 `
-const dir = mkdtempSync(join(tmpdir(), "rl-parity-"))
+// 묶지 않고 남겨 둔 물리 엔진을 찾을 수 있도록 node_modules 안에 쓴다.
+const dir = mkdtempSync(join(here, "../node_modules/.rl-parity-"))
 const outfile = join(dir, "engine.mjs")
 await build({
     stdin: {contents: entry, resolveDir: here, loader: "ts"}, bundle: true, format: "esm",
-    platform: "node", outfile, logLevel: "error",
+    platform: "node", outfile, logLevel: "error", external: ["@mujoco/mujoco"],
+    plugins: [{
+        name: "raw",
+        setup(b) {
+            b.onResolve({filter: /\?raw$/}, (a) => ({path: join(a.resolveDir, a.path.slice(0, -4)), namespace: "raw"}))
+            b.onLoad({filter: /.*/, namespace: "raw"}, (a) => ({contents: readFileSync(a.path, "utf8"), loader: "text"}))
+        },
+    }],
 })
 const {Rng, resolve, engines: runs} = await import(pathToFileURL(outfile))
 rmSync(dir, {recursive: true})
@@ -54,7 +61,8 @@ for (const {slug, section} of ready) {
     const golden = JSON.parse(readFileSync(join(here, "golden", `${slug}.json`), "utf8"))
     const config = JSON.parse(readFileSync(join(root, "configs", section, `${slug}.json`), "utf8"))
     const started = performance.now()
-    const it = runs[slug]({params: resolve(config, golden.overrides), rng: new Rng(golden.seed)})
+    await runs[slug].prepare?.()
+    const it = runs[slug].run({params: resolve(config, golden.overrides), rng: new Rng(golden.seed)})
     let bad = null
     for (const [k, want] of golden.frames.entries()) {
         const {value: got} = it.next()

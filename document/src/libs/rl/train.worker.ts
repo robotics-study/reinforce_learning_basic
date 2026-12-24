@@ -1,4 +1,4 @@
-import {Frame} from "./core/frame"
+import {Algorithm, Frame} from "./core/frame"
 import {ParamValue, resolve} from "./core/params"
 import {Rng} from "./core/rng"
 import {GridSpec} from "./envs/gridworld"
@@ -80,9 +80,16 @@ addEventListener("message", async (event: MessageEvent<ToWorker>) => {
         playing = false
         clearTimeout(timer)
         run = msg.run
+        it?.return()                  // 물리 엔진의 메모리처럼 직접 돌려줘야 하는 것을 정리한다
         it = null
         const mine = run
-        const algorithm = await loadAlgorithm(msg.slug)
+        let algorithm: Algorithm
+        try {
+            algorithm = await loadAlgorithm(msg.slug)
+        } catch (e) {
+            post({type: "error", run: mine, message: e instanceof Error ? e.message : String(e)})
+            return
+        }
         if (mine !== run) return      // 불러오는 사이에 다시 시작했다
         guarded(() => {
             it = algorithm({
