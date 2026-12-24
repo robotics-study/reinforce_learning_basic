@@ -1,0 +1,42 @@
+{
+  "maze": {
+    "rows": [
+      "S..#....",
+      ".#.#.##.",
+      ".#...#..",
+      ".####.#.",
+      "......#.",
+      ".####.#.",
+      ".#....#G"
+    ],
+    "step_reward": -0.01, "goal_reward": 1.0, "pit_reward": -1.0, "pit_terminal": true, "slip": 0.0
+  },
+  "cliff": {
+    "rows": [
+      "............",
+      "............",
+      "............",
+      "SXXXXXXXXXXG"
+    ],
+    "step_reward": -1.0, "goal_reward": -1.0, "pit_reward": -100.0, "pit_terminal": false, "slip": 0.0
+  },
+  "classic": {
+    "rows": [
+      "...G",
+      ".#.X",
+      "S..."
+    ],
+    "step_reward": -0.04, "goal_reward": 1.0, "pit_reward": -1.0, "pit_terminal": true, "slip": 0.2
+  },
+  "open": {
+    "rows": [
+      "S.......",
+      "........",
+      "...##...",
+      "...##...",
+      "........",
+      ".......G"
+    ],
+    "step_reward": -0.01, "goal_reward": 1.0, "pit_reward": -1.0, "pit_terminal": true, "slip": 0.0
+  }
+}

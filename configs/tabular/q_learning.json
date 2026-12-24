@@ -1,0 +1,12 @@
+{
+  "params": [
+    {"name": "grid", "type": "str", "default": "cliff", "choices": ["cliff", "maze", "classic", "open"], "desc": "map"},
+    {"name": "episodes", "type": "int", "default": 500, "min": 1, "max": 5000, "desc": "number of episodes"},
+    {"name": "alpha", "type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "desc": "step size"},
+    {"name": "gamma", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "epsilon", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "exploration rate of the behaviour policy"},
+    {"name": "double", "type": "bool", "default": false, "desc": "Double Q-learning (van Hasselt, 2010)"},
+    {"name": "max_steps", "type": "int", "default": 500, "min": 1, "max": 5000, "desc": "step limit per episode"}
+  ],
+  "golden": {"frames": 60, "overrides": {"double": true, "grid": "classic", "gamma": 0.95}}
+}
