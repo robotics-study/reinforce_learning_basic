@@ -1,0 +1,117 @@
+<div align="center">
+
+# 🎯 reinforcement learning study
+
+### 🌐 [robotics-study.github.io/reinforce_learning_basic](https://robotics-study.github.io/reinforce_learning_basic/)
+
+알고리즘마다 유도와 증명을 읽고, 브라우저에서 모델을 직접 학습시켜 볼 수 있다. (한국어/English)
+
+**numpy만으로 구현한 강화학습 알고리즘과, 같은 알고리즘을 브라우저에서 학습시키는 문서 사이트**
+
+*Reinforcement learning algorithms written from scratch in Python and TypeScript, with a bilingual site
+where every model trains live in the browser.*
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)
+![Dependencies](https://img.shields.io/badge/engine-numpy%20only-4DABCF.svg)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+| Q-learning이 미로를 배우는 과정 | DQN이 막대 세우기를 배우는 과정 |
+|:---:|:---:|
+| ![Q-learning on a maze](docs/media/q_learning.gif) | ![DQN on cart-pole](docs/media/dqn.gif) |
+
+</div>
+
+---
+
+## ✨ 특징
+
+- **🧠 브라우저에서 학습**: 녹화한 결과를 재생하지 않는다. 무작위 가중치에서 시작해 web worker에서 학습하고, 파라미터를 바꾸면 이전 학습 곡선과 비교할 수 있다.
+- **🔧 프레임워크 없는 구현**: 자동미분, 신경망, Adam, 환경을 모두 직접 구현했다. Python은 numpy만 쓰고, TypeScript 엔진은 의존성이 없다.
+- **🪞 두 언어의 결과 비교**: Python과 TypeScript가 난수를 같은 순서로 뽑는다. 스크립트가 두 구현의 학습 과정을 프레임마다 비교해 상대 오차 1e-6 안에서 같은지 확인한다.
+- **📐 유도와 증명**: 수식마다 기호의 뜻을 바로 아래에 적고, 증명은 단계별로 펼쳐 볼 수 있다. 원 논문 링크를 단다.
+- **🎛️ ablation 스위치**: replay buffer나 target network 같은 장치를 끄고 학습시켜 보면서 각각의 역할을 확인할 수 있다.
+
+## 🗺️ 구현 현황
+
+✅는 Python과 브라우저 엔진, 테스트, 문서 페이지가 모두 있고 두 엔진의 결과가 같다는 뜻이다. 🚧는 작성 중이다.
+
+<!-- status:start -->
+| 갈래 | 알고리즘 | 상태 | 원 논문 |
+|---|---|:---:|---|
+| foundations | Multi-Armed Bandit | 🚧 | |
+| foundations | MDP와 Bellman 방정식 | 🚧 | |
+| foundations | Dynamic Programming | 🚧 | |
+| tabular | Monte Carlo Control | 🚧 | |
+| tabular | TD 학습과 TD(λ) | 🚧 | |
+| tabular | Sarsa와 Expected Sarsa | 🚧 | |
+| tabular | [Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/q_learning) | ✅ | Watkins & Dayan (Machine Learning 1992) · van Hasselt (NeurIPS 2010) |
+| tabular | Dyna-Q | 🚧 | |
+| value_based | 함수 근사 | 🚧 | |
+| value_based | [Deep Q-Network](https://robotics-study.github.io/reinforce_learning_basic/algo/dqn) | ✅ | Mnih et al. (Nature 2015) |
+| value_based | Double, Dueling, Prioritized | 🚧 | |
+| value_based | Distributional RL | 🚧 | |
+| policy_gradient | REINFORCE | 🚧 | |
+| policy_gradient | Actor-Critic과 GAE | 🚧 | |
+| policy_gradient | TRPO | 🚧 | |
+| policy_gradient | PPO | 🚧 | |
+| continuous | DDPG | 🚧 | |
+| continuous | TD3 | 🚧 | |
+| continuous | SAC | 🚧 | |
+| model_based | 학습한 동역학과 MPC | 🚧 | |
+| model_based | Monte Carlo Tree Search | 🚧 | |
+| model_based | AlphaZero | 🚧 | |
+| model_based | World Model과 Dreamer | 🚧 | |
+| offline | Behavior Cloning과 DAgger | 🚧 | |
+| offline | Conservative Q-Learning | 🚧 | |
+| offline | Implicit Q-Learning | 🚧 | |
+| offline | Decision Transformer | 🚧 | |
+| offline | Diffusion Policy | 🚧 | |
+| frontier | 호기심과 RND | 🚧 | |
+| frontier | Domain Randomization | 🚧 | |
+| frontier | RLHF | 🚧 | |
+| frontier | Direct Preference Optimization | 🚧 | |
+| frontier | GRPO와 추론 학습 | 🚧 | |
+<!-- status:end -->
+
+## 🚀 빠른 시작
+
+```bash
+# Python (>= 3.10)
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e "python[dev]"
+
+# 학습 실행: 이름, 파라미터, seed를 준다
+python -m rl.run q_learning --set grid=maze --seed 1
+python -m rl.run dqn --set use_target=false --every 20
+```
+
+```bash
+# 문서 사이트 (Node 22.12 이상)
+cd document && yarn install && yarn dev
+```
+
+## 🧪 검증
+
+```bash
+cd python && pytest -n auto --cov=rl && ruff check . ../tools && mypy rl
+cd ../document && yarn typecheck && yarn check:parity
+```
+
+`tools/export_golden.py`가 Python 실행 결과를 `document/scripts/golden/`에 저장하고, `yarn check:parity`가 브라우저 엔진으로 같은 실행을 되풀이해 비교한다.
+
+## 📂 구조
+
+```
+configs/<section>/<slug>.json      파라미터 선언. Python과 브라우저가 같은 파일을 읽는다
+python/rl/<section>/<slug>.py      알고리즘
+python/rl/{core,nn,envs}           난수, replay buffer / 자동미분, 신경망 / 환경
+document/src/libs/rl/              TypeScript 엔진
+document/src/pages/<section>/      문서 페이지
+```
+
+알고리즘을 추가하는 순서와 문서 작성 규칙은 [CLAUDE.md](CLAUDE.md)에 있다.
+
+## 🔗 자매 저장소
+
+[modern_robotics](https://github.com/robotics-study/modern_robotics) · [slam_basic](https://github.com/robotics-study/slam_basic) · [navigation_basic](https://github.com/robotics-study/navigation_basic) · [mrmp_introduction](https://github.com/robotics-study/mrmp_introduction)
