@@ -3,20 +3,42 @@ import {ISection} from "../../../types/global";
 
 const section: ISection = {
     id: "value_based",
-    title: {en: "Deep Value Methods", ko: "심층 가치 학습"},
+    title: {en: "Deep Value Methods", ko: "Deep Value Methods"},
     desc: {
-        en: "The table becomes a neural network. Function approximation brings instability, DQN tames it with " +
-            "replay and a target network, and later work fixes its biases and learns whole return distributions.",
-        ko: "표 대신 신경망을 쓴다. 함수 근사는 불안정성을 가져오고, DQN은 replay와 " +
-            "target network로 이를 다스린다. 이후 연구는 DQN의 편향을 고치고 return의 분포 " +
-            "전체를 학습한다.",
+        en: "Q-learning with function approximation. The section covers linear features and their instability, DQN, " +
+            "four later corrections to it, and networks that predict the distribution of the return.",
+        ko: "Function approximation을 쓰는 Q-learning. 선형 특징과 그 불안정성, DQN, DQN을 고친 네 가지 방법, " +
+            "return의 분포를 예측하는 신경망을 다룬다.",
     },
-    sections: [],
+    contents: lazy(() => import("./intro")),
+    sections: [
+        {en: "Shared Weights and Their Side Effects", ko: "가중치 공유와 그 부작용"},
+        {en: "Methods in This Section", ko: "이 갈래의 방법들"},
+        {en: "Notation", ko: "표기"},
+    ],
     algorithms: [
         {
             slug: "function_approximation",
-            title: {en: "Function Approximation", ko: "함수 근사"},
+            title: {en: "Function Approximation", ko: "Function Approximation"},
             section: "value_based",
+            blurb: {
+                en: "Values computed from features of the state. Tile coding solves mountain car, and Baird's " +
+                    "counterexample shows the same update diverging on off-policy data.",
+                ko: "상태의 특징으로 value를 계산한다. tile coding으로 mountain car를 풀고, 같은 갱신식이 off-policy " +
+                    "데이터에서 발산하는 Baird의 반례를 돌려 본다.",
+            },
+            contents: lazy(() => import("./function_approximation")),
+            sections: [
+                {en: "Linear Features and Tile Coding", ko: "선형 특징과 tile coding"},
+                {en: "Semi-Gradient TD", ko: "Semi-gradient TD"},
+                {en: "Projected Bellman Error and the TD Fixed Point", ko: "Projected Bellman error와 TD fixed point"},
+                {en: "The Deadly Triad and Baird's Counterexample", ko: "Deadly triad와 Baird의 반례"},
+                {en: "Properties and Complexity", ko: "성질과 복잡도"},
+                {en: "The Algorithm", ko: "알고리즘"},
+                {en: "Demo", ko: "Demo"},
+                {en: "Implementation", ko: "Implementation"},
+                {en: "References", ko: "References"},
+            ],
         },
         {
             slug: "dqn",
@@ -44,11 +66,46 @@ const section: ISection = {
             slug: "dqn_extensions",
             title: {en: "Double, Dueling, Prioritized", ko: "Double, Dueling, Prioritized"},
             section: "value_based",
+            blurb: {
+                en: "Double DQN, dueling networks, prioritized replay and n-step returns, each with its own switch and " +
+                    "measured separately on cart-pole.",
+                ko: "Double DQN, dueling network, prioritized replay, n-step return. 하나씩 켜고 끄면서 cart-pole에서 " +
+                    "효과를 잰다.",
+            },
+            contents: lazy(() => import("./dqn_extensions")),
+            sections: [
+                {en: "Double DQN", ko: "Double DQN"},
+                {en: "Dueling Networks", ko: "Dueling network"},
+                {en: "Prioritized Experience Replay", ko: "Prioritized Experience Replay"},
+                {en: "N-Step Returns and Rainbow", ko: "N-step return과 Rainbow"},
+                {en: "Properties and Complexity", ko: "성질과 복잡도"},
+                {en: "The Algorithm", ko: "알고리즘"},
+                {en: "Demo", ko: "Demo"},
+                {en: "Implementation", ko: "Implementation"},
+                {en: "References", ko: "References"},
+            ],
         },
         {
             slug: "qr_dqn",
             title: {en: "Distributional RL", ko: "Distributional RL"},
             section: "value_based",
+            blurb: {
+                en: "QR-DQN learns the quantiles of the return and not only its mean. A robot chooses between a short " +
+                    "risky gap and a long safe route.",
+                ko: "QR-DQN은 return의 평균과 함께 quantile을 배운다. 로봇이 짧고 위험한 틈과 멀고 안전한 길 중 하나를 " +
+                    "고른다.",
+            },
+            contents: lazy(() => import("./qr_dqn")),
+            sections: [
+                {en: "Distributional Bellman Operator", ko: "Distributional Bellman operator"},
+                {en: "Categorical and Quantile Representations", ko: "Categorical 표현과 quantile 표현"},
+                {en: "Quantile Regression and the Quantile Huber Loss", ko: "Quantile regression과 quantile Huber loss"},
+                {en: "Properties and Complexity", ko: "성질과 복잡도"},
+                {en: "The Algorithm", ko: "알고리즘"},
+                {en: "Demo", ko: "Demo"},
+                {en: "Implementation", ko: "Implementation"},
+                {en: "References", ko: "References"},
+            ],
         },
     ],
 }

@@ -1,0 +1,19 @@
+{
+  "params": [
+    {"name": "problem", "type": "str", "default": "mountain_car", "choices": ["mountain_car", "baird"], "desc": "control with tile coding, or Baird's counterexample"},
+    {"name": "alpha", "type": "float", "default": 0.5, "min": 0.0001, "max": 2.0, "desc": "step size; with tile coding it is divided by the number of tilings"},
+    {"name": "gamma", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "episodes", "type": "int", "default": 500, "min": 1, "max": 5000, "desc": "mountain car: training episodes"},
+    {"name": "max_steps", "type": "int", "default": 2000, "min": 10, "max": 10000, "desc": "mountain car: time limit of an episode"},
+    {"name": "epsilon", "type": "float", "default": 0.0, "min": 0.0, "max": 1.0, "desc": "mountain car: exploration rate"},
+    {"name": "tilings", "type": "int", "default": 8, "min": 1, "max": 32, "desc": "mountain car: number of offset tilings"},
+    {"name": "tiles", "type": "int", "default": 8, "min": 1, "max": 32, "desc": "mountain car: tiles per dimension in one tiling"},
+    {"name": "steps", "type": "int", "default": 20000, "min": 20, "max": 100000, "desc": "Baird: updates"},
+    {"name": "off_policy", "type": "bool", "default": true, "desc": "Baird: learn from the behaviour policy instead of the target policy"},
+    {"name": "bootstrap", "type": "bool", "default": true, "desc": "Baird: use the value of the next state in the target instead of the full return"},
+    {"name": "approximate", "type": "bool", "default": true, "desc": "Baird: use the shared weights instead of one table entry per state"},
+    {"name": "correction", "type": "bool", "default": false, "desc": "Baird: add the gradient correction of TDC"},
+    {"name": "beta", "type": "float", "default": 0.05, "min": 0.0, "max": 1.0, "desc": "Baird: step size of the second weight vector of TDC"}
+  ],
+  "golden": {"frames": 6, "overrides": {"max_steps": 300, "epsilon": 0.1}}
+}

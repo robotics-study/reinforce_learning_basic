@@ -12,21 +12,7 @@ from rl.envs.control import CartPole
 from rl.nn.layers import MLP, copy_params
 from rl.nn.optim import Adam
 from rl.nn.tensor import Tensor
-
-# Brings position, velocity, angle, and angular velocity to a similar size. The angle that
-# decides everything stays within 0.21 rad, while velocities reach 3.
-OBS_SCALE = [1.0 / 2.4, 0.5, 1.0 / 0.21, 0.5]
-
-
-def scaled(obs: list[float]) -> list[float]:
-    return [x * k for x, k in zip(obs, OBS_SCALE, strict=True)]
-
-
-def huber(error: Tensor) -> Tensor:
-    """Mean Huber loss: e^2 / 2 near zero, |e| - 1/2 beyond 1 (DQN's error clipping)."""
-    small = error.clip(-1.0, 1.0)
-    # With small = clip(e), the product small * (e - small / 2) gives both branches at once.
-    return small.mul(error.sub(small.mul(0.5))).mean()
+from rl.value_based.common import huber, scaled
 
 
 def run(ctx: RunContext) -> Iterator[Frame]:

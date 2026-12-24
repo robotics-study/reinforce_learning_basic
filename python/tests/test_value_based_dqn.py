@@ -4,7 +4,7 @@ import numpy as np
 from conftest import Train
 
 from rl.nn.tensor import Tensor
-from rl.value_based.dqn import huber
+from rl.value_based.common import huber
 
 
 def test_huber_loss_and_gradient() -> None:

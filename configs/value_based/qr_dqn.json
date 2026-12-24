@@ -1,0 +1,23 @@
+{
+  "params": [
+    {"name": "steps", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "environment steps"},
+    {"name": "quantiles", "type": "int", "default": 32, "min": 1, "max": 128, "desc": "quantiles per action"},
+    {"name": "kappa", "type": "float", "default": 1.0, "min": 0.001, "max": 100.0, "desc": "width of the quadratic part of the quantile Huber loss"},
+    {"name": "risk", "type": "float", "default": 1.0, "min": 0.01, "max": 1.0, "desc": "fraction of the lowest quantiles averaged to choose an action; 1 is the mean"},
+    {"name": "noise", "type": "float", "default": 0.4, "min": 0.0, "max": 1.0, "desc": "standard deviation of the disturbance of each move, in metres"},
+    {"name": "pit_cost", "type": "float", "default": 15.0, "min": 0.0, "max": 200.0, "desc": "cost of falling into a pit"},
+    {"name": "hidden", "type": "int", "default": 64, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "lr", "type": "float", "default": 0.002, "min": 0.00001, "max": 0.1, "desc": "initial Adam step size, decreased linearly to 0"},
+    {"name": "gamma", "type": "float", "default": 0.99, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "batch", "type": "int", "default": 32, "min": 1, "max": 512, "desc": "transitions per update"},
+    {"name": "buffer", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "replay capacity"},
+    {"name": "warmup", "type": "int", "default": 500, "min": 1, "max": 50000, "desc": "steps before the first update"},
+    {"name": "train_every", "type": "int", "default": 2, "min": 1, "max": 100, "desc": "environment steps per update"},
+    {"name": "target_every", "type": "int", "default": 100, "min": 1, "max": 10000, "desc": "updates between target network copies"},
+    {"name": "eps_end", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "final exploration rate"},
+    {"name": "eps_decay", "type": "int", "default": 5000, "min": 1, "max": 200000, "desc": "steps over which epsilon falls from 1"},
+    {"name": "eval_every", "type": "int", "default": 1000, "min": 10, "max": 10000, "desc": "steps between evaluations"},
+    {"name": "rollouts", "type": "int", "default": 256, "min": 1, "max": 5000, "desc": "greedy episodes per evaluation"}
+  ],
+  "golden": {"frames": 5, "overrides": {"warmup": 64, "hidden": 16, "batch": 8, "quantiles": 8, "target_every": 20, "eval_every": 100, "rollouts": 16}}
+}

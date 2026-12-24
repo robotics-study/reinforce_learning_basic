@@ -1,0 +1,22 @@
+{
+  "params": [
+    {"name": "double", "type": "bool", "default": true, "desc": "choose the next action with the online network and score it with the target network"},
+    {"name": "dueling", "type": "bool", "default": true, "desc": "separate streams for the state value and the advantages"},
+    {"name": "prioritized", "type": "bool", "default": true, "desc": "sample transitions in proportion to their TD error"},
+    {"name": "n_step", "type": "int", "default": 3, "min": 1, "max": 20, "desc": "rewards summed before bootstrapping"},
+    {"name": "steps", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "environment steps"},
+    {"name": "hidden", "type": "int", "default": 64, "min": 4, "max": 256, "desc": "units per hidden layer; the dueling streams get half each"},
+    {"name": "lr", "type": "float", "default": 0.001, "min": 0.00001, "max": 0.1, "desc": "initial Adam step size, decreased linearly to 0"},
+    {"name": "gamma", "type": "float", "default": 0.99, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 512, "desc": "transitions per update"},
+    {"name": "buffer", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "replay capacity"},
+    {"name": "warmup", "type": "int", "default": 500, "min": 1, "max": 50000, "desc": "steps before the first update"},
+    {"name": "train_every", "type": "int", "default": 2, "min": 1, "max": 100, "desc": "environment steps per update"},
+    {"name": "target_every", "type": "int", "default": 50, "min": 1, "max": 10000, "desc": "updates between target network copies"},
+    {"name": "eps_end", "type": "float", "default": 0.02, "min": 0.0, "max": 1.0, "desc": "final exploration rate"},
+    {"name": "eps_decay", "type": "int", "default": 4000, "min": 1, "max": 200000, "desc": "steps over which epsilon falls from 1"},
+    {"name": "per_alpha", "type": "float", "default": 0.6, "min": 0.0, "max": 1.0, "desc": "exponent of the priority; 0 samples uniformly"},
+    {"name": "per_beta", "type": "float", "default": 0.4, "min": 0.0, "max": 1.0, "desc": "initial exponent of the importance weights, rising to 1 at the end of the run"}
+  ],
+  "golden": {"frames": 12, "overrides": {"warmup": 64, "hidden": 16, "target_every": 20, "batch": 16, "buffer": 200, "steps": 2000}}
+}

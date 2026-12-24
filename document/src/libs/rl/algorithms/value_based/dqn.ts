@@ -5,17 +5,7 @@ import {CartPole} from "../../envs/control"
 import {copyParams, MLP} from "../../nn/layers"
 import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
-
-// Brings position, velocity, angle, and angular velocity to a similar size. The angle that
-// decides everything stays within 0.21 rad, while velocities reach 3.
-const OBS_SCALE = [1 / 2.4, 0.5, 1 / 0.21, 0.5]
-const scaled = (obs: number[]): number[] => obs.map((x, i) => x * OBS_SCALE[i])
-
-// Mean Huber loss. With small = clip(e), small * (e - small / 2) gives both branches at once.
-export function huber(error: Tensor): Tensor {
-    const small = error.clip(-1, 1)
-    return small.mul(error.sub(small.mul(0.5))).mean()
-}
+import {huber, scaled} from "./common"
 
 // Mirrors python/rl/value_based/dqn.py.
 export function* run(ctx: RunContext): Generator<Frame, void, void> {
