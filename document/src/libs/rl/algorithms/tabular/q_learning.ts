@@ -25,8 +25,8 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
             const a = epsilonGreedy(qa[s].map((x, i) => x + qb[s][i]), epsilon, rng)
             const out = world.step(a, rng)
 
-            // Double Q-learning은 갱신할 표를 동전으로 정한다. 그 표가 다음 행동을 고르고
-            // 다른 표가 값을 매기므로, 우연히 큰 추정치 하나가 두 역할을 겸하지 못한다.
+            // Double Q-learning picks the table to update by a coin flip. That table chooses the next
+            // action and the other one rates it, so one lucky estimate cannot play both parts.
             const [upd, other] = !double || rng.uniform() < 0.5 ? [qa, qb] : [qb, qa]
             const bootstrap = out.terminated ? 0 : other[out.state][argmax(upd[out.state])]
             upd[s][a] += alpha * (out.reward + gamma * bootstrap - upd[s][a])
