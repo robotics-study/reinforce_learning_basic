@@ -1,0 +1,20 @@
+{
+  "params": [
+    {"name": "updates", "type": "int", "default": 60, "min": 1, "max": 2000, "desc": "policy updates"},
+    {"name": "envs", "type": "int", "default": 8, "min": 1, "max": 64, "desc": "copies of the environment stepped together"},
+    {"name": "horizon", "type": "int", "default": 128, "min": 1, "max": 4096, "desc": "steps of each copy per update"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "max_kl", "type": "float", "default": 0.01, "min": 0.000001, "max": 10.0, "desc": "trust region: largest mean KL divergence of one update"},
+    {"name": "cg_iters", "type": "int", "default": 10, "min": 1, "max": 100, "desc": "conjugate gradient iterations"},
+    {"name": "damping", "type": "float", "default": 0.01, "min": 0.0, "max": 10.0, "desc": "multiple of the identity added to the Fisher matrix"},
+    {"name": "natural", "type": "bool", "default": true, "desc": "precondition the gradient with the inverse Fisher matrix"},
+    {"name": "line_search", "type": "bool", "default": true, "desc": "shrink a step that breaks the constraint or does not improve the surrogate"},
+    {"name": "critic_lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the critic"},
+    {"name": "critic_epochs", "type": "int", "default": 5, "min": 1, "max": 100, "desc": "passes over the batch when fitting the critic"},
+    {"name": "minibatch", "type": "int", "default": 128, "min": 1, "max": 8192, "desc": "states per critic update"},
+    {"name": "gamma", "type": "float", "default": 0.99, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "lam", "type": "float", "default": 0.95, "min": 0.0, "max": 1.0, "desc": "GAE parameter"},
+    {"name": "reward_scale", "type": "float", "default": 0.02, "min": 0.0001, "max": 10.0, "desc": "factor on the rewards the learner sees"}
+  ],
+  "golden": {"frames": 5, "overrides": {"hidden": 8, "envs": 4, "horizon": 32, "cg_iters": 5}}
+}

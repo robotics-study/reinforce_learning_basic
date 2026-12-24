@@ -51,10 +51,10 @@ where every model trains live in the browser.*
 | value_based | [Deep Q-Network](https://robotics-study.github.io/reinforce_learning_basic/algo/dqn) | ✅ | Mnih et al. (Nature 2015) |
 | value_based | Double, Dueling, Prioritized | 🚧 | |
 | value_based | Distributional RL | 🚧 | |
-| policy_gradient | REINFORCE | 🚧 | |
-| policy_gradient | Actor-Critic과 GAE | 🚧 | |
-| policy_gradient | TRPO | 🚧 | |
-| policy_gradient | PPO | 🚧 | |
+| policy_gradient | [REINFORCE](https://robotics-study.github.io/reinforce_learning_basic/algo/reinforce) | ✅ | Williams (Machine Learning 1992) |
+| policy_gradient | [Actor-Critic과 GAE](https://robotics-study.github.io/reinforce_learning_basic/algo/a2c) | ✅ | Mnih et al. (ICML 2016) · Schulman et al. (ICLR 2016) |
+| policy_gradient | [TRPO](https://robotics-study.github.io/reinforce_learning_basic/algo/trpo) | ✅ | Schulman et al. (ICML 2015) |
+| policy_gradient | [PPO](https://robotics-study.github.io/reinforce_learning_basic/algo/ppo) | ✅ | Schulman et al. (arXiv 2017) |
 | continuous | DDPG | 🚧 | |
 | continuous | TD3 | 🚧 | |
 | continuous | SAC | 🚧 | |

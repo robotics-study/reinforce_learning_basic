@@ -1,0 +1,22 @@
+{
+  "params": [
+    {"name": "env", "type": "str", "default": "cartpole", "choices": ["cartpole", "pendulum"], "desc": "task; the pendulum has a continuous action"},
+    {"name": "steps", "type": "int", "default": 60000, "min": 100, "max": 5000000, "desc": "environment steps, all copies together"},
+    {"name": "envs", "type": "int", "default": 8, "min": 1, "max": 64, "desc": "copies of the environment stepped together"},
+    {"name": "horizon", "type": "int", "default": 128, "min": 1, "max": 4096, "desc": "steps of each copy per update"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "objective", "type": "str", "default": "clip", "choices": ["clip", "kl_penalty", "none"], "desc": "what limits the update: clipping, an adaptive KL penalty, or nothing"},
+    {"name": "clip", "type": "float", "default": 0.2, "min": 0.001, "max": 10.0, "desc": "clip range of the probability ratio"},
+    {"name": "target_kl", "type": "float", "default": 0.01, "min": 0.00001, "max": 10.0, "desc": "KL divergence that the penalty coefficient aims at"},
+    {"name": "epochs", "type": "int", "default": 10, "min": 1, "max": 100, "desc": "passes over each batch"},
+    {"name": "minibatch", "type": "int", "default": 128, "min": 1, "max": 8192, "desc": "transitions per gradient step"},
+    {"name": "lr", "type": "float", "default": 0.001, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the actor and the critic"},
+    {"name": "gamma", "type": "float", "default": 0.99, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "lam", "type": "float", "default": 0.95, "min": 0.0, "max": 1.0, "desc": "GAE parameter"},
+    {"name": "entropy_coef", "type": "float", "default": 0.0, "min": 0.0, "max": 10.0, "desc": "weight of the entropy bonus"},
+    {"name": "normalize_adv", "type": "bool", "default": true, "desc": "rescale the advantages of each minibatch to mean 0 and variance 1"},
+    {"name": "bootstrap_timeout", "type": "bool", "default": true, "desc": "keep the value of the next state when the time limit ends an episode"},
+    {"name": "reward_scale", "type": "float", "default": 0.02, "min": 0.0001, "max": 10.0, "desc": "factor on the rewards the learner sees"}
+  ],
+  "golden": {"frames": 5, "overrides": {"env": "pendulum", "hidden": 8, "envs": 4, "horizon": 32, "minibatch": 32, "epochs": 2, "entropy_coef": 0.01}}
+}
