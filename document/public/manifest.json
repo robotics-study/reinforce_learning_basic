@@ -1,0 +1,9 @@
+{
+  "name": "RL · Study",
+  "short_name": "RL",
+  "description": "Study notes on reinforcement learning: bandits, Bellman equations, tabular methods, DQN, PPO, SAC, model-based RL, offline RL and imitation, RLHF, DPO and GRPO. Every algorithm trains live in the browser.",
+  "start_url": "/reinforce_learning_basic",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020"
+}
