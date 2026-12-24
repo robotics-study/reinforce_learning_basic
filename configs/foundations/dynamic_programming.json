@@ -1,0 +1,13 @@
+{
+  "params": [
+    {"name": "grid", "type": "str", "default": "maze", "choices": ["classic", "open", "maze", "cliff"], "desc": "map"},
+    {"name": "method", "type": "str", "default": "value_iteration", "choices": ["value_iteration", "gauss_seidel", "modified", "policy_iteration"], "desc": "planning method"},
+    {"name": "eval_sweeps", "type": "int", "default": 5, "min": 0, "max": 1000, "desc": "evaluation sweeps after each greedy step of modified policy iteration"},
+    {"name": "reverse", "type": "bool", "default": false, "desc": "Gauss-Seidel sweeps visit the states in reverse order"},
+    {"name": "gamma", "type": "float", "default": 0.95, "min": 0.0, "max": 0.999, "desc": "discount factor"},
+    {"name": "slip", "type": "float", "default": 0.2, "min": 0.0, "max": 0.9, "desc": "probability of moving sideways instead"},
+    {"name": "tol", "type": "float", "default": 1e-6, "min": 1e-12, "max": 1.0, "desc": "stop when no value changes by more than this"},
+    {"name": "max_sweeps", "type": "int", "default": 20000, "min": 1, "max": 1000000, "desc": "sweep limit"}
+  ],
+  "golden": {"frames": 60, "overrides": {"method": "modified", "grid": "cliff"}}
+}

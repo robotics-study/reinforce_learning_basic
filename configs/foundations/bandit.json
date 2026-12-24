@@ -1,0 +1,16 @@
+{
+  "params": [
+    {"name": "arms", "type": "int", "default": 5, "min": 2, "max": 10, "desc": "number of arms"},
+    {"name": "gap", "type": "float", "default": 0.1, "min": 0.01, "max": 0.5, "desc": "distance between the best and the second best success probability"},
+    {"name": "steps", "type": "int", "default": 3000, "min": 10, "max": 20000, "desc": "pulls per run"},
+    {"name": "runs", "type": "int", "default": 200, "min": 1, "max": 2000, "desc": "independent runs averaged in the curves"},
+    {"name": "epsilon", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0, "desc": "exploration rate of epsilon-greedy"},
+    {"name": "q0", "type": "float", "default": 5.0, "min": 0.0, "max": 10.0, "desc": "initial estimate of the optimistic agent"},
+    {"name": "optimistic_step", "type": "float", "default": 0.1, "min": 0.001, "max": 1.0, "desc": "constant step size of the optimistic agent"},
+    {"name": "rho", "type": "float", "default": 2.0, "min": 0.0, "max": 10.0, "desc": "width of the UCB bonus sqrt(rho ln t / n); UCB1 uses 2"},
+    {"name": "gradient_step", "type": "float", "default": 0.1, "min": 0.001, "max": 5.0, "desc": "step size of the gradient bandit"},
+    {"name": "baseline", "type": "bool", "default": true, "desc": "subtract the average reward in the gradient bandit"},
+    {"name": "frame_every", "type": "int", "default": 15, "min": 10, "max": 1000, "desc": "pulls between two frames"}
+  ],
+  "golden": {"frames": 12, "overrides": {"runs": 6, "arms": 4}}
+}

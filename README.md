@@ -39,9 +39,9 @@ where every model trains live in the browser.*
 <!-- status:start -->
 | 갈래 | 알고리즘 | 상태 | 원 논문 |
 |---|---|:---:|---|
-| foundations | Multi-Armed Bandit | 🚧 | |
-| foundations | MDP와 Bellman 방정식 | 🚧 | |
-| foundations | Dynamic Programming | 🚧 | |
+| foundations | [Multi-Armed Bandit](https://robotics-study.github.io/reinforce_learning_basic/algo/bandit) | ✅ | Auer, Cesa-Bianchi & Fischer (Machine Learning 2002) |
+| foundations | [MDP와 Bellman 방정식](https://robotics-study.github.io/reinforce_learning_basic/algo/mdp) | ✅ | Bellman (J. Math. Mech. 1957) |
+| foundations | [Dynamic Programming](https://robotics-study.github.io/reinforce_learning_basic/algo/dynamic_programming) | ✅ | Puterman & Shin (Management Science 1978) |
 | tabular | Monte Carlo Control | 🚧 | |
 | tabular | TD 학습과 TD(λ) | 🚧 | |
 | tabular | Sarsa와 Expected Sarsa | 🚧 | |
