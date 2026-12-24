@@ -1,0 +1,18 @@
+{
+  "params": [
+    {"name": "env", "type": "str", "default": "pendulum", "choices": ["pendulum", "pointnav"], "desc": "pendulum swing-up, or a disc robot driving to a goal between obstacles"},
+    {"name": "steps", "type": "int", "default": 12000, "min": 100, "max": 200000, "desc": "environment steps, one update each after the warmup"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the actor, the critics and the temperature"},
+    {"name": "gamma", "type": "float", "default": 0.98, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "tau", "type": "float", "default": 0.01, "min": 0.0, "max": 1.0, "desc": "fraction of the trained weights mixed into the target critics per update"},
+    {"name": "alpha", "type": "float", "default": 0.1, "min": 0.0001, "max": 100.0, "desc": "temperature: the fixed value, or the starting value when it is adjusted"},
+    {"name": "auto_alpha", "type": "bool", "default": true, "desc": "adjust the temperature to hold the entropy at its target"},
+    {"name": "target_entropy", "type": "float", "default": -1.0, "min": -10.0, "max": 0.69, "desc": "required entropy per action dimension, in nats"},
+    {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 512, "desc": "transitions per update"},
+    {"name": "buffer", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "replay capacity"},
+    {"name": "warmup", "type": "int", "default": 1000, "min": 1, "max": 50000, "desc": "steps of uniformly random actions before the first update"},
+    {"name": "eval_every", "type": "int", "default": 200, "min": 1, "max": 10000, "desc": "environment steps between evaluations of the mean action"}
+  ],
+  "golden": {"frames": 4, "overrides": {"warmup": 40, "hidden": 16, "batch": 16, "eval_every": 40, "env": "pointnav"}}
+}

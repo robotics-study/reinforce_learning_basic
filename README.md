@@ -55,9 +55,9 @@ where every model trains live in the browser.*
 | policy_gradient | [Actor-Critic과 GAE](https://robotics-study.github.io/reinforce_learning_basic/algo/a2c) | ✅ | Mnih et al. (ICML 2016) · Schulman et al. (ICLR 2016) |
 | policy_gradient | [TRPO](https://robotics-study.github.io/reinforce_learning_basic/algo/trpo) | ✅ | Schulman et al. (ICML 2015) |
 | policy_gradient | [PPO](https://robotics-study.github.io/reinforce_learning_basic/algo/ppo) | ✅ | Schulman et al. (arXiv 2017) |
-| continuous | DDPG | 🚧 | |
-| continuous | TD3 | 🚧 | |
-| continuous | SAC | 🚧 | |
+| continuous | [DDPG](https://robotics-study.github.io/reinforce_learning_basic/algo/ddpg) | ✅ | Lillicrap et al. (ICLR 2016) |
+| continuous | [TD3](https://robotics-study.github.io/reinforce_learning_basic/algo/td3) | ✅ | Fujimoto et al. (ICML 2018) |
+| continuous | [SAC](https://robotics-study.github.io/reinforce_learning_basic/algo/sac) | ✅ | Haarnoja et al. (ICML 2018) |
 | model_based | 학습한 동역학과 MPC | 🚧 | |
 | model_based | Monte Carlo Tree Search | 🚧 | |
 | model_based | AlphaZero | 🚧 | |

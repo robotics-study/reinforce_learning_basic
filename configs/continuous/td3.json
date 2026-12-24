@@ -1,0 +1,19 @@
+{
+  "params": [
+    {"name": "steps", "type": "int", "default": 14000, "min": 100, "max": 200000, "desc": "environment steps, one update each after the warmup"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the actor and the critics"},
+    {"name": "gamma", "type": "float", "default": 0.98, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "tau", "type": "float", "default": 0.01, "min": 0.0, "max": 1.0, "desc": "fraction of the trained weights mixed into the targets per target update"},
+    {"name": "noise", "type": "float", "default": 0.1, "min": 0.0, "max": 2.0, "desc": "standard deviation of the exploration noise, in units of the largest action"},
+    {"name": "twin_critics", "type": "bool", "default": true, "desc": "bootstrap from the smaller of two critics"},
+    {"name": "policy_delay", "type": "int", "default": 2, "min": 1, "max": 100, "desc": "critic updates per update of the actor and the targets"},
+    {"name": "target_noise", "type": "float", "default": 0.2, "min": 0.0, "max": 2.0, "desc": "standard deviation of the noise added to the target action; 0 turns smoothing off"},
+    {"name": "noise_clip", "type": "float", "default": 0.5, "min": 0.0, "max": 2.0, "desc": "largest magnitude of that noise"},
+    {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 512, "desc": "transitions per update"},
+    {"name": "buffer", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "replay capacity"},
+    {"name": "warmup", "type": "int", "default": 1000, "min": 1, "max": 50000, "desc": "steps of uniformly random actions before the first update"},
+    {"name": "eval_every", "type": "int", "default": 200, "min": 1, "max": 10000, "desc": "environment steps between noise-free evaluations"}
+  ],
+  "golden": {"frames": 4, "overrides": {"warmup": 40, "hidden": 16, "batch": 16, "eval_every": 40}}
+}

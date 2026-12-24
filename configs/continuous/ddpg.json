@@ -1,0 +1,18 @@
+{
+  "params": [
+    {"name": "steps", "type": "int", "default": 12000, "min": 100, "max": 200000, "desc": "environment steps"},
+    {"name": "hidden", "type": "int", "default": 32, "min": 4, "max": 256, "desc": "units per hidden layer"},
+    {"name": "actor_lr", "type": "float", "default": 0.002, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the actor"},
+    {"name": "critic_lr", "type": "float", "default": 0.003, "min": 0.00001, "max": 0.1, "desc": "Adam step size of the critic"},
+    {"name": "gamma", "type": "float", "default": 0.98, "min": 0.0, "max": 1.0, "desc": "discount factor"},
+    {"name": "tau", "type": "float", "default": 0.01, "min": 0.0, "max": 1.0, "desc": "fraction of the trained weights mixed into the targets per update; 1 removes the targets"},
+    {"name": "noise", "type": "float", "default": 0.1, "min": 0.0, "max": 2.0, "desc": "standard deviation of the exploration noise, in units of the largest action"},
+    {"name": "noise_kind", "type": "str", "default": "gaussian", "choices": ["gaussian", "ou"], "desc": "independent noise, or time-correlated Ornstein-Uhlenbeck noise"},
+    {"name": "batch", "type": "int", "default": 64, "min": 1, "max": 512, "desc": "transitions per update"},
+    {"name": "buffer", "type": "int", "default": 20000, "min": 100, "max": 200000, "desc": "replay capacity"},
+    {"name": "warmup", "type": "int", "default": 1000, "min": 1, "max": 50000, "desc": "steps of uniformly random actions before the first update"},
+    {"name": "train_every", "type": "int", "default": 1, "min": 1, "max": 100, "desc": "environment steps per update"},
+    {"name": "eval_every", "type": "int", "default": 200, "min": 1, "max": 10000, "desc": "environment steps between noise-free evaluations"}
+  ],
+  "golden": {"frames": 4, "overrides": {"warmup": 40, "hidden": 16, "batch": 16, "eval_every": 40, "noise_kind": "ou"}}
+}
