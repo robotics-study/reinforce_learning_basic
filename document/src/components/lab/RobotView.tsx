@@ -5,12 +5,15 @@ import {loadRobot} from "../../libs/robotModel"
 import {useTr} from "../../libs/i18n"
 
 const POSE = 7             // body마다 위치 3개와 quaternion(w, x, y, z)
+const NONE: number[] = []
 const HOLD = 0.6           // 한 번 재생이 끝난 뒤 멈춰 있는 시간(초)
 
 export interface RobotViewProps {
     robot: string          // document/public/robots/<robot>.bin
-    poses: number[]        // 스텝마다 모든 body의 자세를 이어 붙인 기록
-    dt: number             // 기록의 시간 간격(초)
+    poses?: number[]       // 스텝마다 모든 body의 자세를 이어 붙인 기록
+    dt?: number            // 기록의 시간 간격(초)
+    // 기록 대신 지금 돌고 있는 시뮬레이션을 보여 줄 때. 지난 화면 이후의 시간(초)을 받아 현재 자세를 준다.
+    live?: (elapsed: number) => number[]
     speed?: number         // 목표 속도(m/s). 있으면 그 속도로 움직이는 선을 그린다
     label: string
     // 배경 그림으로 쓸 때 true. 마우스 조작을 끄고 카메라가 천천히 돈다.
@@ -19,12 +22,14 @@ export interface RobotViewProps {
 
 const isDark = () => document.documentElement.classList.contains("dark")
 
-// 시뮬레이터가 기록한 자세를 실제 속도로 되풀이해 보여 준다. 카메라는 로봇을 따라가고, 새 기록이 오면
-// 지금 재생이 끝난 뒤에 넘어간다.
-const RobotView = ({robot, poses, dt, speed, label, ambient}: RobotViewProps) => {
+// 시뮬레이터가 기록한 자세를 실제 속도로 되풀이하거나, 돌고 있는 시뮬레이션을 그대로 보여 준다. 카메라는
+// 로봇을 따라가고, 새 기록이 오면 지금 재생이 끝난 뒤에 넘어간다.
+const RobotView = ({robot, poses = NONE, dt = 0.02, live, speed, label, ambient}: RobotViewProps) => {
     const t = useTr()
     const box = useRef<HTMLDivElement>(null)
     const next = useRef({poses, speed})
+    const source = useRef(live)
+    source.current = live
     const [error, setError] = useState<string | null>(null)
     next.current = {poses, speed}
 
@@ -47,7 +52,7 @@ const RobotView = ({robot, poses, dt, speed, label, ambient}: RobotViewProps) =>
         const scene = new THREE.Scene()
         const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 40)
         camera.up.set(0, 0, 1)
-        camera.position.set(0.9, -1.75, 0.75)
+        camera.position.set(0.9, -1.75, 0.75).multiplyScalar(ambient ? 0.78 : 1)
         const controls = new OrbitControls(camera, renderer.domElement)
         controls.target.set(0, 0, 0.2)
         controls.enablePan = false
@@ -126,11 +131,12 @@ const RobotView = ({robot, poses, dt, speed, label, ambient}: RobotViewProps) =>
             before = stamp
             if (!visible || !bodies.length) return
             const stride = bodies.length * POSE
+            if (source.current) now = {poses: source.current(elapsed), speed: undefined, time: 0}
             const length = now.poses.length / stride
-            now.time += still ? 0 : elapsed
+            now.time += still || source.current ? 0 : elapsed
             // 멈춘 화면을 원하는 독자에게는 마지막 자세만 보여 준다.
-            const pick = still ? length - 1 : Math.min(Math.floor(now.time / dt), length - 1)
-            if ((!still && now.time > length * dt + HOLD) || (still && now.poses !== next.current.poses)) {
+            const pick = still && !source.current ? length - 1 : Math.min(Math.floor(now.time / dt), length - 1)
+            if ((!still && now.time > length * dt + HOLD) || (still && !source.current && now.poses !== next.current.poses)) {
                 now = {...next.current, time: 0}
                 return
             }

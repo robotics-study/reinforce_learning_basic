@@ -36,9 +36,10 @@ const SiteHighlights = () => {
             kicker: t("source", "소스"),
             title: t("Python and TypeScript, no framework", "프레임워크 없는 Python, TypeScript 구현"),
             desc: t(
-                "Automatic differentiation, networks, and environments are implemented in both languages. A " +
-                "script checks that the two versions produce the same numbers.",
-                "자동미분, 신경망, 환경을 두 언어로 직접 구현했다. 두 구현이 같은 숫자를 내는지 스크립트로 확인한다.",
+                "Automatic differentiation, networks, and learning rules are implemented in both languages, and " +
+                "MuJoCo simulates the 3D robots. A script checks that both versions produce the same numbers.",
+                "자동미분, 신경망, 학습 알고리즘을 두 언어로 직접 구현했고, 3D 로봇의 물리는 MuJoCo가 계산한다. 두 구현이 " +
+                "같은 숫자를 내는지 스크립트로 확인한다.",
             ),
         },
     ]

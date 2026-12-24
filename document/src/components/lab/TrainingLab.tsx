@@ -43,7 +43,7 @@ interface TrainingLabProps {
     charts: ChartSpec[]
     xLabel: Localized
     scene?: (props: SceneProps) => ReactNode
-    // "보통" 속도의 초당 프레임 수. 빠른 표 기반 방법은 낮게, 느린 심층 학습은 0(제한 없음)으로 둔다.
+    // "보통" 속도의 초당 프레임 수. 빠른 tabular method는 낮게, 느린 deep RL은 0(제한 없음)으로 둔다.
     fps?: number
     // config의 grid 파라미터를 쓰는 격자 과제면 true. 셀을 눌러 벽을 고칠 수 있다.
     editableGrid?: boolean

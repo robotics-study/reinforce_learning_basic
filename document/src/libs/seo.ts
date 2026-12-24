@@ -145,11 +145,11 @@ export function applyPageMeta({title, description, lang, subpath, topics}: PageM
 const HOME_DESC: Record<Lang, string> = {
     en:
         "Study notes on reinforcement learning: bandits, Bellman equations, tabular methods, DQN, " +
-        "PPO, SAC, model-based RL, offline RL and imitation, RLHF, DPO and GRPO. Every algorithm " +
+        "PPO, SAC, model-based RL, offline RL and imitation, RLHF, DPO and GRPO, and a walking Go2 robot in 3D. Every algorithm " +
         "trains live in the browser.",
     ko:
-        "강화학습 학습 노트. bandit, Bellman 방정식, 표 기반 방법, DQN, PPO, SAC, 모델 기반 강화학습, " +
-        "offline 학습과 모방, RLHF, DPO, GRPO를 다룬다. 모든 알고리즘을 브라우저에서 직접 학습시킨다.",
+        "강화학습 학습 노트. bandit, Bellman 방정식, tabular method, DQN, PPO, SAC, model-based RL, " +
+        "offline RL, RLHF, DPO, GRPO와 3D로 걷는 Go2 로봇을 다룬다. 모든 알고리즘을 브라우저에서 직접 학습시킨다.",
 }
 
 // 알고리즘 → 페이지 메타. 설명은 한 줄 소개(내용 요약) + 주요 절 제목으로 만든다.

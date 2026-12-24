@@ -59,14 +59,16 @@ const Home = () => {
                 <h1>reinforcement learning<span className="wm-dim"> study</span></h1>
                 <p className="sub">
                     {t(
-                        "Reinforcement learning study notes on tabular methods, deep RL, model-based and offline " +
-                        "learning, and language model alignment. Each page derives one algorithm and trains it " +
-                        "in your browser.",
-                        "표 기반 방법, 심층 강화학습, 모델 기반 학습, offline 학습, 언어 모델 정렬을 정리한 강화학습 노트. " +
+                        "Reinforcement learning study notes for robotics. They cover tabular methods, deep RL, model-based " +
+                        "and offline learning, language model alignment, and walking robots in 3D. Each page derives " +
+                        "one algorithm and trains it in your browser.",
+                        "로보틱스를 위한 강화학습 노트. Tabular method, deep RL, model-based RL, offline RL, 언어 모델 alignment, " +
+                        "3D 보행 로봇을 다룬다. " +
                         "페이지마다 알고리즘 하나를 유도하고 브라우저에서 직접 학습시킨다.",
                     )}
                 </p>
                 <div className="lander-chips">
+                    <span className="chip">Unitree Go2 · 3D</span>
                     <span className="chip">Bandits</span>
                     <span className="chip">Bellman Equations</span>
                     <span className="chip">Q-Learning</span>
@@ -102,7 +104,7 @@ const Home = () => {
                     <div key={sec.id} className="lander-cat">
                         <div className="part-head">
                             <h3>
-                                <span className="part-index">{["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][si]}</span>
+                                <span className="part-index">{["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][si]}</span>
                                 {pick(lang, sec.title)}
                                 <a className="part-intro" onClick={() => goSection(sec.id)}>
                                     Introduction →
