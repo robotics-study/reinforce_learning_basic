@@ -27,7 +27,8 @@ where every model trains live in the browser.*
 ## ✨ 특징
 
 - **🧠 브라우저에서 학습**: 녹화한 결과를 재생하지 않는다. 무작위 가중치에서 시작해 web worker에서 학습하고, 파라미터를 바꾸면 이전 학습 곡선과 비교할 수 있다.
-- **🔧 프레임워크 없는 구현**: 자동미분, 신경망, Adam, 환경을 모두 직접 구현했다. Python은 numpy만 쓰고, TypeScript 엔진은 의존성이 없다.
+- **🐕 3D 로봇**: Unitree Go2가 브라우저 안의 MuJoCo 물리 시뮬레이션에서 걷는 법을 배운다. 학습 도중의 어느 정책이든 다시 재생해 볼 수 있다.
+- **🔧 프레임워크 없는 구현**: 자동미분, 신경망, Adam, 학습 알고리즘을 모두 직접 구현했다. 학습 코드는 Python에서 numpy만 쓰고 TypeScript에서는 의존성이 없다. 3D 로봇의 물리만 MuJoCo가 계산한다.
 - **🪞 두 언어의 결과 비교**: Python과 TypeScript가 난수를 같은 순서로 뽑는다. 스크립트가 두 구현의 학습 과정을 프레임마다 비교해 상대 오차 1e-6 안에서 같은지 확인한다.
 - **📐 유도와 증명**: 수식마다 기호의 뜻을 바로 아래에 적고, 증명은 단계별로 펼쳐 볼 수 있다. 원 논문 링크를 단다.
 - **🎛️ ablation 스위치**: replay buffer나 target network 같은 장치를 끄고 학습시켜 보면서 각각의 역할을 확인할 수 있다.
@@ -47,10 +48,10 @@ where every model trains live in the browser.*
 | tabular | [Sarsa와 Expected Sarsa](https://robotics-study.github.io/reinforce_learning_basic/algo/sarsa) | ✅ | Rummery & Niranjan (Cambridge TR 1994) · van Seijen et al. (ADPRL 2009) |
 | tabular | [Q-Learning](https://robotics-study.github.io/reinforce_learning_basic/algo/q_learning) | ✅ | Watkins & Dayan (Machine Learning 1992) · van Hasselt (NeurIPS 2010) |
 | tabular | [Dyna-Q](https://robotics-study.github.io/reinforce_learning_basic/algo/dyna_q) | ✅ | Sutton (ICML 1990) |
-| value_based | Function Approximation | 🚧 | |
+| value_based | [Function Approximation](https://robotics-study.github.io/reinforce_learning_basic/algo/function_approximation) | ✅ | Tsitsiklis & Van Roy (IEEE TAC 1997) · Baird (ICML 1995) |
 | value_based | [Deep Q-Network](https://robotics-study.github.io/reinforce_learning_basic/algo/dqn) | ✅ | Mnih et al. (Nature 2015) |
-| value_based | Double, Dueling, Prioritized | 🚧 | |
-| value_based | Distributional RL | 🚧 | |
+| value_based | [Double, Dueling, Prioritized](https://robotics-study.github.io/reinforce_learning_basic/algo/dqn_extensions) | ✅ | van Hasselt et al. (AAAI 2016) · Wang et al. (ICML 2016) · Schaul et al. (ICLR 2016) |
+| value_based | [Distributional RL](https://robotics-study.github.io/reinforce_learning_basic/algo/qr_dqn) | ✅ | Dabney et al. (AAAI 2018) |
 | policy_gradient | [REINFORCE](https://robotics-study.github.io/reinforce_learning_basic/algo/reinforce) | ✅ | Williams (Machine Learning 1992) |
 | policy_gradient | [Actor-Critic과 GAE](https://robotics-study.github.io/reinforce_learning_basic/algo/a2c) | ✅ | Mnih et al. (ICML 2016) · Schulman et al. (ICLR 2016) |
 | policy_gradient | [TRPO](https://robotics-study.github.io/reinforce_learning_basic/algo/trpo) | ✅ | Schulman et al. (ICML 2015) |
@@ -72,6 +73,7 @@ where every model trains live in the browser.*
 | frontier | [RLHF](https://robotics-study.github.io/reinforce_learning_basic/algo/rlhf) | ✅ | Christiano et al. (NeurIPS 2017) · Ouyang et al. (NeurIPS 2022) |
 | frontier | [Direct Preference Optimization](https://robotics-study.github.io/reinforce_learning_basic/algo/dpo) | ✅ | Rafailov et al. (NeurIPS 2023) |
 | frontier | [GRPO와 Reasoning](https://robotics-study.github.io/reinforce_learning_basic/algo/grpo) | ✅ | Shao et al. (arXiv 2024) |
+| robotics | [ARS로 배우는 Go2 보행](https://robotics-study.github.io/reinforce_learning_basic/algo/go2_walk) | ✅ | Mania et al. (NeurIPS 2018) |
 <!-- status:end -->
 
 ## 🚀 빠른 시작
@@ -111,6 +113,10 @@ document/src/pages/<section>/      문서 페이지
 ```
 
 알고리즘을 추가하는 순서와 문서 작성 규칙은 [CLAUDE.md](CLAUDE.md)에 있다.
+
+## 🙏 외부 자료
+
+Go2 모델은 Unitree Robotics가 공개한 것을 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie)에서 가져와 줄였다(BSD-3-Clause, [라이선스](third_party/unitree_go2/LICENSE)). 물리 계산은 [MuJoCo](https://github.com/google-deepmind/mujoco)(Apache-2.0), 3D 화면은 [three.js](https://github.com/mrdoob/three.js)(MIT)를 쓴다.
 
 ## 🔗 자매 저장소
 
