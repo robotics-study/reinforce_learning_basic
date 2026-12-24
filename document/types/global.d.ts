@@ -8,7 +8,7 @@ export interface Localized<T = string> {
 
 // 대분류. 소스 트리(python/rl/<section>), configs, 브라우저 엔진 디렉토리와 1:1이다.
 export type AlgoSection = "foundations" | "tabular" | "value_based" | "policy_gradient"
-    | "continuous" | "model_based" | "offline" | "frontier";
+    | "continuous" | "model_based" | "offline" | "frontier" | "robotics";
 
 export interface IAlgoData {
     // URL 경로(/algo/<slug>)이자 config와 소스 파일의 이름.

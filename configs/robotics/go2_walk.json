@@ -1,0 +1,15 @@
+{
+  "params": [
+    {"name": "command", "type": "float", "default": 0.6, "min": 0.0, "max": 2.0, "desc": "forward speed the robot is asked for (m/s)"},
+    {"name": "gait", "type": "bool", "default": true, "desc": "add the learned action to a trotting rhythm instead of a standing pose"},
+    {"name": "reward", "type": "str", "default": "linear", "choices": ["linear", "exp"], "desc": "speed reward: falls linearly with the error, or exp(-error^2 / 0.1)"},
+    {"name": "joints", "type": "bool", "default": false, "desc": "also feed the 12 joint angles and velocities to the policy"},
+    {"name": "steps", "type": "int", "default": 450000, "min": 100, "max": 50000000, "desc": "control steps in total, 20 ms each"},
+    {"name": "horizon", "type": "int", "default": 200, "min": 5, "max": 2000, "desc": "control steps per rollout"},
+    {"name": "directions", "type": "int", "default": 16, "min": 1, "max": 256, "desc": "random directions tried per update"},
+    {"name": "elite", "type": "int", "default": 8, "min": 1, "max": 256, "desc": "directions kept for the update"},
+    {"name": "sigma", "type": "float", "default": 0.05, "min": 0.0001, "max": 1.0, "desc": "size of the perturbation of the weights"},
+    {"name": "lr", "type": "float", "default": 0.05, "min": 0.0001, "max": 1.0, "desc": "step size"}
+  ],
+  "golden": {"frames": 3, "overrides": {"horizon": 12, "directions": 3, "elite": 2, "joints": true}}
+}
