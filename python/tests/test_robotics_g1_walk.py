@@ -16,10 +16,10 @@ def test_walks_at_the_requested_speed_and_survives_a_push() -> None:
     assert out[-1].metrics["speed"] == pytest.approx(0.6, abs=0.15)
 
 
-def test_stays_upright_and_slow_when_asked_to_stand() -> None:
+def test_stands_still_when_asked_to_stand() -> None:
     out = frames(forward=0.0, push_at=0)
     assert not any(f.metrics["fell"] for f in out)
-    assert abs(out[-1].metrics["speed"]) < 0.25
+    assert abs(out[-1].metrics["speed"]) < 0.03
 
 
 def test_hard_push_ends_the_run() -> None:

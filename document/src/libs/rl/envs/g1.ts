@@ -98,7 +98,10 @@ export class G1 {
         const obs = [0.25 * v[3], 0.25 * v[4], 0.25 * v[5], ...this.up(), ...this.command]
         for (let i = 0; i < N_LEG; i++) obs.push(q[7 + i] - STAND[i])
         for (let i = 0; i < N_LEG; i++) obs.push(0.05 * v[6 + i])
-        obs.push(...this.last, Math.sin(2 * Math.PI * this.phase), Math.cos(2 * Math.PI * this.phase))
+        // 서 있어야 할 때도 시계가 돌면 로봇이 제자리걸음을 한다.
+        const beat = this.standing ? 0 : 1
+        const angle = 2 * Math.PI * this.phase
+        obs.push(...this.last, beat * Math.sin(angle), beat * Math.cos(angle))
         return obs
     }
 
@@ -121,7 +124,7 @@ export class G1 {
         target[SHOULDERS[1]] -= reach
         this.data.ctrl.set(target)
         for (let k = 0; k < SUBSTEPS; k++) mj.mj_step(this.model, this.data)
-        this.phase = (this.phase + DT * STEP_HZ) % 1
+        this.phase = this.standing ? 0 : (this.phase + DT * STEP_HZ) % 1
         return {obs: this.observe(), fell: this.data.qpos[2] < 0.5 || this.up()[2] < 0.6}
     }
 }

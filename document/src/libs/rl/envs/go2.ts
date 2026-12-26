@@ -11,7 +11,16 @@ const LEG_PHASE = [0, Math.PI, Math.PI, 0]      // FL, FR, RL, RR
 const SUBSTEPS = 5                              // 제어 한 번에 4 ms 시뮬레이션 다섯 번
 const STEP_HZ = 2
 const ACTION_SCALE = 0.4
+const LIFT = 0.2                                // 리듬이 thigh를 돌리는 각도(rad). calf는 두 배로 굽힌다
+// thigh가 든 발은 앞으로, 디딘 발은 뒤로 보내는 각도(rad). 발을 들기만 하면 로봇이 뒤로 밀린다. 이만큼 저으면
+// 학습하지 않은 리듬이 제자리걸음이 된다.
+const SWEEP = 0.15
 export const N_JOINTS = 12
+const FEET = ["FL_foot", "FR_foot", "RL_foot", "RR_foot"]
+// 왼쪽 다리의 관절, 짝이 되는 오른쪽 관절, 좌우를 바꿀 때의 부호.
+export const LEFT = [0, 1, 2, 6, 7, 8]
+export const RIGHT = [3, 4, 5, 9, 10, 11]
+export const SIDE = [-1, 1, 1, -1, 1, 1]
 
 export class Go2 {
     readonly obsDim: number
@@ -19,12 +28,14 @@ export class Go2 {
     readonly data: MjData
     private phase = 0
     private last = new Float64Array(N_JOINTS)
+    private readonly feet: number[]
 
     constructor(readonly command: number, readonly gait: boolean, readonly rewardKind: string,
                 readonly joints: boolean) {
         const mj = physics()
         this.model = mj.MjModel.from_xml_string(xml)
         this.data = new mj.MjData(this.model)
+        this.feet = FEET.map((name) => mj.mj_name2id(this.model, mj.mjtObj.mjOBJ_SITE.value, name))
         this.obsDim = 13 + (joints ? 2 * N_JOINTS : 0)
     }
 
@@ -85,11 +96,34 @@ export class Go2 {
         return obs
     }
 
+    // 왼쪽과 오른쪽을 바꿨을 때 로봇이 볼 관측.
+    mirror(obs: number[]): number[] {
+        const out = obs.slice()
+        // roll, roll 속도, yaw 속도, 옆 방향 속도, 방향, 옆으로 밀린 거리는 부호가 바뀐다.
+        for (const j of [1, 3, 5, 7, 8, 9]) out[j] *= -1
+        for (let start = 10; start < this.obsDim - 3; start += N_JOINTS) {
+            LEFT.forEach((left, k) => {
+                out[start + left] = SIDE[k] * obs[start + RIGHT[k]]
+                out[start + RIGHT[k]] = SIDE[k] * obs[start + left]
+            })
+        }
+        out[this.obsDim - 3] *= -1        // 반 주기 뒤의 시계
+        out[this.obsDim - 2] *= -1
+        return out
+    }
+
+    // 발마다 바닥에서의 위치와 높이.
+    private footing(): number[][] {
+        const at = this.data.site_xpos
+        return this.feet.map((id) => [at[3 * id], at[3 * id + 1], at[3 * id + 2]])
+    }
+
     step(action: ArrayLike<number>): {obs: number[]; reward: number; fell: boolean} {
         const mj = physics()
         const {qpos: q, qvel: v, ctrl} = this.data
         let effort = 0
         let rate = 0
+        const before = this.footing()
         for (let i = 0; i < N_JOINTS; i++) {
             const a = Math.min(1, Math.max(-1, action[i]))
             effort += a * a
@@ -97,8 +131,10 @@ export class Go2 {
             this.last[i] = a
             let target = STAND[i % 3]
             if (this.gait) {
-                const lift = Math.max(0, Math.sin(this.phase + LEG_PHASE[Math.floor(i / 3)]))
-                target += [0, 0.12, -0.3][i % 3] * lift
+                const angle = this.phase + LEG_PHASE[Math.floor(i / 3)]
+                const lift = Math.max(0, Math.sin(angle))
+                // calf를 thigh의 두 배로 굽히면 발이 똑바로 위로 들린다.
+                target += [0, LIFT * lift + SWEEP * Math.cos(angle), -2 * LIFT * lift][i % 3]
             }
             ctrl[i] = target + ACTION_SCALE * a
         }
@@ -114,7 +150,13 @@ export class Go2 {
             reward = Math.exp(-((vx - this.command) ** 2 + vy * vy) / 0.1)
             reward += 0.5 * Math.exp(-yaw * yaw / 0.1) + 0.3 * Math.exp(-drift * drift / 0.05)
         }
-        reward -= 0.01 * effort + 0.02 * rate + gx * gx + gy * gy
+        reward -= 0.01 * effort + 0.05 * rate + gx * gx + gy * gy
+        let slip = 0
+        this.footing().forEach(([fx, fy, fz], k) => {
+            const near = Math.min(1, Math.max(0, (0.05 - fz) / 0.03))     // 바닥에서 1, 5 cm 위에서 0
+            slip += near * Math.sqrt((fx - before[k][0]) ** 2 + (fy - before[k][1]) ** 2) / 0.02
+        })
+        reward -= 0.3 * slip
         return {obs: this.observe(), reward, fell: q[2] < 0.16 || up < 0.5}
     }
 }

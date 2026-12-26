@@ -21,12 +21,22 @@ def test_normalizer_matches_numpy() -> None:
     assert (mean[3], scale[3]) == (0.0, 1.0)
 
 
+def foot_heights(frame: Frame) -> np.ndarray:
+    """Height of every foot at every step, from the recorded pose of the lower legs."""
+    poses = np.array(frame.arrays["poses"]).reshape(-1, 13, 7)[:, [3, 6, 9, 12]]
+    x, y = poses[..., 4], poses[..., 5]
+    heights: np.ndarray = poses[..., 2] - 0.213 * (1 - 2 * (x * x + y * y))
+    return heights
+
+
 def test_robot_learns_to_walk_forward() -> None:
     out = frames(steps=70000, horizon=120)
     first, last = out[0].metrics, out[-1].metrics
     assert abs(first["distance"]) < 0.3
     assert last["distance"] > 0.5 * last["goal"]
     assert last["return"] > first["return"]
+    # A gait that drags a foot covers the distance too.
+    assert (foot_heights(out[-1]).max(0) > 0.05).all()
 
 
 def test_same_seed_repeats_the_run() -> None:
