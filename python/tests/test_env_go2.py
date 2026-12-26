@@ -1,9 +1,10 @@
 import math
 
+import numpy as np
 import pytest
 
 from rl.core.rng import Rng
-from rl.envs.go2 import N_JOINTS, Go2
+from rl.envs.go2 import LEFT, N_JOINTS, RIGHT, SIDE, Go2
 
 
 def test_stands_still_without_an_action() -> None:
@@ -54,3 +55,42 @@ def test_fall_ends_the_rollout() -> None:
     env.reset(Rng(1))
     env.data.qpos[3:7] = [math.cos(0.8), math.sin(0.8), 0, 0]  # rolled by about 90 degrees
     assert env.step([0.0] * N_JOINTS)[2]
+
+
+def test_bare_rhythm_goes_nowhere() -> None:
+    env = Go2(0.6, True, "linear", False)
+    env.reset(Rng(1))
+    for _ in range(200):
+        assert not env.step([0.0] * N_JOINTS)[2]
+    assert abs(float(env.data.qpos[0])) < 0.05
+
+
+@pytest.mark.parametrize("joints", [False, True])
+def test_mirrored_actions_move_the_mirrored_robot(joints: bool) -> None:
+    left, right = Go2(0.6, True, "linear", joints), Go2(0.6, True, "linear", joints)
+    for env in (left, right):
+        env.reset(Rng(1))
+        env.data.qpos[7:] = [0.0, 0.9, -1.8] * 4
+        env.data.qvel[:] = 0.0
+    right.phase = math.pi
+    left.data.qvel[1], right.data.qvel[1] = 0.2, -0.2
+    rng = np.random.default_rng(0)
+    for _ in range(5):
+        action = 0.5 * rng.normal(size=N_JOINTS)
+        swapped = np.zeros(N_JOINTS)
+        swapped[LEFT], swapped[RIGHT] = SIDE * action[RIGHT], SIDE * action[LEFT]
+        left.step(action.tolist())
+        right.step(swapped.tolist())
+    a, b = np.array(left.observe()), np.array(right.observe())
+    assert left.mirror(a) == pytest.approx(b, abs=0.05)
+    assert left.mirror(left.mirror(a)) == pytest.approx(a)
+
+
+def test_sliding_feet_cost_reward() -> None:
+    def reward(speed: float) -> float:
+        env = Go2(speed, False, "linear", False)  # asked for exactly the speed it has
+        env.reset(Rng(1))
+        env.data.qvel[0] = speed
+        return env.step([0.0] * N_JOINTS)[1]
+
+    assert reward(1.0) < reward(0.2)

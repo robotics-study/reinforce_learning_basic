@@ -10,6 +10,7 @@ import math
 from collections.abc import Sequence
 
 import mujoco
+import numpy as np
 
 from rl.core.params import CONFIG_DIR
 from rl.core.rng import Rng
@@ -19,7 +20,15 @@ LEG_PHASE = (0.0, math.pi, math.pi, 0.0)  # FL, FR, RL, RR
 SUBSTEPS = 5  # simulation steps of 4 ms per control step
 STEP_HZ = 2.0
 ACTION_SCALE = 0.4  # radians
+LIFT = 0.2  # radians the thigh turns in the rhythm; the knee bends twice as far
+# Radians the thigh swings a lifted foot forward and a planted one back. Lifting alone pushes the
+# robot backward; this much makes the untrained rhythm march on the spot.
+SWEEP = 0.15
 N_JOINTS = 12
+FEET = ("FL_foot", "FR_foot", "RL_foot", "RR_foot")
+# Joints of the left legs, their partners on the right, and the signs that mirror them.
+LEFT, RIGHT = [0, 1, 2, 6, 7, 8], [3, 4, 5, 9, 10, 11]
+SIDE = np.array([-1.0, 1.0, 1.0] * 2)
 
 
 class Go2:
@@ -28,6 +37,7 @@ class Go2:
         self.model = mujoco.MjModel.from_xml_path(str(CONFIG_DIR / "envs" / "go2.xml"))
         self.data = mujoco.MjData(self.model)
         self.obs_dim = 13 + (2 * N_JOINTS if joints else 0)
+        self.feet = [self.model.site(name).id for name in FEET]
         self.phase = 0.0
         self.last = [0.0] * N_JOINTS
 
@@ -68,8 +78,21 @@ class Go2:
             obs += [q[7 + i] - STAND[i % 3] for i in range(N_JOINTS)] + v[6:]
         return [*obs, math.sin(self.phase), math.cos(self.phase), 1.0]
 
+    def mirror(self, obs: np.ndarray) -> np.ndarray:
+        """What the robot would observe if left and right were exchanged."""
+        out = obs * 1.0
+        # Roll, roll rate, yaw rate, sideways velocity, heading and drift change sign.
+        out[[1, 3, 5, 7, 8, 9]] *= -1
+        for start in range(10, self.obs_dim - 3, N_JOINTS):
+            joints = obs[start : start + N_JOINTS]
+            out[[start + i for i in LEFT]] = SIDE * joints[RIGHT]
+            out[[start + i for i in RIGHT]] = SIDE * joints[LEFT]
+        out[-3:-1] *= -1  # half a cycle later
+        return out
+
     def step(self, action: Sequence[float]) -> tuple[list[float], float, bool]:
         effort = rate = 0.0
+        before = self.data.site_xpos[self.feet].tolist()
         for i, raw in enumerate(action):
             a = min(1.0, max(-1.0, raw))
             effort += a * a
@@ -77,8 +100,10 @@ class Go2:
             self.last[i] = a
             target = STAND[i % 3]
             if self.gait:
-                lift = max(0.0, math.sin(self.phase + LEG_PHASE[i // 3]))
-                target += (0.0, 0.12, -0.3)[i % 3] * lift
+                angle = self.phase + LEG_PHASE[i // 3]
+                lift = max(0.0, math.sin(angle))
+                # The knee bends twice as far as the thigh turns, which lifts the foot straight up.
+                target += (0.0, LIFT * lift + SWEEP * math.cos(angle), -2 * LIFT * lift)[i % 3]
             self.data.ctrl[i] = target + ACTION_SCALE * a
         for _ in range(SUBSTEPS):
             mujoco.mj_step(self.model, self.data)
@@ -91,6 +116,11 @@ class Go2:
         else:
             reward = math.exp(-((vx - self.command) ** 2 + vy * vy) / 0.1)
             reward += 0.5 * math.exp(-yaw * yaw / 0.1) + 0.3 * math.exp(-drift * drift / 0.05)
-        reward -= 0.01 * effort + 0.02 * rate + gx * gx + gy * gy
+        reward -= 0.01 * effort + 0.05 * rate + gx * gx + gy * gy
+        slip = 0.0
+        for old, new in zip(before, self.data.site_xpos[self.feet].tolist(), strict=True):
+            near = min(1.0, max(0.0, (0.05 - new[2]) / 0.03))  # 1 on the floor, 0 above 5 cm
+            slip += near * math.sqrt((new[0] - old[0]) ** 2 + (new[1] - old[1]) ** 2) / 0.02
+        reward -= 0.3 * slip
         fell = float(self.data.qpos[2]) < 0.16 or up < 0.5
         return self.observe(), reward, fell

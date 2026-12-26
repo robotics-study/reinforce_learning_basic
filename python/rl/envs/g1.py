@@ -91,6 +91,8 @@ class G1:
     def observe(self) -> list[float]:
         q, v = self.data.qpos.tolist(), self.data.qvel.tolist()
         angle = 2 * math.pi * self.phase
+        # A clock that kept running would make a robot that should stand march on the spot.
+        beat = 0.0 if self.standing else 1.0
         return [
             *(0.25 * w for w in v[3:6]),
             *self.up(),
@@ -98,8 +100,8 @@ class G1:
             *(q[7 + i] - STAND[i] for i in range(N_LEG)),
             *(0.05 * v[6 + i] for i in range(N_LEG)),
             *self.last,
-            math.sin(angle),
-            math.cos(angle),
+            beat * math.sin(angle),
+            beat * math.cos(angle),
         ]
 
     def step(self, action: Sequence[float]) -> tuple[list[float], bool]:
@@ -120,5 +122,5 @@ class G1:
         self.data.ctrl[:] = target
         for _ in range(SUBSTEPS):
             mujoco.mj_step(self.model, self.data)
-        self.phase = (self.phase + DT * STEP_HZ) % 1.0
+        self.phase = 0.0 if self.standing else (self.phase + DT * STEP_HZ) % 1.0
         return self.observe(), float(self.data.qpos[2]) < 0.5 or self.up()[2] < 0.6

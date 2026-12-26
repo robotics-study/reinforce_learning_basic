@@ -65,32 +65,34 @@ const G1WalkPage = () => {
             <T
                 en={<>
                     <p>
-                        These numbers come from 20 simulated runs of 10 seconds per setting. In the runs with pushes, the robot was
-                        pushed three times from random directions while walking at 0.6 m/s.
+                        These numbers come from 100 simulated runs of 10 seconds per setting. In the runs with pushes, the robot was
+                        pushed three times from random directions.
                     </p>
                     <ul>
-                        <li>Without pushes the final policy never fell. It is slower than requested: 0.55 m/s for 0.6 and 0.85 m/s for
-                            1.0. At a request of 0 it does not stand quite still but drifts backwards at about 0.1 m/s.</li>
-                        <li>Pushes that change its velocity by 0.6 m/s left it upright in 17 of 20 runs, pushes of 1 m/s in 10, and
-                            pushes of 1.5 m/s in none.</li>
-                        <li>The policy at 3 million steps stands safely, but falls after about 4 seconds of walking at 0.6 m/s.</li>
-                        <li>The policy at 8 million steps walks without falling, more slowly than the final one. No run survived
-                            pushes of 1 m/s. Most of the later training went into recovering from pushes and following the command
-                            more closely.</li>
+                        <li>Without pushes the final policy never fell. It walked at 0.62 m/s for a request of 0.6 and at 0.93 m/s for
+                            1.0. At a request of 0 it stands still.</li>
+                        <li>While walking at 0.6 m/s, it stayed up in 98 runs with pushes that change its velocity by 0.4 m/s, in 54
+                            with 0.6 m/s, in 5 with 1 m/s, and in none with 1.5 m/s.</li>
+                        <li>It is easier to topple while standing: 75 runs survived pushes of 0.2 m/s, and none survived 0.5 m/s. A
+                            walking robot is about to take a step anyway, while a standing one has to start one.</li>
+                        <li>The policy at 3 million steps stands safely, but falls after 1.5 seconds of walking at 0.6 m/s.</li>
+                        <li>The policy at 8 million steps walks at 0.3 m/s without falling. At 0.6 m/s it falls after about 4.6
+                            seconds.</li>
                     </ul>
                 </>}
                 ko={<>
                     <p>
-                        설정마다 10초짜리 시뮬레이션을 20번씩 돌려 잰 결과다. 미는 실험에서는 0.6 m/s로 걷는 동안 무작위 방향으로 세 번 밀었다.
+                        설정마다 10초짜리 시뮬레이션을 100번씩 돌려 잰 결과다. 미는 실험에서는 무작위 방향으로 세 번 밀었다.
                     </p>
                     <ul>
-                        <li>밀지 않으면 최종 정책은 한 번도 넘어지지 않았다. 속도는 요청보다 느리다. 0.6 m/s를 요청하면 0.55 m/s, 1.0 m/s를
-                            요청하면 0.85 m/s로 걷는다. 0을 요청해도 완전히 멈추지는 못하고 0.1 m/s 정도로 뒤로 밀려난다.</li>
-                        <li>속도가 0.6 m/s 바뀌도록 밀면 20번 중 17번을 버텼다. 1 m/s에서는 10번 버텼고, 1.5 m/s에서는 한 번도 버티지
-                            못했다.</li>
-                        <li>3백만 스텝의 정책은 서 있는 것은 잘하지만, 0.6 m/s로 걸으면 4초쯤 뒤에 넘어진다.</li>
-                        <li>8백만 스텝의 정책은 넘어지지 않고 걷지만 최종 정책보다 느리다. 1 m/s로 밀면 한 번도 버티지 못했다. 그 뒤의 학습은
-                            대부분 밀렸을 때 균형을 되찾고 명령을 더 정확히 따르는 데 쓰였다.</li>
+                        <li>밀지 않으면 최종 정책은 한 번도 넘어지지 않았다. 0.6 m/s를 요청하면 0.62 m/s, 1.0 m/s를 요청하면 0.93 m/s로
+                            걷는다. 0을 요청하면 제자리에 선다.</li>
+                        <li>0.6 m/s로 걷는 동안 속도가 0.4 m/s 바뀌도록 밀면 100번 중 98번을 버텼다. 0.6 m/s에서는 54번, 1 m/s에서는 5번
+                            버텼고, 1.5 m/s에서는 한 번도 버티지 못했다.</li>
+                        <li>서 있을 때는 더 쉽게 넘어진다. 0.2 m/s로 밀면 75번 버텼지만 0.5 m/s에서는 한 번도 버티지 못했다. 걷는 로봇은 어차피
+                            다음 발을 디디지만, 서 있는 로봇은 발을 새로 떼어야 한다.</li>
+                        <li>3백만 스텝의 정책은 서 있는 것은 잘하지만, 0.6 m/s로 걸으면 1.5초 만에 넘어진다.</li>
+                        <li>8백만 스텝의 정책은 0.3 m/s로는 넘어지지 않고 걷는다. 0.6 m/s에서는 4.6초쯤 뒤에 넘어진다.</li>
                     </ul>
                 </>}
             />
@@ -111,7 +113,7 @@ const G1WalkPage = () => {
                         ["q, \\dot q", "angles and velocities of the 12 leg joints"],
                         ["\\bar q", "joint angles of a standing pose with slightly bent knees"],
                         ["a_{t-1}", "previous action"],
-                        ["\\phi_t", "phase of the gait clock, 0 to 1 in 0.8 s"],
+                        ["\\phi_t", "phase of the gait clock, 0 to 1 in 0.8 s. While the robot is asked to stand, both clock inputs are 0"],
                         ["v, h", "velocity and height of the pelvis"],
                         ["z^{\\mathrm{L}}, z^{\\mathrm{R}}", "heights of the left and right foot"],
                     ]}/>
@@ -143,7 +145,7 @@ const G1WalkPage = () => {
                         ["q, \\dot q", "다리 관절 12개의 각도와 속도"],
                         ["\\bar q", "무릎을 살짝 굽히고 선 자세의 관절 각도"],
                         ["a_{t-1}", "직전 행동"],
-                        ["\\phi_t", "걸음 시계의 위상. 0.8초에 0에서 1까지 간다"],
+                        ["\\phi_t", "걸음 시계의 위상. 0.8초에 0에서 1까지 간다. 서 있으라고 할 때는 시계 입력 둘이 모두 0이다"],
                         ["v, h", "골반의 속도와 높이"],
                         ["z^{\\mathrm{L}}, z^{\\mathrm{R}}", "왼발과 오른발의 높이"],
                     ]}/>
@@ -169,7 +171,7 @@ const G1WalkPage = () => {
                         The reward has a part for the requested speed, a part for the feet, and small costs for posture and effort. The
                         first two are
                     </p>
-                    <BlockMath math="\begin{gathered} r^{\mathrm{speed}} = 1.5\, e^{-\|\Delta\|^2 / 0.2} - |\Delta_x| - 0.7\, |\Delta_y| \\[4pt] r^{\mathrm{feet}} = e^{-\|z - z^{*}(\phi)\|^2 / 0.008} - \sum_{i} \mathbf{1}\big[z^{*}_i > 0.03,\; z_i < 0.015\big] \end{gathered}"/>
+                    <BlockMath math="\begin{gathered} r^{\mathrm{speed}} = 1.5\, e^{-\|\Delta\|^2 / 0.2} - 2\, |\Delta_x| - 1.4\, |\Delta_y| \\[4pt] r^{\mathrm{feet}} = e^{-\|z - z^{*}(\phi)\|^2 / 0.008} - \sum_{i} \mathbf{1}\big[z^{*}_i > 0.03,\; z_i < 0.015\big] \end{gathered}"/>
                     <Terms items={[
                         ["\\Delta = (\\Delta_x, \\Delta_y)", "velocity of the pelvis minus the requested velocity"],
                         ["z = (z_1, z_2)", "heights of the two feet"],
@@ -182,15 +184,16 @@ const G1WalkPage = () => {
                         rhythm, the robot stood still for ten seconds at every requested speed: standing was safe, and the
                         exponential was flat that far from the goal. With the rhythm but negative rewards at the start, falling early paid
                         off. That is why staying up now earns 1.2 per step. In the third version, the robot sank into its knees and
-                        shuffled with both feet on the ground. The indicator term removed that solution, and the first real
-                        steps appeared after about 3 million control steps.
+                        shuffled with both feet on the ground. The indicator term removed that solution. A later version
+                        walked, but with half the weight on the straight-line penalties it drifted backwards at 0.1 m/s when asked
+                        to stand. Doubling them and stopping the clock while the robot stands ended the drift.
                     </p>
                 </>}
                 ko={<>
                     <p>
                         보상은 요청한 속도에 대한 부분, 발에 대한 부분, 그리고 자세와 힘에 대한 작은 비용으로 이루어진다. 앞의 두 부분은 다음과 같다.
                     </p>
-                    <BlockMath math="\begin{gathered} r^{\mathrm{speed}} = 1.5\, e^{-\|\Delta\|^2 / 0.2} - |\Delta_x| - 0.7\, |\Delta_y| \\[4pt] r^{\mathrm{feet}} = e^{-\|z - z^{*}(\phi)\|^2 / 0.008} - \sum_{i} \mathbf{1}\big[z^{*}_i > 0.03,\; z_i < 0.015\big] \end{gathered}"/>
+                    <BlockMath math="\begin{gathered} r^{\mathrm{speed}} = 1.5\, e^{-\|\Delta\|^2 / 0.2} - 2\, |\Delta_x| - 1.4\, |\Delta_y| \\[4pt] r^{\mathrm{feet}} = e^{-\|z - z^{*}(\phi)\|^2 / 0.008} - \sum_{i} \mathbf{1}\big[z^{*}_i > 0.03,\; z_i < 0.015\big] \end{gathered}"/>
                     <Terms items={[
                         ["\\Delta = (\\Delta_x, \\Delta_y)", "골반의 속도에서 요청한 속도를 뺀 값"],
                         ["z = (z_1, z_2)", "두 발의 높이"],
@@ -202,7 +205,9 @@ const G1WalkPage = () => {
                         이 보상은 만드는 동안 세 번 실패했고, 그 실패가 지금의 모양을 설명해 준다. 리듬이 없을 때 로봇은 어떤 속도를 요청해도 10초
                         동안 가만히 서 있었다. 서 있으면 안전하고, 목표에서 그렇게 멀면 지수함수가 평평하기 때문이다. 리듬은 있지만 초반 보상이
                         음수일 때는 일찍 넘어지는 쪽이 이득이었다. 그래서 지금은 버티는 스텝마다 1.2를 준다. 세 번째에는 무릎을 굽혀 몸을 낮추고 두
-                        발을 땅에 붙인 채 비볐다. 마지막 항이 이 해를 없앴고, 제어 스텝 3백만 번쯤에 처음으로 발을 떼어 걷기 시작했다.
+                        발을 땅에 붙인 채 비볐다. 마지막 항이 이 해를 없앴다. 그다음 버전은 걷기는 했지만,
+                        절댓값 벌점이 지금의 절반이어서 서 있으라고 하면 0.1 m/s로 뒤로 밀려났다. 벌점을 두 배로 올리고 서 있는 동안 걸음
+                        시계를 멈추자 밀려나지 않았다.
                     </p>
                 </>}
             />
@@ -227,8 +232,8 @@ const G1WalkPage = () => {
                         distribution that produced the sample, and a mirrored sample exists because the old policy chose{" "}
                         <InlineMath math="a"/> in <InlineMath math="o"/>. Computing{" "}
                         <InlineMath math="\pi_{\mathrm{old}}(S' a \mid S o)"/> instead looks more consistent, since every ratio then starts
-                        at 1, but it treats the mirrored actions as if the network had chosen them itself. With this mistake and the same
-                        seed, episodes still lasted 1.3 s after 3.2 million steps. With the correct denominator they lasted 3.6 s.
+                        at 1, but it treats the mirrored actions as if the network had chosen them itself. In a comparison with the same
+                        seed and an earlier version of the reward, episodes still lasted 1.3 s after 3.2 million steps with this mistake, and 3.6 s with the correct denominator.
                         The KL divergence for the step size is measured on the original half only.
                     </p>
                 </>}
@@ -249,7 +254,7 @@ const G1WalkPage = () => {
                         분모에는 원래 표본의 확률을 쓴다. PPO의 비율은 현재 정책을 표본이 나온 분포와 비교하는 값이고, 거울 표본은 옛 정책이{" "}
                         <InlineMath math="o"/>에서 <InlineMath math="a"/>를 골랐기 때문에 생겼다.{" "}
                         <InlineMath math="\pi_{\mathrm{old}}(S' a \mid S o)"/>로 계산하면 모든 비율이 1에서 출발해 더 그럴듯해 보인다. 하지만
-                        이것은 신경망이 거울 행동을 직접 고른 것처럼 취급하는 셈이다. 같은 seed로 이렇게 잘못 학습하면 320만 스텝 뒤에도 episode가
+                        이것은 신경망이 거울 행동을 직접 고른 것처럼 취급하는 셈이다. 보상의 예전 버전에서 같은 seed로 비교했을 때, 이렇게 잘못 학습하면 320만 스텝 뒤에도 episode가
                         1.3초 만에 끝났고, 분모를 바로잡으면 3.6초로 늘었다. step size를 정하는 KL divergence는 원래 표본에서만 잰다.
                     </p>
                 </>}
@@ -259,7 +264,7 @@ const G1WalkPage = () => {
             <T
                 en={<ul>
                     <li><strong>On-policy and sample-hungry.</strong> Each update uses 16,128 fresh control steps and then discards
-                        them. The whole run is about a week of robot time. It took 32 minutes on a laptop with seven simulating
+                        them. The whole run is about a week of robot time. It took 33 minutes on a laptop with seven simulating
                         processes.</li>
                     <li><strong>Small at run time.</strong> The policy has 24,204 numbers. One decision is three matrix products, far
                         cheaper than the simulation step it controls.</li>
@@ -271,7 +276,7 @@ const G1WalkPage = () => {
                 </ul>}
                 ko={<ul>
                     <li><strong>On-policy라서 표본이 많이 든다.</strong> 갱신마다 새로 모은 제어 스텝 16,128개를 쓰고 버린다. 학습 전체는 로봇의
-                        시간으로 약 일주일이다. 노트북에서 프로세스 일곱 개로 시뮬레이션해 32분이 걸렸다.</li>
+                        시간으로 약 일주일이다. 노트북에서 프로세스 일곱 개로 시뮬레이션해 33분이 걸렸다.</li>
                     <li><strong>실행할 때는 가볍다.</strong> 정책의 숫자는 24,204개다. 결정 한 번은 행렬곱 세 번이고, 그 결정으로 움직이는
                         시뮬레이션 한 스텝보다 훨씬 싸다.</li>
                     <li><strong>학습한 범위 안에서만 통한다.</strong> 속도, 미는 힘, 마찰, 몸통의 질량을 무작위로 바꾸며 학습했다. 그 범위를

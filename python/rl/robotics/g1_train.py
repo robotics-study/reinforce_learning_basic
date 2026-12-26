@@ -132,7 +132,7 @@ class Trainee:
         leg = q[7 : 7 + N_LEG]
         # Speed: the straight part pulls from far away, the bump rewards precision.
         r = 1.5 * math.exp(-(dx * dx + dy * dy) / 0.2) + 0.8 * math.exp(-dw * dw / 0.25)
-        r -= abs(dx) + 0.7 * abs(dy) + 0.3 * abs(dw)
+        r -= 2 * abs(dx) + 1.4 * abs(dy) + 0.8 * abs(dw)
         # Staying up must be worth more than the penalties, or falling early pays off.
         r += 1.2
         # Feet: follow the rhythm, do not drag the swing foot, do not slide the other one.

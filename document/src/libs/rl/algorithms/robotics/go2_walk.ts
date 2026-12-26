@@ -1,11 +1,12 @@
 import {Frame, RunContext} from "../../core/frame"
 import {Rng} from "../../core/rng"
-import {Go2, N_JOINTS} from "../../envs/go2"
+import {Go2, LEFT, N_JOINTS, RIGHT, SIDE} from "../../envs/go2"
 
 export {loadPhysics as prepare} from "../../envs/physics"
 
 // Augmented Random Search (Mania, Guy & Recht, 2018) teaching a Unitree Go2 to walk.
-// The policy is a single matrix. Each update tries random changes of the matrix in both
+// The policy is a single matrix for the two left legs. The right legs use the same matrix on
+// the mirrored observation, so the gait cannot favour one side. Each update tries random changes of the matrix in both
 // directions, keeps the directions that produced the best rollouts, and moves the matrix
 // toward the better side of each. No gradient of the policy or of the simulator is used.
 
@@ -42,10 +43,16 @@ class Normalizer {
 export function* run({params: p, rng}: RunContext): Generator<Frame, void, void> {
     const robot = new Go2(p.n("command"), p.b("gait"), p.s("reward"), p.b("joints"))
     const n = robot.obsDim
-    const theta = new Float64Array(N_JOINTS * n)
+    const theta = new Float64Array(LEFT.length * n)
     const seen = new Normalizer(n)
     const [sigma, horizon] = [p.n("sigma"), p.n("horizon")]
     let [mean, scale] = seen.snapshot()
+
+    const dot = (weights: Float64Array, row: number, x: number[]): number => {
+        let sum = 0
+        for (let j = 0; j < n; j++) sum += weights[row * n + j] * ((x[j] - mean[j]) / scale[j])
+        return sum
+    }
 
     const rollout = (weights: Float64Array, start: Rng, record?: number[]): [number, number] => {
         let obs = robot.reset(start)
@@ -53,10 +60,15 @@ export function* run({params: p, rng}: RunContext): Generator<Frame, void, void>
         const action = new Float64Array(N_JOINTS)
         for (let t = 0; t < horizon; t++) {
             if (record) for (const x of robot.pose()) record.push(x)
-            else seen.add(obs)
-            for (let i = 0; i < N_JOINTS; i++) {
-                action[i] = 0
-                for (let j = 0; j < n; j++) action[i] += weights[i * n + j] * ((obs[j] - mean[j]) / scale[j])
+            const mirrored = robot.mirror(obs)
+            if (!record) {
+                // Both views, so that the statistics are symmetric too.
+                seen.add(obs)
+                seen.add(mirrored)
+            }
+            for (let k = 0; k < LEFT.length; k++) {
+                action[LEFT[k]] = dot(weights, k, obs)
+                action[RIGHT[k]] = SIDE[k] * dot(weights, k, mirrored)
             }
             const out = robot.step(action)
             obs = out.obs

@@ -51,3 +51,12 @@ def test_pose_starts_with_the_pelvis() -> None:
     assert len(robot.pose()) == 30 * 7
     assert robot.pose()[:7] == [0.0, 0.0, 0.76, 1.0, 0.0, 0.0, 0.0]
     assert robot.data.qpos[7:].tolist() == list(STAND)
+
+
+def test_clock_stops_while_standing() -> None:
+    robot = G1()
+    robot.reset()
+    for _ in range(3):
+        obs, _ = robot.step([0.0] * N_LEG)
+        assert robot.phase == 0.0
+        assert obs[45:] == [0.0, 0.0]

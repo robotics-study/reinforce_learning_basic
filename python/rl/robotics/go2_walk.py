@@ -1,8 +1,10 @@
 """Augmented Random Search (Mania, Guy & Recht, 2018) teaching a Unitree Go2 to walk.
 
-The policy is a single matrix. Each update tries random changes of the matrix in both
-directions, keeps the directions that produced the best rollouts, and moves the matrix
-toward the better side of each. No gradient of the policy or of the simulator is used.
+The policy is a single matrix for the two left legs. The right legs use the same matrix on
+the mirrored observation, so the gait cannot favour one side. Each update tries random
+changes of the matrix in both directions, keeps the directions that produced the best
+rollouts, and moves the matrix toward the better side of each. No gradient of the policy or
+of the simulator is used.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ import numpy as np
 
 from rl.core.frame import Frame, RunContext
 from rl.core.rng import Rng
-from rl.envs.go2 import N_JOINTS, Go2
+from rl.envs.go2 import LEFT, N_JOINTS, RIGHT, SIDE, Go2
 
 
 class Normalizer:
@@ -40,9 +42,15 @@ class Normalizer:
 def run(ctx: RunContext) -> Iterator[Frame]:
     p, rng = ctx.params, ctx.rng()
     env = Go2(p.f("command"), p.b("gait"), p.s("reward"), p.b("joints"))
-    theta = np.zeros((N_JOINTS, env.obs_dim))
+    theta = np.zeros((len(LEFT), env.obs_dim))
     seen = Normalizer(env.obs_dim)
     sigma, horizon = p.f("sigma"), p.i("horizon")
+
+    def act(weights: np.ndarray, x: np.ndarray, mirrored: np.ndarray) -> np.ndarray:
+        action = np.zeros(N_JOINTS)
+        action[LEFT] = weights @ ((x - mean) / scale)
+        action[RIGHT] = SIDE * (weights @ ((mirrored - mean) / scale))
+        return action
 
     def rollout(
         weights: np.ndarray, start: Rng, record: list[float] | None = None
@@ -50,11 +58,14 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         obs, total = env.reset(start), 0.0
         for t in range(horizon):
             x = np.array(obs)
+            mirrored = env.mirror(x)
             if record is None:
+                # Both views, so that the statistics are symmetric too.
                 seen.add(x)
+                seen.add(mirrored)
             else:
                 record += env.pose()
-            obs, reward, fell = env.step((weights @ ((x - mean) / scale)).tolist())
+            obs, reward, fell = env.step(act(weights, x, mirrored).tolist())
             total += reward
             if fell:
                 return total, t + 1
