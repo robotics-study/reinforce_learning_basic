@@ -68,7 +68,7 @@ const TrainingLab = ({
 }: TrainingLabProps) => {
     const t = useTr()
     const {lang} = useLang()
-    const {frames, last, status, error, play, pause, start} = useTraining(slug)
+    const {frames, last, grid: drawn, status, error, play, pause, start} = useTraining(slug)
     const defaults = useMemo(() => {
         const out: Record<string, ParamValue> = {}
         for (const p of configOf(slug).params) out[p.name] = p.default
@@ -160,7 +160,7 @@ const TrainingLab = ({
         <>
             {scene && (
                 <div className="w-full max-w-[520px] mx-auto">
-                    {scene({frame: last, frames, params, grid, onToggleWall: editableGrid ? toggleWall : undefined})}
+                    {scene({frame: last, frames, params, grid: drawn, onToggleWall: editableGrid ? toggleWall : undefined})}
                 </div>
             )}
             <div className={cn("grid gap-4 w-full mt-3", charts.length > 1 && "sm:grid-cols-2")}>
