@@ -34,7 +34,7 @@ const section: ISection = {
                 en: "Exploration when the reward is almost always zero. A network trained to imitate a fixed random " +
                     "network makes large errors in unfamiliar states, and the error is paid as a bonus.",
                 ko: "보상이 거의 항상 0인 과제의 exploration. 고정된 무작위 신경망을 흉내 내도록 학습한 신경망은 낯선 상태에서 " +
-                    "크게 틀리고, 그 오차를 보너스로 준다.",
+                    "크게 틀리고, 그 오차를 bonus로 준다.",
             },
             contents: lazy(() => import("./rnd")),
             sections: [
@@ -76,7 +76,7 @@ const section: ISection = {
             sections: [
                 {en: "A Reward Model from Comparisons", ko: "비교 데이터로 학습하는 reward model"},
                 {en: "The KL-Regularized Objective", ko: "KL-regularized objective"},
-                {en: "PPO on Token Sequences", ko: "토큰열에 적용한 PPO"},
+                {en: "PPO on Token Sequences", ko: "Token sequence에 적용한 PPO"},
                 {en: "Reward Over-Optimization", ko: "Reward over-optimization"},
                 ...TAIL,
             ],

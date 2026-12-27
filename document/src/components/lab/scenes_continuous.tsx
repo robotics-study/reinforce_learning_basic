@@ -29,7 +29,7 @@ const PolicyMap = ({policy, poses}: {policy: number[]; poses: number[]}) => {
         last = th
     }
     return (
-        <svg viewBox="0 0 300 222" className="w-full h-auto block" role="img" aria-label={t("policy map", "정책 지도")}>
+        <svg viewBox="0 0 300 222" className="w-full h-auto block" role="img" aria-label={t("action of the policy in each state", "상태별 정책의 행동")}>
             {policy.map((a, i) => (
                 <rect key={i} x={LEFT + (i % MAP_ANGLES) * cw} y={TOP + (MAP_SPEEDS - 1 - Math.floor(i / MAP_ANGLES)) * ch}
                       width={cw + 0.4} height={ch + 0.4} fill={heat(a, 1)}/>

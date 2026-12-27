@@ -229,7 +229,7 @@ const unzip = (flat: number[]): Point[] =>
 
 const outline = (side: number): Point[] => [[0, 0], [side, 0], [side, side], [0, side], [0, 0]]
 
-// 장애물 사이의 여러 궤적. Go2는 눈에 띄게 그린 궤적을 차례로 하나씩 걷는다.
+// 장애물 사이의 여러 trajectory. Go2는 눈에 띄게 그린 trajectory를 차례로 하나씩 걷는다.
 export const PointNav3D = ({trails}: {trails: Trail[]}) => {
     const t = useTr()
     const next = useRef(trails)
@@ -284,7 +284,7 @@ export const PointNav3D = ({trails}: {trails: Trail[]}) => {
             walk(elapsed, still)
         }
     }, [])
-    return <StageBox box={box} error={error} label={t("robot navigation", "로봇 주행")} shape="aspect-[5/4]"/>
+    return <StageBox box={box} error={error} label={t("robot navigation", "로봇 navigation")} shape="aspect-[5/4]"/>
 }
 
 export interface GridWalk {
@@ -420,7 +420,7 @@ export const Grid3D = (props: Grid3DProps) => {
     }, [w, h, walks.length])
     return (
         <div style={onToggleWall && {cursor: "pointer"}}>
-            <StageBox box={box} error={error} label={t("robot on a grid", "격자 위의 로봇")}
+            <StageBox box={box} error={error} label={t("robot on a grid", "grid 위의 로봇")}
                       shape={wide ? "aspect-[12/5]" : "aspect-[4/3]"}/>
         </div>
     )

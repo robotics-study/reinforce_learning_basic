@@ -44,7 +44,7 @@ const RndPage = () => {
                 ko={<p>
                     보상을 한 번도 받지 못한 agent는 배울 것이 없다. PPO든 DQN이든 지금까지 나온 방법은 이때 모두 무작위로 움직이는 것과
                     같아진다. Intrinsic motivation은 낯선 것에 도달하면 두 번째 보상을 준다. Random Network
-                    Distillation(Burda et al., 2018)은 작은 신경망 두 개로 이 보너스를 계산한다. 시범이나 에뮬레이터 내부 상태를 쓰지 않고
+                    Distillation(Burda et al., 2018)은 작은 신경망 두 개로 이 bonus를 계산한다. demonstration이나 에뮬레이터 내부 상태를 쓰지 않고
                     Atari 게임 Montezuma's Revenge에서 사람 평균을 넘은 첫 방법이다.
                 </p>}
             />
@@ -86,10 +86,10 @@ const RndPage = () => {
                         ["e_t", "extrinsic 보상. 과제를 정의하는 원래 보상이다"],
                         ["i_t", <><strong>새로 추가된 항</strong>. intrinsic 보상, 곧 exploration bonus</>],
                         ["N(s_{t+1})", "이번 스텝에 도달한 상태를 지금까지 방문한 횟수"],
-                        ["\\beta", "보너스의 가중치"],
+                        ["\\beta", "bonus의 가중치"],
                     ]}/>
                     <p>
-                        제곱근은 평균의 오차가 표본 수에 따라 줄어드는 속도와 같다. 작고 유한한 MDP에서 Bellman 방정식 안에{" "}
+                        제곱근은 평균의 오차가 sample 수에 따라 줄어드는 속도와 같다. 작고 유한한 MDP에서 Bellman equation 안에{" "}
                         <InlineMath math="\beta/\sqrt{N(s,a)}"/>를 더하면, 다항식 개수의 스텝 뒤에는 최적에 가깝게 행동한다는 보장이 있다(Strehl
                         &amp; Littman, 2008). 영상이나 관절각이 상태이면 거의 모든 상태를 한 번씩만 방문하므로 횟수에 정보가 없다. Bellemare et
                         al.(2016)은 비슷한 상태끼리 일반화하는 density model에서 <em>pseudo-count</em>를 유도했다.
@@ -101,7 +101,7 @@ const RndPage = () => {
             <T
                 en={<>
                     <p>
-                        Another measure of novelty is surprise. Train a model to predict the next state, and pay its error. Where the
+                        Novelty can also be measured by the prediction error. Train a model to predict the next state, and pay its error. Where the
                         agent has been often, the model is good and the bonus disappears. The trouble is randomness. A television
                         that shows a random channel can never be predicted, so its bonus never falls, and the agent stays in front of
                         it. This is the <em>noisy-TV problem</em>.
@@ -129,27 +129,27 @@ const RndPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        놀라움으로 새로움을 잴 수도 있다. 다음 상태를 예측하는 모델을 학습하고 그 오차를 보상으로 준다. 자주 간 곳에서는 모델이
-                        정확해져 보너스가 사라진다. 문제는 무작위성이다. 채널이 무작위로 바뀌는 TV는 아무리 봐도 예측할 수 없다. 보너스가 줄지
+                        novelty는 예측 오차로도 잴 수 있다. 다음 상태를 예측하는 모델을 학습하고 그 오차를 보상으로 준다. 자주 간 곳에서는 모델이
+                        정확해져 bonus가 사라진다. 문제는 무작위성이다. 채널이 무작위로 바뀌는 TV는 아무리 봐도 예측할 수 없다. bonus가 줄지
                         않으니 agent는 TV 앞을 떠나지 않는다. 이것을 <em>noisy-TV 문제</em>라고 한다.
                     </p>
                     <p>
-                        Intrinsic Curiosity Module(Pathak et al., 2017)은 학습한 특징 공간에서 예측한다. 특징은 연속한 두 상태를 보고 그
-                        사이의 행동을 맞히는 inverse 모델로 학습한다. 그래서 행동이 영향을 주지 않는 것은 특징에 담길 이유가 없다.
+                        Intrinsic Curiosity Module(Pathak et al., 2017)은 학습한 feature space에서 예측한다. feature는 연속한 두 상태를 보고 그
+                        사이의 행동을 맞히는 inverse 모델로 학습한다. 그래서 행동이 영향을 주지 않는 것은 feature에 담길 이유가 없다.
                     </p>
                     <BlockMath math={ICM}/>
                     <Terms items={[
-                        ["\\phi", "특징 encoder. inverse 모델 h를 통해 학습한다"],
+                        ["\\phi", "feature encoder. inverse 모델 h를 통해 학습한다"],
                         ["h, \\hat a_t", "inverse 모델과 그것이 추측한 행동"],
-                        ["q, \\hat\\phi_{t+1}", "forward 모델과 그것이 예측한 다음 특징"],
+                        ["q, \\hat\\phi_{t+1}", "forward 모델과 그것이 예측한 다음 feature"],
                         ["s_t, a_t, s_{t+1}", "상태, 행동, 다음 상태"],
-                        ["\\eta", "보너스의 크기"],
+                        ["\\eta", "bonus의 크기"],
                         ["i_t", "intrinsic 보상. forward 모델의 오차다"],
                     ]}/>
                     <p>
-                        바람에 흔들리는 나뭇잎은 이렇게 무시할 수 있다. agent가 TV 리모컨을 쥐고 있으면 소용이 없다. 잡음이 행동에 따라 바뀌기
-                        때문이다. Burda et al.(2018)의 대규모 실험에서 agent가 이런 식으로 TV에 붙잡혔다. 데모에는 더 단순한{" "}
-                        <code>forward</code> 보너스를 넣었다. 특징을 학습하지 않고 다음 관측을 그대로 예측한다.
+                        바람에 흔들리는 나뭇잎은 이렇게 무시할 수 있다. agent가 TV 리모컨을 쥐고 있으면 소용이 없다. noise가 행동에 따라 바뀌기
+                        때문이다. Burda et al.(2018)의 대규모 실험에서 agent가 이런 식으로 TV 앞을 떠나지 못했다. 데모에는 더 단순한{" "}
+                        <code>forward</code> bonus를 넣었다. feature를 학습하지 않고 다음 관측을 그대로 예측한다.
                     </p>
                 </>}
             />
@@ -212,7 +212,7 @@ const RndPage = () => {
                     <p>
                         target은 입력이 같으면 출력도 같고, predictor는 target을 표현할 수 있을 만큼 크다. 그래서 되풀이해 나타나는 상태에서는
                         오차를 0에 가깝게 줄일 수 있다. 지금까지 본 것과 닮지 않은 상태에서만 오차가 크게 남는다. 채널 수가 유한한 TV는 모든 채널을
-                        보고 나면 지루해진다. 끝없이 새로운 잡음을 보여 주는 TV라면 predictor가 만나지 못한 입력이 계속 나온다. RND는 문제를
+                        보고 나면 bonus가 사라진다. 끝없이 새로운 noise를 보여 주는 TV라면 predictor가 만나지 못한 입력이 계속 나온다. RND는 문제를
                         완화하지만 모든 경우에 없애지는 못한다.
                     </p>
                     <p>
@@ -230,7 +230,7 @@ const RndPage = () => {
                     ]}/>
                     <p>
                         예측 오차의 크기는 신경망에 따라 다르고 학습하는 동안 몇 자릿수씩 줄어든다. intrinsic return의 표준편차를 계속 추정해 나눠
-                        주면 보너스의 크기가 일정하게 유지된다. 논문은 <InlineMath math="f"/>와 <InlineMath math="g"/>에 넣는 관측도
+                        주면 bonus의 크기가 일정하게 유지된다. 논문은 <InlineMath math="f"/>와 <InlineMath math="g"/>에 넣는 관측도
                         정규화한다.
                     </p>
                 </>}
@@ -258,13 +258,13 @@ const RndPage = () => {
                         척도이고, 신경망이 어떻게 일반화하는지에 좌우된다.</li>
                     <li><strong>보상이 계속 변한다.</strong> 어제 보상을 주던 상태가 오늘은 주지 않는다. 정책은 움직이는 목표를 좇는다. 커다란
                         replay buffer보다 PPO 같은 on-policy 방법이 이런 상황에 잘 맞는다.</li>
-                    <li><strong>optimal policy가 달라질 수 있다.</strong> 보너스가 클 때 그렇다. predictor가 배울수록 보너스는 줄고 원래 과제가
+                    <li><strong>optimal policy가 달라질 수 있다.</strong> bonus가 클 때 그렇다. predictor가 배울수록 bonus는 줄고 원래 과제가
                         남는다.</li>
                     <li><strong>비용</strong>: 스텝마다 신경망 두 개의 forward pass가 더 들고 predictor를 학습해야 한다. 횟수를 적는 표와 달리 메모리가
                         상태 수에 따라 늘지 않는다.</li>
                     <li><strong>가까운 곳의 exploration에 그친다.</strong> episode마다 아는 영역의 가장자리까지 다시 걸어가야 한다. Go-Explore(Ecoffet et
                         al., 2019)는 유망한 상태를 저장해 두고 먼저 그곳으로 돌아간다. Never Give Up(Badia et al., 2020)은 episode마다
-                        초기화되는 보너스를 하나 더 쓴다.</li>
+                        초기화되는 bonus를 하나 더 쓴다.</li>
                     <li><strong>언어 모델에서도</strong> 같은 생각을 쓴다. 맞고 틀림만 알려 주는 GRPO의 sparse reward에 count-based bonus(Zhang
                         et al., 2025)를 비롯한 novelty bonus를 더한 연구들이 있다.</li>
                 </ul>}
@@ -279,7 +279,7 @@ const RndPage = () => {
                 </p>}
                 ko={<p>
                     critic이 두 개인 PPO에 regression 문제 하나를 곁들인 것이다. 이 구현에서는 정책과 두 critic을 칸마다 값을 적는 표로 두었다. 그래서
-                    데모의 성패는 function approximation이 아니라 exploration에서 갈린다. 신경망은 보너스 계산에만 쓴다.
+                    데모의 성패는 function approximation이 아니라 exploration에서 갈린다. 신경망은 bonus 계산에만 쓴다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -287,7 +287,7 @@ const RndPage = () => {
                 en={<ol>
                     <li>Compute the bonus from the state that was <em>reached</em>, before training the predictor on it. After training, the
                         novelty of this batch would already be gone.</li>
-                    <li>Normalize by the spread of the intrinsic <em>return</em>. Do not subtract a mean: a bonus that turns negative
+                    <li>Normalize by the standard deviation of the intrinsic <em>return</em>. Do not subtract a mean: a bonus that turns negative
                         would punish familiar states.</li>
                     <li>The extrinsic stream is ordinary GAE. A true termination removes the bootstrap, a time limit does not.</li>
                     <li>In the intrinsic stream the successor of the last state of an episode is the first state of the next one. Using
@@ -298,14 +298,14 @@ const RndPage = () => {
                         them because there is only one environment.</li>
                 </ol>}
                 ko={<ol>
-                    <li>보너스는 <em>도달한</em> 상태로 계산하고, 그 상태로 predictor를 학습시키기 전에 계산한다. 학습한 뒤에는 이번 batch의 새로움이
+                    <li>bonus는 <em>도달한</em> 상태로 계산하고, 그 상태로 predictor를 학습시키기 전에 계산한다. 학습한 뒤에는 이번 batch의 새로움이
                         이미 사라진다.</li>
-                    <li>intrinsic <em>return</em>의 흩어진 정도로 나눈다. 평균은 빼지 않는다. 보너스가 음수가 되면 익숙한 상태에 벌을 주게
+                    <li>intrinsic <em>return</em>의 표준편차로 나눈다. 평균은 빼지 않는다. bonus가 음수가 되면 익숙한 상태에 벌을 주게
                         된다.</li>
                     <li>extrinsic 쪽은 보통의 GAE다. 진짜 종료에서는 bootstrap을 없애고, 시간 제한에서는 남긴다.</li>
-                    <li>intrinsic 쪽에서는 episode 마지막 상태의 다음 상태가 새 episode의 첫 상태다. 여기에 종료 상태를 쓰는 실수가 흔하다.</li>
+                    <li>intrinsic 쪽에서는 episode 마지막 상태의 다음 상태가 새 episode의 첫 상태다. 여기에 terminal state를 쓰는 실수가 흔하다.</li>
                     <li>정책은 섞은 advantage로, critic들은 각자의 return으로 갱신한다.</li>
-                    <li>predictor가 너무 빨리 배우면 정책이 반응하기도 전에 보너스가 사라진다. 너무 느리면 아는 곳을 자꾸 다시 찾는다. 논문은 표본의
+                    <li>predictor가 너무 빨리 배우면 정책이 반응하기도 전에 bonus가 사라진다. 너무 느리면 아는 곳을 자꾸 다시 찾는다. 논문은 sample의
                         일부로만 학습하고, 여기서는 환경이 하나뿐이라 전부 쓴다.</li>
                 </ol>}
             />
@@ -390,14 +390,14 @@ const RndPage = () => {
                 ko={<>
                     <p>
                         보상은 G에만 있다. 출발점 S에서 방 여섯 개를 지나 38번 움직여야 닿고, episode는 길어야 100스텝이다. 왼쪽 지도는 agent가 다닌
-                        곳, 오른쪽 지도는 지금 칸마다 받을 수 있는 보너스다. exploration이 진행되면 오른쪽의 밝은 영역이 점점 밀려난다. seed 여덟 개로
+                        곳, 오른쪽 지도는 지금 칸마다 받을 수 있는 bonus다. exploration이 진행되면 오른쪽의 밝은 영역이 점점 밀려난다. seed 여덟 개로
                         돌려 보니 RND는 40,000~100,000스텝 사이에 목표에 안정적으로 도달했고 끝까지 성공률 100%를 유지했다. <code>bonus</code>를{" "}
                         <code>none</code>으로 두면 어떤 seed도 보상을 찾지 못했고, 방문한 칸도 절반에서 3분의 2 정도에 그쳤다. 미로가 작아서 쓸 수
                         있는 정확한 방문 횟수는 RND보다 빠르다.
                     </p>
                     <p>
-                        이번에는 <code>noisy_tv</code>를 켜 보자. 첫 방의 왼쪽 아래 구석에서 TV가 보이고, 여덟 채널 중 하나가 무작위로 나온다.{" "}
-                        <code>forward</code> 보너스는 여기에 붙잡힌다. 여덟 seed 모두 시간의 98% 정도를 TV 앞에서 보냈다. 오른쪽 지도를 보면 가 보지 않은 방의 보너스가 더 크지만, value 추정은 가 본 칸에만 있으므로 agent는 이것을 모른다. RND는 여덟 중 여섯
+                        <code>noisy_tv</code>를 켜면 첫 방의 왼쪽 아래 구석에서 TV가 보이고, 여덟 채널 중 하나가 무작위로 나온다.{" "}
+                        <code>forward</code> bonus를 쓰는 agent는 여기에 머문다. 여덟 seed 모두 시간의 98% 정도를 TV 앞에서 보냈다. 오른쪽 지도를 보면 가 보지 않은 방의 bonus가 더 크지만, value 추정은 가 본 칸에만 있으므로 agent는 이것을 모른다. RND는 여덟 중 여섯
                         seed에서 미로를 풀었다. 나머지 둘은 구석으로 자주 돌아갔고, 실행이 끝날 때까지 목표에 닿지 못했다.
                     </p>
                 </>}

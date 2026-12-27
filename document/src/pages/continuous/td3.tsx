@@ -68,13 +68,13 @@ const Td3Page = () => {
                 </>}
                 ko={<>
                     <p>
-                        Q-learning에서는 잡음이 섞인 추정값들의 최댓값이 평균적으로 참값보다 크다. DDPG에는 최댓값을 구하는 연산이 없지만,
+                        Q-learning에서는 noise가 섞인 추정값들의 최댓값이 평균적으로 참값보다 크다. DDPG에는 최댓값을 구하는 연산이 없지만,
                         actor가 근사적으로 같은 일을 한다. critic이 평균적으로는 맞고 행동마다 무작위 오차가 있다고 하자. critic의 값이
                         커지는 쪽으로 행동을 옮기면 오차가 양수인 행동을 고르게 된다. 그러면 target이 너무 커지고, 이 오차는 bootstrap을 거쳐
                         앞선 상태들로 퍼진다.
                     </p>
                     <p>
-                        이 편향은 잴 수 있다. 현재 정책을 잡음 없이 실행하면서 critic이 예측한 값과 그 뒤에 실제로 얻은 값을 비교한다.
+                        이 편향은 잴 수 있다. 현재 정책을 noise 없이 실행하면서 critic이 예측한 값과 그 뒤에 실제로 얻은 값을 비교한다.
                     </p>
                     <BlockMath math="\operatorname{bias} = \frac{1}{N} \sum_{i=1}^{N} \Big( Q_{w_1}(s_i, a_i) - \sum_{k \ge 0} \gamma^k\, r_{i+k} \Big)"/>
                     <Terms items={[
@@ -188,7 +188,7 @@ const Td3Page = () => {
                         ["y", "두 critic이 함께 쓰는 target"],
                         ["\\min_{i=1,2}", <><strong>새로 추가된 항</strong>. 두 target critic의 값 중 작은 것</>],
                         ["w_i'", "i번째 target critic의 가중치"],
-                        ["a'", "s'에서 target actor가 내는 행동. 아래에서 설명하는 잡음을 더한다"],
+                        ["a'", "s'에서 target actor가 내는 행동. 아래에서 설명하는 noise를 더한다"],
                         ["r, \\gamma, d", "보상, discount factor, 진짜 종료 표시"],
                     ]}/>
                     <p>
@@ -281,19 +281,19 @@ const Td3Page = () => {
                         갱신한다. <InlineMath math="d_\pi = 2"/>를 쓴다. critic이 먼저 오차를 줄일 시간을 주는 것이다.
                     </p>
                     <p>
-                        <strong>Target policy smoothing.</strong> deterministic한 actor는 critic에만 있는 좁은 봉우리에 올라앉을 수 있다. TD3는
-                        target에 쓰는 행동에 크기를 제한한 잡음을 더한다.
+                        <strong>Target policy smoothing.</strong> deterministic한 actor는 critic에만 있는 좁은 peak에 overfitting할 수 있다. TD3는
+                        target에 쓰는 행동에 크기를 제한한 noise를 더한다.
                     </p>
                     <BlockMath math="a' = \operatorname{clip}\big(\mu_{\theta'}(s') + \epsilon,\, -1,\, 1\big), \qquad \epsilon = \operatorname{clip}\big(\mathcal{N}(0, \tilde\sigma^2),\, -c,\, c\big)"/>
                     <Terms items={[
                         ["a'", "target에 쓰는 행동"],
                         ["\\mu_{\\theta'}(s')", "target actor의 출력"],
-                        ["\\epsilon", <><strong>새로 추가된 항</strong>. smoothing 잡음. minibatch의 transition마다 매번 새로 뽑는다</>],
-                        ["\\tilde\\sigma", "잡음의 표준편차. 최대 행동의 0.2배다"],
-                        ["c", "잡음의 최대 크기. 0.5다"],
+                        ["\\epsilon", <><strong>새로 추가된 항</strong>. smoothing noise. minibatch의 transition마다 매번 새로 뽑는다</>],
+                        ["\\tilde\\sigma", "noise의 표준편차. 최대 행동의 0.2배다"],
+                        ["c", "noise의 최대 크기. 0.5다"],
                     ]}/>
                     <p>
-                        그러면 critic은 이웃한 행동들의 평균을 배우고, 잡음의 폭보다 좁은 봉우리는 깎인다. 이 잡음은 target에만 들어간다.
+                        그러면 critic은 이웃한 행동들의 평균을 배우고, noise의 폭보다 좁은 peak는 낮아진다. 이 noise는 target에만 들어간다.
                         행동할 때 더하는 exploration noise와는 다른 것이다.
                     </p>
                 </>}
@@ -317,7 +317,7 @@ const Td3Page = () => {
                         아니다. 신경망으로 실제로 재 보면 편향의 부호는 어느 쪽으로도 나올 수 있다.</li>
                     <li><strong>critic 갱신 한 번의 비용</strong>은 critic이 하나 더 있어 DDPG의 약 두 배다.{" "}
                         <InlineMath math="d_\pi = 2"/>이면 스텝당 actor의 비용은 절반이다.</li>
-                    <li><strong>Exploration</strong>은 여전히 사람이 정한 잡음에 의존한다.</li>
+                    <li><strong>Exploration</strong>은 여전히 사람이 정한 noise에 의존한다.</li>
                 </ul>}
             />
 
@@ -343,7 +343,7 @@ const Td3Page = () => {
                     <li>The actor follows the first critic only. The minimum is needed in the target, where errors are fed back.</li>
                 </ol>}
                 ko={<ol>
-                    <li>target actor의 행동에 크기를 제한한 잡음을 더하고 허용 범위로 다시 자른다. 두 번째로 자르지 않으면 본 적 없는
+                    <li>target actor의 행동에 크기를 제한한 noise를 더하고 허용 범위로 다시 자른다. 두 번째로 자르지 않으면 본 적 없는
                         행동의 값을 critic에게 묻게 된다.</li>
                     <li>transition마다 따로 작은 값을 고른다. batch 평균을 먼저 구한 뒤 둘을 비교하면 편향이 거의 그대로 남는다.</li>
                     <li>두 critic은 같은 <InlineMath math="y"/>에 회귀한다. 초기 가중치가 달랐기 때문에 서로 다른 함수로 남는다.</li>
@@ -408,7 +408,7 @@ const Td3Page = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "Return without noise", ko: "잡음 없이 얻은 return"}, yRange: [-180, 0],
+                        title: {en: "Return without noise", ko: "noise 없이 얻은 return"}, yRange: [-180, 0],
                         series: [{metric: "return", label: {en: "return", ko: "return"}}],
                     },
                     {
@@ -428,7 +428,7 @@ const Td3Page = () => {
                     <InlineMath math="\tau"/> is 0.01 instead of 0.005, and <InlineMath math="\gamma"/> is 0.98 instead of 0.99.
                 </p>}
                 ko={<p>
-                    편향은 <code>common.py</code>의 <code>evaluate_pendulum</code>이 계산한다. 잡음의 크기와 제한 범위, 지연 횟수는 논문과
+                    편향은 <code>common.py</code>의 <code>evaluate_pendulum</code>이 계산한다. noise의 크기와 제한 범위, 지연 횟수는 논문과
                     같다. 신경망은 더 작고, step size는 0.001 대신 0.003, <InlineMath math="\tau"/>는 0.005 대신 0.01,{" "}
                     <InlineMath math="\gamma"/>는 0.99 대신 0.98이다.
                 </p>}

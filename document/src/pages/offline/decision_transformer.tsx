@@ -66,7 +66,7 @@ const DecisionTransformerPage = () => {
                         ["D", "fixed dataset"],
                     ]}/>
                     <p>
-                        Without <InlineMath math="\hat R"/> this is behavior cloning with a memory. The return tells apart the
+                        Without <InlineMath math="\hat R"/> this is behavior cloning conditioned on the history. The return tells apart the
                         logs that behaviour cloning would mix. A step taken on the way to a dead end carries a low number, a step
                         on the way to the goal a high one.
                     </p>
@@ -121,7 +121,7 @@ const DecisionTransformerPage = () => {
                 ko={<>
                     <p>
                         return, 상태, 행동을 각각 벡터 하나로 바꾸고 시각마다 배우는 벡터를 더한다. token이 세 종류이고 마지막 행동은 아직
-                        모르므로 행은 <InlineMath math="3K - 1"/>개다. 한 층에서 각 token은 자기보다 앞에 있는 token들의 정보를 모은다.
+                        모르므로 행은 <InlineMath math="3K - 1"/>개다. 한 layer에서 각 token은 자기보다 앞에 있는 token들의 정보를 모은다.
                     </p>
                     <BlockMath math={ATTENTION}/>
                     <Terms items={[
@@ -134,7 +134,7 @@ const DecisionTransformerPage = () => {
                     <p>
                         여기에 학습 가능한 행렬과 residual connection이 붙고, 작은 MLP와 residual connection이 한 번 더 이어진다. 이 페이지의
                         모델은 이런 블록을 두 개 쌓았다. mask는 학습할 때 꼭 필요하다. 기록된 행동 <InlineMath math="a_t"/>가{" "}
-                        <InlineMath math="s_t"/> 바로 뒤에 있어서, mask가 없으면 모델이 정답을 베낀다.
+                        <InlineMath math="s_t"/> 바로 뒤에 있어서, mask가 없으면 모델이 정답을 그대로 출력한다.
                     </p>
                 </>}
             />
@@ -147,7 +147,7 @@ const DecisionTransformerPage = () => {
                     <li><strong>No stitching by design.</strong> The model learns which actions went together with which returns.
                         If no log goes from S to G in 13 moves, the pair (S, −13) is outside the data. Nothing in the loss
                         combines the start of one walk with the end of another, as the Bellman equation does in IQL.</li>
-                    <li><strong>Misled by luck.</strong> In a stochastic environment a high return can come from a good action or
+                    <li><strong>Sensitive to stochastic outcomes.</strong> In a stochastic environment a high return can come from a good action or
                         from chance. The proof below gives an example in which conditioning on the best return selects the worse
                         action (see also Paster et al., 2022, and Brandfonbrener et al., 2022).</li>
                     <li><strong>The target has to be chosen.</strong> The user must know which returns are possible. For a number
@@ -156,11 +156,11 @@ const DecisionTransformerPage = () => {
                         <InlineMath math="O(K d^2)"/> for the matrices.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>bootstrap이 없다.</strong> 학습은 지도 분류이므로 offline Q-learning처럼 값이 발산하지 않는다.</li>
+                    <li><strong>bootstrap이 없다.</strong> 학습은 supervised classification이므로 offline Q-learning처럼 값이 발산하지 않는다.</li>
                     <li><strong>구조상 stitching을 하지 않는다.</strong> 모델은 어떤 행동이 어떤 return과 함께 나왔는지를 배운다. S에서 G까지
                         13번에 간 기록이 없다면 (S, −13)이라는 조합은 데이터 밖이다. IQL에서는 Bellman equation이 한 걸음의 앞부분과 다른
                         걸음의 뒷부분을 이어 주는데, 여기의 손실에는 그런 역할을 하는 항이 없다.</li>
-                    <li><strong>운에 속는다.</strong> stochastic한 환경에서 높은 return은 좋은 행동 덕분일 수도 있고 운 덕분일 수도 있다. 아래
+                    <li><strong>stochastic한 결과에 취약하다.</strong> stochastic한 환경에서 높은 return은 좋은 행동 덕분일 수도 있고 운 덕분일 수도 있다. 아래
                         증명은 가장 높은 return을 조건으로 줬을 때 더 나쁜 행동을 고르는 예를 보인다(Paster et al., 2022와 Brandfonbrener et al.,
                         2022도 참고).</li>
                     <li><strong>목표 return을 사람이 정해야 한다.</strong> 어떤 return이 가능한지 알고 있어야 한다. 데이터에서 멀리 벗어난 수를
@@ -265,7 +265,7 @@ const DecisionTransformerPage = () => {
                         </p>
                         <p>
                             <strong>3단계, stochastic한 경우.</strong> 행동 A는 절반의 확률로 10을 주고 나머지 절반은 0을 준다. 행동 B는 늘
-                            6을 준다. 이때 10을 요청해 보자.
+                            6을 준다. 이때 return 10을 조건으로 주면 다음과 같다.
                         </p>
                         <BlockMath math="P(A \mid s, R = 10) = \frac{\pi_\beta(A)\cdot \tfrac12}{\pi_\beta(A) \cdot \tfrac12 + \pi_\beta(B) \cdot 0} = 1, \qquad \mathbb{E}[R \mid A] = 5 < 6 = \mathbb{E}[R \mid B]"/>
                         <Terms items={[

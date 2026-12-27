@@ -30,7 +30,7 @@ const ModelBasedIntro = () => {
                 </p>}
             />
 
-            <h2>{t("Models and Planning", "모델과 계획")}</h2>
+            <h2>{t("Models and Planning", "모델과 planning")}</h2>
             <T
                 en={<>
                     <p>
@@ -56,11 +56,11 @@ const ModelBasedIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        모델은 환경의 동역학과 보상을 근사한다. 계획은 그 모델 안에서 예측 return이 큰 행동을 찾는 일이다.
+                        모델은 환경의 dynamics와 보상을 근사한다. planning은 그 모델 안에서 예측 return이 큰 행동을 찾는 일이다.
                     </p>
                     <BlockMath math={MODEL}/>
                     <Terms items={[
-                        ["p", "실제 동역학. 상태 s에서 행동 a를 한 뒤 다음 상태 s'과 보상 r이 나올 확률"],
+                        ["p", "실제 dynamics. 상태 s에서 행동 a를 한 뒤 다음 상태 s'과 보상 r이 나올 확률"],
                         ["\\hat p", "모델. 이미 아는 규칙이거나 학습한 신경망이다"],
                         ["a_{0:H-1}^*", "모델이 보기에 가장 좋은 행동 H개"],
                         ["H", "planning horizon"],
@@ -69,8 +69,8 @@ const ModelBasedIntro = () => {
                         ["\\mathbb{E}_{\\hat p}", "모델이 예측한 결과에 대한 평균"],
                     ]}/>
                     <p>
-                        이 식은 action sequence 하나를 미리 정한다. 실제로는 첫 행동만 실행하고 결과를 본 다음 다시 계획한다. 트리 탐색은 앞에서 일어난 일에
-                        따라 나중 행동을 다르게 고를 수 있다. 상대가 있는 게임에는 이것이 필요하다. 첫 대분류에 나온 dynamic programming도 계획이지만 모든
+                        이 식은 action sequence 하나를 미리 정한다. 실제로는 첫 행동만 실행하고 결과를 본 다음 replanning한다. tree search는 앞에서 일어난 일에
+                        따라 나중 행동을 다르게 고를 수 있다. 상대가 있는 게임에는 이것이 필요하다. 첫 대분류에 나온 dynamic programming도 planning이지만 모든
                         상태를 훑는다. 여기 나오는 방법들은 현재 상태에서 갈 만한 상태만 본다.
                     </p>
                 </>}
@@ -97,9 +97,9 @@ const ModelBasedIntro = () => {
                         문제를 키운다.
                     </p>
                     <p>
-                        이에 대처하는 방법이 페이지마다 나온다. planning horizon을 짧게 잡고 자주 다시 계획하기도 하고, ensemble의 의견 차이를 재기도 한다. 먼
+                        이에 대처하는 방법이 페이지마다 나온다. planning horizon을 짧게 잡고 자주 replanning하기도 하고, ensemble의 disagreement를 재기도 한다. 먼
                         미래의 예측을 value function으로 대신하거나, 간결한 latent state만 예측하도록 모델을 학습하기도 한다. 정확한 규칙을 아는 경우에는 이
-                        문제가 없으므로 탐색에만 집중하면 된다.
+                        문제가 없으므로 search만 다루면 된다.
                     </p>
                 </>}
             />
@@ -112,7 +112,7 @@ const ModelBasedIntro = () => {
                     <tr><td>{page("cem_mpc", "Learned Dynamics and MPC")}</td><td>learned, on the state</td>
                         <td>samples action sequences at every step</td><td>dynamics</td></tr>
                     <tr><td>{page("mcts", "Monte Carlo Tree Search")}</td><td>known rules</td>
-                        <td>grows a search tree with random games</td><td>nothing</td></tr>
+                        <td>grows a search tree with random rollouts</td><td>nothing</td></tr>
                     <tr><td>{page("alphazero", "AlphaZero")}</td><td>known rules (MuZero learns them)</td>
                         <td>tree search guided by a network</td><td>policy and value</td></tr>
                     <tr><td>{page("world_model", "World Models and Dreamer")}</td><td>learned, on a latent state from images</td>
@@ -123,13 +123,13 @@ const ModelBasedIntro = () => {
                     <thead><tr><th>페이지</th><th>모델</th><th>모델을 쓰는 방법</th><th>배우는 것</th></tr></thead>
                     <tbody>
                     <tr><td>{page("cem_mpc", "Learned Dynamics와 MPC")}</td><td>상태 위에서 학습</td>
-                        <td>매 스텝 action sequence를 표본으로 뽑아 비교</td><td>동역학</td></tr>
+                        <td>매 스텝 action sequence를 sample로 뽑아 비교</td><td>dynamics</td></tr>
                     <tr><td>{page("mcts", "Monte Carlo Tree Search")}</td><td>아는 규칙</td>
-                        <td>무작위 대국으로 탐색 트리를 키움</td><td>없음</td></tr>
+                        <td>random rollout으로 search tree를 키움</td><td>없음</td></tr>
                     <tr><td>{page("alphazero", "AlphaZero")}</td><td>아는 규칙 (MuZero는 학습)</td>
-                        <td>신경망이 이끄는 트리 탐색</td><td>정책과 value</td></tr>
+                        <td>신경망이 이끄는 tree search</td><td>정책과 value</td></tr>
                     <tr><td>{page("world_model", "World Model과 Dreamer")}</td><td>이미지에서 얻은 latent state 위에서 학습</td>
-                        <td>정책이 학습할 데이터를 만듦</td><td>동역학, 정책, value</td></tr>
+                        <td>정책이 학습할 데이터를 만듦</td><td>dynamics, 정책, value</td></tr>
                     </tbody>
                 </table>}
             />
@@ -140,7 +140,7 @@ const ModelBasedIntro = () => {
                     baseline, and its latent state <InlineMath math="s = (h, z)"/> takes the place of the state everywhere.
                 </p>}
                 ko={<p>
-                    AlphaZero는 트리 탐색 페이지의 내용을 그대로 이어받으므로 두 페이지는 순서대로 읽는 편이 좋다. 나머지는 따로 읽어도 된다. value
+                    AlphaZero는 tree search 페이지의 내용을 그대로 이어받으므로 두 페이지는 순서대로 읽는 편이 좋다. 나머지는 따로 읽어도 된다. value
                     function과 policy gradient를 알고 있으면 도움이 된다. world model 페이지는 baseline이 있는 actor-critic도 쓰며, 상태 자리에는 언제나
                     latent state <InlineMath math="s = (h, z)"/>가 들어간다.
                 </p>}

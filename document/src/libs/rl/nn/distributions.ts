@@ -3,7 +3,7 @@ import {Tensor} from "./tensor"
 // 정책 분포의 미분 가능한 log 확률과 entropy. python/rl/nn/distributions.py의 미러.
 const LOG_2PI = Math.log(2 * Math.PI)
 
-// 대각 Gaussian. 표본마다 한 행을 낸다. logStd는 broadcast된다.
+// 대각 Gaussian. sample마다 한 행을 낸다. logStd는 broadcast된다.
 export function gaussianLogProb(action: Tensor, mean: Tensor, logStd: Tensor): Tensor {
     const z = action.sub(mean).div(logStd.exp())
     return z.square().mul(-0.5).sub(logStd).sub(0.5 * LOG_2PI).sum(1)

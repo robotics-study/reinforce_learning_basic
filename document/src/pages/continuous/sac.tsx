@@ -36,14 +36,14 @@ const SacPage = () => {
                     that coefficient by itself. The demo runs it on the pendulum and on a small robot navigation task.
                 </p>}
                 ko={<p>
-                    Soft Actor-Critic(SAC, Haarnoja et al., 2018)는 TD3처럼 replay buffer와 critic 두 개를 쓰지만 정책이 확률적이다.
-                    return과 함께 자기 행동의 entropy도 최대화한다. exploration이 목적함수에 들어 있으므로 바깥에서 잡음을 더할 필요가 없다. 둘
-                    사이의 균형은 계수 하나가 정하고, 이 계수는 알고리즘이 스스로 조절한다. 데모에서는 진자 세우기와 작은 로봇 주행 과제를
+                    Soft Actor-Critic(SAC, Haarnoja et al., 2018)는 TD3처럼 replay buffer와 critic 두 개를 쓰지만 정책이 stochastic하다.
+                    return과 함께 자기 행동의 entropy도 최대화한다. exploration이 objective에 들어 있으므로 바깥에서 noise를 더할 필요가 없다. 둘
+                    사이의 균형은 계수 하나가 정하고, 이 계수는 알고리즘이 스스로 조절한다. 데모에서는 진자 세우기와 작은 로봇 navigation 과제를
                     배운다.
                 </p>}
             />
 
-            <h2>{t("The Maximum-Entropy Objective", "Maximum entropy 목적함수")}</h2>
+            <h2>{t("The Maximum-Entropy Objective", "Maximum entropy objective")}</h2>
             <T
                 en={<>
                     <p>
@@ -71,17 +71,17 @@ const SacPage = () => {
                     </p>
                     <BlockMath math="\begin{gathered} J(\pi) = \mathbb{E}_\pi\Big[\sum_{t=0}^{\infty} \gamma^t \big(r(s_t, a_t) + \alpha\, \mathcal{H}(\pi(\cdot \mid s_t))\big)\Big] \\[4pt] \mathcal{H}(\pi(\cdot \mid s)) = -\,\mathbb{E}_{a \sim \pi}\big[\log \pi(a \mid s)\big] \end{gathered}"/>
                     <Terms items={[
-                        ["J(\\pi)", "정책의 목적함수"],
+                        ["J(\\pi)", "정책의 objective"],
                         ["\\pi(a \\mid s)", "상태 s에서 행동 a의 확률밀도"],
                         ["\\mathcal{H}", <><strong>새로 추가된 항</strong>. 한 상태에서 행동 분포가 갖는 entropy</>],
                         ["\\alpha", <><strong>새로 추가된 항</strong>. temperature. entropy의 값어치를 보상 단위로 매긴다</>],
                         ["r(s_t, a_t), \\gamma", "보상과 discount factor"],
                     ]}/>
                     <p>
-                        <InlineMath math="\alpha \to 0"/>이면 보통의 목적함수가 되고, <InlineMath math="\alpha"/>가 크면 정책이
+                        <InlineMath math="\alpha \to 0"/>이면 보통의 objective가 되고, <InlineMath math="\alpha"/>가 크면 정책이
                         균등분포에 가까워진다. 그 사이에서는 무엇을 골라도 비슷한 상태에서는 무작위로 행동하고, 실수의 대가가 큰 상태에서는
-                        정확하게 행동한다. 장애물을 돌아가는 두 길이 똑같이 좋다면 이 목적함수는 둘 다 남겨 두는 쪽을 선호한다. 다만 아래에서
-                        쓰는 Gaussian 정책은 봉우리가 하나라서 이를 일부만 표현할 수 있다.
+                        정확하게 행동한다. 장애물을 돌아가는 두 길이 똑같이 좋다면 이 objective는 둘 다 남겨 두는 쪽을 선호한다. 다만 아래에서
+                        쓰는 Gaussian 정책은 unimodal이라서 이를 일부만 표현할 수 있다.
                     </p>
                 </>}
             />
@@ -118,14 +118,14 @@ const SacPage = () => {
                     <Terms items={[
                         ["Q^\\pi(s, a)", "정책의 soft action value"],
                         ["V^\\pi(s)", "soft state value. s에서의 entropy를 포함한다"],
-                        ["-\\alpha \\log \\pi(a \\mid s)", <><strong>새로 추가된 항</strong>. 뽑은 행동 하나가 받는 entropy 보너스</>],
-                        ["s'", "환경의 동역학에 따라 정해지는 다음 상태"],
+                        ["-\\alpha \\log \\pi(a \\mid s)", <><strong>새로 추가된 항</strong>. 뽑은 행동 하나가 받는 entropy bonus</>],
+                        ["s'", "환경의 dynamics에 따라 정해지는 다음 상태"],
                         ["r, \\gamma", "보상과 discount factor"],
                     ]}/>
                     <p>
-                        우변은 Q 함수에 작용하는 연산자다. 보상이{" "}
+                        우변은 Q 함수에 작용하는 operator다. 보상이{" "}
                         <InlineMath math="r(s,a) + \gamma \alpha\, \mathbb{E}_{s'}[\mathcal{H}(\pi(\cdot \mid s'))]"/>인 문제의 평범한 Bellman
-                        연산자와 같다. 보상과 entropy가 유계이면 이 연산자는 <InlineMath math="\gamma"/>-contraction이고, 되풀이해 적용하면{" "}
+                        operator와 같다. 보상과 entropy가 유계이면 이 operator는 <InlineMath math="\gamma"/>-contraction이고, 되풀이해 적용하면{" "}
                         <InlineMath math="Q^\pi"/>로 수렴한다. 코드에서는 정책의 표준편차를 일정 범위로 제한하므로 entropy가 유계다.
                     </p>
                 </>}
@@ -166,7 +166,7 @@ const SacPage = () => {
                         ["\\pi_{\\text{new}}, \\pi_{\\text{old}}", "개선한 뒤의 정책과 개선하기 전의 정책"],
                         ["\\Pi", "신경망이 표현할 수 있는 정책의 집합"],
                         ["D_{\\mathrm{KL}}", "Kullback-Leibler divergence"],
-                        ["Z(s)", "정규화 상수. 정책과 무관하다"],
+                        ["Z(s)", "normalizing constant. 정책과 무관하다"],
                         ["Q^{\\pi_{\\text{old}}}", "이전 정책의 soft action value"],
                         ["\\alpha", "temperature"],
                     ]}/>
@@ -237,7 +237,7 @@ const SacPage = () => {
                         <Terms items={[
                             ["s', a'", "다음 상태와, 새 정책에서 뽑은 다음 행동"],
                             ["r, \\gamma", "보상과 discount factor"],
-                            ["Q^{\\pi_{\\text{new}}}", "새 정책의 soft value. 새 정책의 Bellman 연산자를 되풀이해 적용한 극한이다"],
+                            ["Q^{\\pi_{\\text{new}}}", "새 정책의 soft value. 새 정책의 Bellman operator를 되풀이해 적용한 극한이다"],
                         ]}/>
                         <p>
                             <strong>결론.</strong> 모든 상태와 행동에서{" "}
@@ -285,14 +285,14 @@ const SacPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        actor의 손실은 지금 고치고 있는 정책에서 뽑은 행동에 대한 기댓값이다. 표본을 가중치와 독립적인 잡음의 함수로 쓰면
-                        기울기가 표본을 지나 critic까지 이어진다.
+                        actor의 손실은 지금 고치고 있는 정책에서 뽑은 행동에 대한 기댓값이다. sample을 가중치와 독립적인 noise의 함수로 쓰면
+                        기울기가 sample을 지나 critic까지 이어진다.
                     </p>
                     <BlockMath math="\begin{gathered} u = m_\phi(s) + \sigma_\phi(s) \odot \varepsilon, \quad \varepsilon \sim \mathcal{N}(0, I), \qquad a = \tanh(u) \\[4pt] L(\phi) = \mathbb{E}_{s \sim D,\, \varepsilon}\big[\alpha \log \pi_\phi(a \mid s) - \min_{i=1,2} Q_{w_i}(s, a)\big] \end{gathered}"/>
                     <Terms items={[
                         ["m_\\phi(s), \\sigma_\\phi(s)", "actor의 두 출력인 평균과 표준편차"],
                         ["\\phi", "actor의 가중치"],
-                        ["\\varepsilon", <><strong>새로 추가된 항</strong>. 가중치와 무관한 잡음</>],
+                        ["\\varepsilon", <><strong>새로 추가된 항</strong>. 가중치와 무관한 noise</>],
                         ["u", "tanh를 씌우기 전의 행동. 아무 실수 벡터나 될 수 있다"],
                         ["a", "성분마다 tanh를 씌워 (-1, 1)로 만든 행동"],
                         ["\\odot", "성분별 곱"],
@@ -422,7 +422,7 @@ const SacPage = () => {
                         <p>
                             <strong>1단계, 마지막 스텝.</strong> <InlineMath math="T"/>번째 스텝의 상태 분포는 주어져 있고{" "}
                             <InlineMath math="\pi_T"/>만 고를 수 있다. 보상의 기댓값은 <InlineMath math="\pi_T"/>에 대해 선형이고 entropy는
-                            오목하므로 볼록 최적화 문제다. 요구보다 entropy가 큰 정책이 하나라도 있으면 strong duality가 성립한다.
+                            concave이므로 convex 최적화 문제다. 요구보다 entropy가 큰 정책이 하나라도 있으면 strong duality가 성립한다.
                         </p>
                         <BlockMath math="\begin{gathered} \max_{\pi_T:\, \mathcal{H}(\pi_T) \ge \bar{\mathcal{H}}} \mathbb{E}[r(s_T, a_T)] \\[2pt] = \min_{\alpha_T \ge 0}\, \max_{\pi_T}\; \mathbb{E}\big[r(s_T, a_T) - \alpha_T \log \pi_T(a_T \mid s_T)\big] - \alpha_T\, \bar{\mathcal{H}} \end{gathered}"/>
                         <Terms items={[
@@ -471,12 +471,12 @@ const SacPage = () => {
                 </ul>}
                 ko={<ul>
                     <li><strong>보장.</strong> 행동 집합이 유한할 때, 평가와 개선을 정확하게 번갈아 하면 <InlineMath math="\Pi"/>에서 가장
-                        좋은 정책으로 수렴한다. 신경망과 표본으로 구한 기울기를 쓰면 이런 보장이 없다.</li>
-                    <li><strong>최적해가 다르다.</strong> <InlineMath math="\alpha > 0"/>이면 soft 목적함수의 optimal policy는 확률적이고, 보상만
+                        좋은 정책으로 수렴한다. 신경망과 sample로 구한 기울기를 쓰면 이런 보장이 없다.</li>
+                    <li><strong>최적해가 다르다.</strong> <InlineMath math="\alpha > 0"/>이면 soft objective의 optimal policy는 stochastic하고, 보상만
                         보면 가장 좋은 deterministic policy보다 적게 얻는다. 실제로 쓸 때는 평균 행동{" "}
                         <InlineMath math="\tanh(m_\phi(s))"/>를 내는 경우가 많다. 데모도 평균 행동으로 평가한다.</li>
-                    <li><strong>정할 잡음이 적다.</strong> exploration noise와 target actor가 없다. target entropy는 여전히 정해야 한다.</li>
-                    <li><strong>봉우리가 하나다.</strong> tanh를 씌운 Gaussian은 서로 떨어진 좋은 행동 두 개를 함께 나타내지 못한다.</li>
+                    <li><strong>정할 noise가 적다.</strong> exploration noise와 target actor가 없다. target entropy는 여전히 정해야 한다.</li>
+                    <li><strong>unimodal 정책이다.</strong> tanh를 씌운 Gaussian은 서로 떨어진 좋은 행동 두 개를 함께 나타내지 못한다.</li>
                     <li><strong>갱신 한 번의 비용.</strong> critic 회귀를 두 번 하고, actor를 갱신할 때도 두 critic을 모두 지난다. 이
                         대분류의 세 방법 중 갱신 비용이 가장 크다.</li>
                 </ul>}
@@ -508,10 +508,10 @@ const SacPage = () => {
                 </ol>}
                 ko={<ol>
                     <li>행동은 정책에서 뽑는다. 처음 1,000스텝은 DDPG처럼 균등한 무작위 행동이다.</li>
-                    <li>다음 행동은 buffer에 저장된 것을 쓰지 않고 <em>현재</em> actor에서 새로 뽑는다. log 밀도도 바로 그 표본의 값이어야
+                    <li>다음 행동은 buffer에 저장된 것을 쓰지 않고 <em>현재</em> actor에서 새로 뽑는다. log 밀도도 바로 그 sample의 값이어야
                         한다.</li>
-                    <li>entropy 보너스도 진짜 종료일 때 함께 없어진다. 종료 상태 뒤에는 행동이 없기 때문이다.</li>
-                    <li>잡음을 새로 뽑고, <InlineMath math="b"/>에서 <InlineMath math="\phi"/>로 이어지는 계산 그래프를 유지한다. 표본을
+                    <li>entropy bonus도 진짜 종료일 때 함께 없어진다. terminal state 뒤에는 행동이 없기 때문이다.</li>
+                    <li>noise를 새로 뽑고, <InlineMath math="b"/>에서 <InlineMath math="\phi"/>로 이어지는 계산 그래프를 유지한다. sample을
                         그래프에서 떼어 내면 critic의 기울기가 사라져 actor가 보상에 대해 아무것도 배우지 못한다.</li>
                     <li>여기서 critic의 가중치는 고정한다. <InlineMath math="\log \pi"/>에서 tanh 보정을 빠뜨리는 버그가 흔하다. 그러면
                         정책이 행동 범위의 양 끝으로 쏠린다.</li>
@@ -561,11 +561,11 @@ const SacPage = () => {
                         옅은 선은 한 출발점에서 행동을 뽑아 가며 여섯 번 달린 경로다. 옅은 선은 처음에 흩어져 있다가 나중에는 좁은
                         다발로 모인다. seed 여섯 개 모두, 학습이 끝났을 때 평균 행동이 네 출발점에서 목표에 도달했고 return은 약
                         2.5였다. 로봇은 장애물 위쪽이나 아래쪽으로 돌아가고, 가운데의 폭 0.8 m 틈은 쓰지 않는다. 다발은 늘 한쪽 길만
-                        지나고, 어느 쪽인지는 seed에 따라 달랐다. 봉우리가 하나인 정책에서 나올 만한 결과다. 학습 도중에는 네 경로 중 하나가 장애물에 닿아 return이 잠시 떨어지기도 한다. 학습용 episode는 바닥의 아무
+                        지나고, 어느 쪽인지는 seed에 따라 달랐다. unimodal 정책에서 나올 만한 결과다. 학습 도중에는 네 경로 중 하나가 장애물에 닿아 return이 잠시 떨어지기도 한다. 학습용 episode는 바닥의 아무
                         곳에서나 출발한다. 왼쪽 아래에서만 출발시키면 목표를 만나는 일이 드물어서, 대부분 틈 앞에 멈추는 정책을 배웠다.
                     </p>
                     <p>
-                        <strong>고정한 temperature.</strong> <code>auto_alpha</code>를 끄고 <code>alpha</code>를 바꿔 보자. 진자에서는 0.1이
+                        <strong>고정한 temperature.</strong> <code>auto_alpha</code>를 끄고 <code>alpha</code>를 바꾸면 그 영향을 볼 수 있다. 진자에서는 0.1이
                         자동 조절만큼 잘 되고(seed 다섯 개 모두), 1이면 정책이 거의 균등분포로 남아 return이 −45 근처에서 멈춘다. 로봇
                         과제에서는 같은 0.1도 너무 커서 성공한 seed가 없었다. 보상이 더 작아 entropy가 보상을 압도하기 때문이다. 자동 조절은
                         설정을 바꾸지 않고 두 과제를 모두 풀었다. <code>auto_alpha</code>를 켜면 <code>alpha</code>는 시작값으로만 쓰인다.

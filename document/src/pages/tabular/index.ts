@@ -93,7 +93,7 @@ const section: ISection = {
             blurb: {
                 en: "Learns the value of the optimal policy while exploring with any other. One max in the " +
                     "update makes it off-policy, and Double Q-learning removes the bias that max brings.",
-                ko: "어떤 방법으로 탐색하든 optimal policy의 value를 배운다. 갱신식의 max 하나가 off-policy 학습을 가능하게 " +
+                ko: "어떤 방법으로 exploration을 하든 optimal policy의 value를 배운다. 갱신식의 max 하나가 off-policy 학습을 가능하게 " +
                     "하고, 그 max가 만드는 bias는 Double Q-learning이 없앤다.",
             },
             contents: lazy(() => import("./q_learning")),

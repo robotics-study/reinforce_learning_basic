@@ -22,8 +22,8 @@ repeat:
     difficulty = min(1, 3 * steps done / steps planned)                       # 1
     672 robots walk 24 control steps each with a ~ N(actor(o), std)           # 2
         now and then: push the robot, change the command
-    A = GAE of the rewards, bootstrapping where only the clock ended          # 3
-    append the mirror image of every sample                                   # 4
+    A = GAE of the rewards, bootstrapping at time limits                      # 3
+    append the mirrored copy of every sample                                  # 4
     old = log pi(a | o) of the original samples, used for both halves         # 5
     for 3 epochs, 4 minibatches each:
         actor  <- ascend min(rho * A, clip(rho, 0.8, 1.2) * A)
@@ -57,7 +57,7 @@ const G1WalkPage = () => {
                     “trained for” load the policy as it was at earlier points of the same training run.
                 </p>}
                 ko={<p>
-                    슬라이더로 속도를 정하고 화살표로 로봇을 밀어 보자. 그림을 끌면 다른 방향에서 볼 수 있다. “학습량”의 버튼은 같은 학습에서 더 일찍
+                    슬라이더로 속도를 정하고 화살표로 로봇을 밀 수 있다. 그림을 끌면 다른 방향에서 볼 수 있다. “학습량”의 버튼은 같은 학습에서 더 일찍
                     저장한 정책을 불러온다.
                 </p>}
             />
@@ -97,7 +97,7 @@ const G1WalkPage = () => {
                 </>}
             />
 
-            <h2>{t("Observation, Action, and Rhythm", "관측, 행동, 걸음 리듬")}</h2>
+            <h2>{t("Observation, Action, and Reference Motion", "관측, 행동, reference motion")}</h2>
             <T
                 en={<>
                     <p>
@@ -113,21 +113,21 @@ const G1WalkPage = () => {
                         ["q, \\dot q", "angles and velocities of the 12 leg joints"],
                         ["\\bar q", "joint angles of a standing pose with slightly bent knees"],
                         ["a_{t-1}", "previous action"],
-                        ["\\phi_t", "phase of the gait clock, 0 to 1 in 0.8 s. While the robot is asked to stand, both clock inputs are 0"],
+                        ["\\phi_t", "gait phase, 0 to 1 in 0.8 s. While the robot is asked to stand, both phase inputs are 0"],
                         ["v, h", "velocity and height of the pelvis"],
                         ["z^{\\mathrm{L}}, z^{\\mathrm{R}}", "heights of the left and right foot"],
                     ]}/>
                     <p>
-                        The action shifts the targets of the leg joints around a rhythm, as in{" "}
-                        <Link to="/algo/go2_walk">Go2 walking</Link>. The rhythm bends one leg and then the other. On its own it makes the
+                        The action shifts the targets of the leg joints around a reference motion, as in{" "}
+                        <Link to="/algo/go2_walk">Go2 walking</Link>. The reference motion bends one leg and then the other. On its own it makes the
                         robot topple within about a second, since nothing shifts the weight onto the standing foot. Waist and arms are not controlled by the policy.
-                        The arms swing with the rhythm.
+                        The arms swing at the same gait phase.
                     </p>
                     <BlockMath math="q^{\mathrm{target}}_t = \bar q + r(\phi_t) + 0.25\, a_t"/>
                     <Terms items={[
                         ["q^{\\mathrm{target}}_t", "target angles of the joint position controllers"],
                         ["\\bar q", "standing pose"],
-                        ["r(\\phi_t)", "rhythm: hip, knee and ankle of the swing leg bend by up to 0.25, 0.5 and 0.25 rad"],
+                        ["r(\\phi_t)", "reference motion: hip, knee and ankle of the swing leg bend by up to 0.25, 0.5 and 0.25 rad"],
                         ["a_t", "action of the policy, 12 numbers"],
                     ]}/>
                 </>}
@@ -145,26 +145,26 @@ const G1WalkPage = () => {
                         ["q, \\dot q", "다리 관절 12개의 각도와 속도"],
                         ["\\bar q", "무릎을 살짝 굽히고 선 자세의 관절 각도"],
                         ["a_{t-1}", "직전 행동"],
-                        ["\\phi_t", "걸음 시계의 위상. 0.8초에 0에서 1까지 간다. 서 있으라고 할 때는 시계 입력 둘이 모두 0이다"],
+                        ["\\phi_t", "gait phase. 0.8초에 0에서 1까지 간다. 서 있으라고 할 때는 phase 입력 둘이 모두 0이다"],
                         ["v, h", "골반의 속도와 높이"],
                         ["z^{\\mathrm{L}}, z^{\\mathrm{R}}", "왼발과 오른발의 높이"],
                     ]}/>
                     <p>
-                        행동은 <Link to="/algo/go2_walk">Go2 보행</Link>에서처럼 정해진 리듬을 기준으로 다리 관절의 목표를 옮긴다. 리듬은 두 다리를
-                        번갈아 굽힌다. 디딘 발로 체중을 옮기는 동작이 없어서 리듬만으로는 1초쯤 만에 넘어진다. 허리와 팔은 정책이 움직이지 않고, 팔은
-                        리듬에 맞춰 흔들린다.
+                        행동은 <Link to="/algo/go2_walk">Go2 보행</Link>에서처럼 reference motion을 기준으로 다리 관절의 목표를 옮긴다. reference motion은 두 다리를
+                        번갈아 굽힌다. 디딘 발로 체중을 옮기는 동작이 없어서 reference motion만으로는 1초쯤 만에 넘어진다. 허리와 팔은 정책이 움직이지 않고, 팔은
+                        같은 gait phase에 맞춰 흔들린다.
                     </p>
                     <BlockMath math="q^{\mathrm{target}}_t = \bar q + r(\phi_t) + 0.25\, a_t"/>
                     <Terms items={[
                         ["q^{\\mathrm{target}}_t", "관절 위치 제어기의 목표 각도"],
                         ["\\bar q", "서 있는 자세"],
-                        ["r(\\phi_t)", "리듬. 드는 다리의 고관절, 무릎, 발목을 최대 0.25, 0.5, 0.25 rad 굽힌다"],
+                        ["r(\\phi_t)", "reference motion. 드는 다리의 고관절, 무릎, 발목을 최대 0.25, 0.5, 0.25 rad 굽힌다"],
                         ["a_t", "정책의 행동. 숫자 12개"],
                     ]}/>
                 </>}
             />
 
-            <h2>{t("A Reward That Rules Out Standing Still", "가만히 서 있지 못하게 하는 보상")}</h2>
+            <h2>{t("Reward Design", "보상 설계")}</h2>
             <T
                 en={<>
                     <p>
@@ -175,18 +175,17 @@ const G1WalkPage = () => {
                     <Terms items={[
                         ["\\Delta = (\\Delta_x, \\Delta_y)", "velocity of the pelvis minus the requested velocity"],
                         ["z = (z_1, z_2)", "heights of the two feet"],
-                        ["z^{*}(\\phi)", "heights that the rhythm asks for, up to 9 cm in mid-swing and 0 for the standing foot"],
+                        ["z^{*}(\\phi)", "reference foot heights, up to 9 cm in mid-swing and 0 for the stance foot"],
                         ["\\mathbf{1}[\\cdot]", "1 when a foot that should be in the air is on the ground"],
                         ["i", "index of the foot"],
                     ]}/>
                     <p>
-                        Three earlier versions of this reward failed during development, and the failures explain its shape. Without the
-                        rhythm, the robot stood still for ten seconds at every requested speed: standing was safe, and the
-                        exponential was flat that far from the goal. With the rhythm but negative rewards at the start, falling early paid
-                        off. That is why staying up now earns 1.2 per step. In the third version, the robot sank into its knees and
+                        Three earlier versions of this reward failed during development, and the failures explain its shape. Without the reference motion, the robot stood still for ten seconds at every requested speed: standing was safe, and the
+                        exponential was flat that far from the goal. With the reference motion but negative rewards at the start, falling early paid
+                        off. For this reason an alive reward of 1.2 per step was added. In the third version, the robot crouched and
                         shuffled with both feet on the ground. The indicator term removed that solution. A later version
                         walked, but with half the weight on the straight-line penalties it drifted backwards at 0.1 m/s when asked
-                        to stand. Doubling them and stopping the clock while the robot stands ended the drift.
+                        to stand. Doubling them and stopping the gait phase while the robot stands ended the drift.
                     </p>
                 </>}
                 ko={<>
@@ -197,27 +196,25 @@ const G1WalkPage = () => {
                     <Terms items={[
                         ["\\Delta = (\\Delta_x, \\Delta_y)", "골반의 속도에서 요청한 속도를 뺀 값"],
                         ["z = (z_1, z_2)", "두 발의 높이"],
-                        ["z^{*}(\\phi)", "리듬이 요구하는 발 높이. 드는 발은 최대 9 cm, 디딘 발은 0"],
+                        ["z^{*}(\\phi)", "발 높이의 reference. 드는 발은 최대 9 cm, 디딘 발은 0"],
                         ["\\mathbf{1}[\\cdot]", "떠 있어야 할 발이 땅에 닿아 있으면 1"],
                         ["i", "발의 번호"],
                     ]}/>
-                    <p>
-                        이 보상은 만드는 동안 세 번 실패했고, 그 실패가 지금의 모양을 설명해 준다. 리듬이 없을 때 로봇은 어떤 속도를 요청해도 10초
-                        동안 가만히 서 있었다. 서 있으면 안전하고, 목표에서 그렇게 멀면 지수함수가 평평하기 때문이다. 리듬은 있지만 초반 보상이
-                        음수일 때는 일찍 넘어지는 쪽이 이득이었다. 그래서 지금은 버티는 스텝마다 1.2를 준다. 세 번째에는 무릎을 굽혀 몸을 낮추고 두
-                        발을 땅에 붙인 채 비볐다. 마지막 항이 이 해를 없앴다. 그다음 버전은 걷기는 했지만,
-                        절댓값 벌점이 지금의 절반이어서 서 있으라고 하면 0.1 m/s로 뒤로 밀려났다. 벌점을 두 배로 올리고 서 있는 동안 걸음
-                        시계를 멈추자 밀려나지 않았다.
+                    <p>이 보상은 만드는 동안 세 번 실패했고, 그 실패가 지금의 형태를 설명해 준다. reference motion이 없을 때 로봇은 어떤 속도를 요청해도 10초
+                        동안 가만히 서 있었다. 서 있으면 안전하고, 목표에서 그렇게 멀면 지수함수가 평평하기 때문이다. reference motion은 있지만 초반 보상이
+                        음수일 때는 일찍 넘어질수록 return이 컸다. 그래서 스텝마다 1.2의 alive reward를 더했다. 세 번째에는 무릎을 굽혀 몸을 낮추고 두
+                        발을 땅에 붙인 채 끌며 움직였다. 마지막 항이 이 해를 없앴다. 그다음 버전은 걷기는 했지만,
+                        절댓값 penalty가 지금의 절반이어서 서 있으라고 하면 0.1 m/s로 뒤로 밀려났다. penalty를 두 배로 올리고 서 있는 동안 gait phase를 멈추자 밀려나지 않았다.
                     </p>
                 </>}
             />
 
-            <h2>{t("Learning from the Mirror Image", "거울에 비친 경험으로 배우기")}</h2>
+            <h2>{t("Mirror Symmetry", "Mirror symmetry")}</h2>
             <T
                 en={<>
                     <p>
-                        The robot is symmetric, so every experience has a mirror image that is just as valid. Swapping the legs and
-                        flipping the signs of sideways and turning quantities gives a second sample for free:
+                        The robot is symmetric, so the mirrored version of every transition is equally valid. Swapping the legs and
+                        flipping the signs of sideways and turning quantities gives a second sample without further simulation:
                     </p>
                     <BlockMath math="\begin{gathered} (o, a, A) \;\longrightarrow\; (S o,\; S' a,\; A) \\[4pt] \rho = \frac{\pi_\theta(S' a \mid S o)}{\pi_{\mathrm{old}}(a \mid o)} \end{gathered}"/>
                     <Terms items={[
@@ -239,23 +236,23 @@ const G1WalkPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        로봇은 좌우가 대칭이어서 모든 경험에는 똑같이 유효한 거울상이 있다. 두 다리를 맞바꾸고 옆 방향과 회전 방향의 부호를 뒤집으면
-                        표본 하나를 공짜로 더 얻는다.
+                        로봇은 좌우가 대칭이어서 모든 transition을 좌우로 뒤집은 것도 똑같이 유효하다. 두 다리를 맞바꾸고 옆 방향과 회전 방향의 부호를 뒤집으면
+                        시뮬레이션을 더 하지 않고 sample 하나를 더 얻는다.
                     </p>
                     <BlockMath math="\begin{gathered} (o, a, A) \;\longrightarrow\; (S o,\; S' a,\; A) \\[4pt] \rho = \frac{\pi_\theta(S' a \mid S o)}{\pi_{\mathrm{old}}(a \mid o)} \end{gathered}"/>
                     <Terms items={[
-                        ["S, S'", <><strong>새로 추가된 항</strong>. 관측과 행동을 거울에 비추는 변환. 두 번 하면 원래대로 돌아온다</>],
+                        ["S, S'", <><strong>새로 추가된 항</strong>. 관측과 행동의 mirror map. 두 번 하면 원래대로 돌아온다</>],
                         ["o, a", "시뮬레이션에서 얻은 관측과 행동"],
                         ["A", "advantage 추정값. 둘에 똑같이 쓴다"],
-                        ["\\rho", "거울 표본에 대한 PPO의 확률 비율"],
+                        ["\\rho", "mirrored sample에 대한 PPO의 probability ratio"],
                         ["\\pi_\\theta, \\pi_{\\mathrm{old}}", "현재 정책과 갱신하기 전의 정책"],
                     ]}/>
                     <p>
-                        분모에는 원래 표본의 확률을 쓴다. PPO의 비율은 현재 정책을 표본이 나온 분포와 비교하는 값이고, 거울 표본은 옛 정책이{" "}
+                        분모에는 원래 sample의 확률을 쓴다. PPO의 비율은 현재 정책을 sample이 나온 분포와 비교하는 값이고, mirrored sample은 옛 정책이{" "}
                         <InlineMath math="o"/>에서 <InlineMath math="a"/>를 골랐기 때문에 생겼다.{" "}
                         <InlineMath math="\pi_{\mathrm{old}}(S' a \mid S o)"/>로 계산하면 모든 비율이 1에서 출발해 더 그럴듯해 보인다. 하지만
-                        이것은 신경망이 거울 행동을 직접 고른 것처럼 취급하는 셈이다. 보상의 예전 버전에서 같은 seed로 비교했을 때, 이렇게 잘못 학습하면 320만 스텝 뒤에도 episode가
-                        1.3초 만에 끝났고, 분모를 바로잡으면 3.6초로 늘었다. step size를 정하는 KL divergence는 원래 표본에서만 잰다.
+                        이것은 신경망이 mirrored action을 직접 고른 것처럼 취급하는 셈이다. 보상의 예전 버전에서 같은 seed로 비교했을 때, 이렇게 잘못 학습하면 320만 스텝 뒤에도 episode가
+                        1.3초 만에 끝났고, 분모를 바로잡으면 3.6초로 늘었다. step size를 정하는 KL divergence는 원래 sample에서만 잰다.
                     </p>
                 </>}
             />
@@ -275,22 +272,22 @@ const G1WalkPage = () => {
                         <Link to="/algo/domain_randomization">domain randomization</Link>.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>On-policy라서 표본이 많이 든다.</strong> 갱신마다 새로 모은 제어 스텝 16,128개를 쓰고 버린다. 학습 전체는 로봇의
+                    <li><strong>On-policy라서 sample이 많이 든다.</strong> 갱신마다 새로 모은 제어 스텝 16,128개를 쓰고 버린다. 학습 전체는 로봇의
                         시간으로 약 일주일이다. 노트북에서 프로세스 일곱 개로 시뮬레이션해 33분이 걸렸다.</li>
                     <li><strong>실행할 때는 가볍다.</strong> 정책의 숫자는 24,204개다. 결정 한 번은 행렬곱 세 번이고, 그 결정으로 움직이는
                         시뮬레이션 한 스텝보다 훨씬 싸다.</li>
                     <li><strong>학습한 범위 안에서만 통한다.</strong> 속도, 미는 힘, 마찰, 몸통의 질량을 무작위로 바꾸며 학습했다. 그 범위를
                         벗어나면 어떻게 될지 알 수 없다. 넘어진 뒤 일어나는 법은 배우지 않았으므로 데모에서는 로봇을 다시 세워 준다.</li>
                     <li><strong>안정성 보장은 없다.</strong> 시뮬레이션으로 시험했을 뿐 안정성을 증명한 것이 아니고, 실제 G1에서 돌려 보지도 않았다.
-                        그러려면 센서 잡음과 지연, 모터의 한계도 무작위로 바꿔야 한다.{" "}
+                        그러려면 센서 noise와 지연, 모터의 한계도 무작위로 바꿔야 한다.{" "}
                         <Link to="/algo/domain_randomization">Domain randomization</Link>을 참고하라.</li>
                 </ul>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
-                en={<p>This is PPO with many robots in parallel, plus the mirror image and a rising difficulty.</p>}
-                ko={<p>로봇 여러 대를 함께 돌리는 PPO에 거울 표본과 점점 어려워지는 과제를 더했다.</p>}
+                en={<p>This is PPO with many robots in parallel, with mirrored samples and a curriculum.</p>}
+                ko={<p>로봇 여러 대를 함께 돌리는 PPO에 mirrored sample과 curriculum을 더했다.</p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
             <T
@@ -313,13 +310,13 @@ const G1WalkPage = () => {
                         로봇이 한꺼번에 reset되어 batch끼리 비슷해진다.</li>
                     <li>20초 제한으로 끝난 episode는 실패가 아니다. 마지막 상태의 value를 그대로 쓴다. 이것을 넘어진 것으로 처리하면 critic은 시간이 다
                         되어 간다고 배우는데, 정책은 그 시간을 볼 수 없다.</li>
-                    <li>advantage는 다시 계산하지 않고 복사한다. 거울에 비춰도 보상과 물리는 달라지지 않는다.</li>
-                    <li>갱신할 때마다 첫 gradient step 전에 한 번 계산한다. 거울 표본에는 원래 표본의 값을 다시 쓴다.</li>
+                    <li>advantage는 다시 계산하지 않고 복사한다. 좌우를 뒤집어도 보상과 dynamics는 달라지지 않는다.</li>
+                    <li>갱신할 때마다 첫 gradient step 전에 한 번 계산한다. mirrored sample에는 원래 sample의 값을 다시 쓴다.</li>
                     <li>KL divergence가 0.02를 넘으면 step size를 1.5로 나누고, 0.005보다 작으면 1.5를 곱한다.</li>
                 </ol>}
             />
 
-            <Proof title={t("Why a mirrored sample has the same advantage", "거울 표본의 advantage가 같은 이유")}>
+            <Proof title={t("Why a mirrored sample has the same advantage", "mirrored sample의 advantage가 같은 이유")}>
                 <T
                     en={<>
                         <p>
@@ -360,37 +357,37 @@ const G1WalkPage = () => {
                         </p>
                         <p>
                             The trained network is only close to symmetric, so in practice the copied advantage is an approximation. The state must
-                            include the phase of the gait clock, which the mirror moves by half a cycle.
+                            include the gait phase, which the mirror map moves by half a cycle.
                         </p>
                     </>}
                     ko={<>
                         <p>
-                            <InlineMath math="S"/>와 <InlineMath math="S'"/>를 상태와 행동을 거울에 비추는 변환이라 하자. 둘 다 두 번 하면 원래대로
+                            <InlineMath math="S"/>와 <InlineMath math="S'"/>를 상태와 행동의 mirror map이라 하자. 둘 다 두 번 하면 원래대로
                             돌아온다. 시뮬레이터와 보상이 대칭이고, 정책도 대칭이라고 가정한다.
                         </p>
                         <BlockMath math="\begin{gathered} P(S s' \mid S s, S' a) = P(s' \mid s, a), \qquad r(S s, S' a) = r(s, a) \\[4pt] \pi(S' a \mid S s) = \pi(a \mid s) \end{gathered}"/>
                         <Terms items={[
-                            ["P", "전이 확률(밀도)"],
+                            ["P", "transition probability(밀도)"],
                             ["r", "보상"],
                             ["\\pi", "정책"],
                             ["s, a, s'", "상태, 행동, 다음 상태"],
-                            ["S, S'", "거울에 비추는 변환"],
+                            ["S, S'", "mirror map"],
                         ]}/>
                         <p>
-                            <strong>1단계.</strong> <InlineMath math="W(s) = V^\pi(S s)"/>라 하자. <InlineMath math="V^\pi"/>의 Bellman 방정식을{" "}
+                            <strong>1단계.</strong> <InlineMath math="W(s) = V^\pi(S s)"/>라 하자. <InlineMath math="V^\pi"/>의 Bellman equation을{" "}
                             <InlineMath math="S s"/>에서 쓰고 행동을 <InlineMath math="S' a"/>로, 다음 상태를 <InlineMath math="S s'"/>로 바꿔
                             적는다. 두 변환은 좌표의 순서와 부호만 바꾸므로 부피가 변하지 않는다. 세 가정을 쓰면 다음을 얻는다.
                         </p>
                         <BlockMath math="W(s) = \mathbb{E}_{a \sim \pi(\cdot \mid s)}\Big[r(s, a) + \gamma\, \mathbb{E}_{s' \sim P(\cdot \mid s, a)}\, W(s')\Big]"/>
                         <Terms items={[
-                            ["W(s)", "거울에 비친 상태의 value"],
+                            ["W(s)", "mirrored state의 value"],
                             ["V^\\pi", "정책의 value function"],
                             ["\\gamma", "discount factor"],
-                            ["r(s, a), P", "보상과 전이 확률"],
+                            ["r(s, a), P", "보상과 transition probability"],
                             ["\\pi", "정책"],
                         ]}/>
                         <p>
-                            <strong>2단계.</strong> 이 식은 <InlineMath math="V^\pi"/>의 Bellman 방정식과 같다. 보상이 유계이고{" "}
+                            <strong>2단계.</strong> 이 식은 <InlineMath math="V^\pi"/>의 Bellman equation과 같다. 보상이 유계이고{" "}
                             <InlineMath math="\gamma < 1"/>이면 유계인 해는 하나뿐이다. 따라서 <InlineMath math="W = V^\pi"/>, 즉{" "}
                             <InlineMath math="V^\pi(S s) = V^\pi(s)"/>이다.
                         </p>
@@ -401,7 +398,7 @@ const G1WalkPage = () => {
                         </p>
                         <p>
                             학습한 신경망은 대칭에 가까울 뿐이므로 실제로는 복사한 advantage가 근사값이다. 상태에는 걸음 시계의 위상이 들어 있어야 하고,
-                            거울에 비추면 위상이 반 주기 옮겨진다.
+                            mirror map은 이 phase를 반 주기 옮긴다.
                         </p>
                     </>}
                 />

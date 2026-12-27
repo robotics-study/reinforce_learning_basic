@@ -2,7 +2,7 @@ import {Rng} from "../core/rng"
 import {Step} from "./control"
 
 // 점 로봇이 두 구덩이 사이의 좁은 틈을 지나거나 멀리 돌아간다. python/rl/envs/narrow_gap.py의 미러.
-// 움직일 때마다 가우시안 잡음이 섞여서, 정책을 고정해도 return은 확률변수다.
+// 움직일 때마다 가우시안 noise가 섞여서, 정책을 고정해도 return은 확률변수다.
 export class NarrowGap {
     static readonly WIDTH = 10
     static readonly HEIGHT = 8

@@ -10,7 +10,7 @@ export function uniformParam(rows: number, cols: number, bound: number, rng: Rng
 
 export type Activation = "relu" | "tanh"
 
-// 출력층이 선형인 완전연결 신경망. 초기화는 Glorot & Bengio (2010)의 균일 분포이고,
+// 출력층이 선형인 fully connected network. 초기화는 Glorot & Bengio (2010)의 균일 분포이고,
 // outScale은 마지막 층을 줄여 정책이 균등 분포 가까이에서 출발하게 한다.
 export class MLP {
     readonly weights: Tensor[] = []

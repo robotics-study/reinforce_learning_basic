@@ -18,7 +18,7 @@ const TabularIntro = () => {
                     everything about the learning rule can be studied without the errors of a neural network.
                 </p>}
                 ko={<p>
-                    Dynamic programming은 가능한 다음 상태를 모두 더해 value를 구하므로 transition 확률을 알아야 한다. 처음 가 보는 건물에 놓인 로봇은 그
+                    Dynamic programming은 가능한 다음 상태를 모두 더해 value를 구하므로 transition probability를 알아야 한다. 처음 가 보는 건물에 놓인 로봇은 그
                     확률을 모른다. 이 대분류의 방법들은 직접 겪은 transition에서 배운다. 상태와 행동이 적어서 값을 하나씩 표에 적을 수 있는 문제만
                     다룬다. 그 덕분에 신경망의 근사 오차에 방해받지 않고 학습 규칙 자체를 볼 수 있다.
                 </p>}
@@ -44,7 +44,7 @@ const TabularIntro = () => {
                     <BlockMath math="V(S_t) \leftarrow V(S_t) + \alpha\big[\,\text{target} - V(S_t)\,\big]"/>
                     <Terms items={[
                         ["V(S_t)", <>시각 t에 방문한 상태의 표 값. control 방법은 이 자리에 <InlineMath math="Q(S_t, A_t)"/>를 쓴다</>],
-                        ["\\text{target}", "target. 평균이 우리가 원하는 value와 같거나 비슷한 표본이다"],
+                        ["\\text{target}", "target. 평균이 우리가 원하는 value와 같거나 비슷한 sample이다"],
                         ["\\alpha", "0보다 크고 1 이하인 step size. 1/N로 두면 target N개의 평균이 된다"],
                     ]}/>
                     <p>
@@ -161,14 +161,14 @@ const TabularIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        Foundations 대분류의 Markov decision process, Bellman 방정식, policy iteration을 안다고 가정한다. 수식마다 바로 아래에 기호
+                        Foundations 대분류의 Markov decision process, Bellman equation, policy iteration을 안다고 가정한다. 수식마다 바로 아래에 기호
                         설명이 있다. 다음 규칙은 모든 페이지에 똑같이 적용된다.
                     </p>
                     <ul>
                         <li><InlineMath math="S_t, A_t, R_{t+1}"/> 같은 대문자는 확률변수이고 소문자는 구체적인 값이다. 시각{" "}
                             <InlineMath math="t"/>의 행동에 대한 보상에는 첨자 <InlineMath math="t+1"/>을 붙인다.</li>
                         <li><InlineMath math="v_\pi, q_\pi, q_*"/>는 참값이고 <InlineMath math="V, Q"/>는 추정값을 적은 표다.</li>
-                        <li>종료 상태의 value는 0이다. 종료 상태에서 bootstrap해서는 안 된다.</li>
+                        <li>terminal state의 value는 0이다. terminal state에서 bootstrap해서는 안 된다.</li>
                     </ul>
                 </>}
             />

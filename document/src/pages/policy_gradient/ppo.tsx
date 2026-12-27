@@ -40,7 +40,7 @@ const PpoPage = () => {
                 </p>}
                 ko={<p>
                     TRPO는 갱신마다 제약을 걸고, 그 제약을 푸느라 conjugate gradient와 line search를 쓴다. proximal policy
-                    optimization(Schulman et al., 2017)은 비슷한 효과를 평범한 Adam 갱신으로 얻는다. 정책을 너무 멀리 옮겨도 이득이
+                    optimization(Schulman et al., 2017)은 비슷한 효과를 평범한 Adam 갱신으로 얻는다. 정책을 너무 멀리 옮겨도 objective에 이득이
                     없도록 objective를 바꾸는 것이다. 그러면 batch 하나를 여러 epoch 동안 쓸 수 있다. 구현이 짧고 설정에 크게 예민하지
                     않아서, 시뮬레이션에서 로봇 제어기를 학습할 때 흔히 쓰인다.
                 </p>}
@@ -90,19 +90,19 @@ const PpoPage = () => {
                         ["\\hat A", "GAE로 추정한 advantage"],
                         ["\\varepsilon", <><strong>새로 추가된 항</strong>. clip 범위. 기본값은 0.2다</>],
                         ["\\mathrm{clip}(x, l, u)", <><strong>새로 추가된 항</strong>. x를 l 이상 u 이하로 제한한 값</>],
-                        ["\\hat{\\mathbb{E}}", "표본에 대한 평균"],
+                        ["\\hat{\\mathbb{E}}", "sample에 대한 평균"],
                     ]}/>
                     <ClipFigure/>
                     <p>
                         좋은 행동이라면 확률을 높일수록 objective가 커지다가 probability ratio가 <InlineMath math="1 + \varepsilon"/>에 이르면
-                        평평해진다. 그 뒤로 이 표본의 기울기는 0이다. 나쁜 행동은 <InlineMath math="1 - \varepsilon"/> 아래에서
-                        평평하다. 최솟값을 취하는 것은 반대 경우에 필요하다. 앞선 갱신이 probability ratio를 잘못된 방향으로 옮겨 놓았다면, 그 표본은
+                        평평해진다. 그 뒤로 이 sample의 기울기는 0이다. 나쁜 행동은 <InlineMath math="1 - \varepsilon"/> 아래에서
+                        평평하다. 최솟값을 취하는 것은 반대 경우에 필요하다. 앞선 갱신이 probability ratio를 잘못된 방향으로 옮겨 놓았다면, 그 sample은
                         기울기를 그대로 유지해서 정책을 되돌린다.
                     </p>
                     <p>
-                        clipping은 더 움직일 동기를 없앨 뿐 움직임을 막지는 않는다. 표본들이 가중치를 공유하므로, 한 표본의 기울기가 다른
-                        표본의 probability ratio를 범위 밖으로 멀리 밀어낼 수 있다. 데모가 이 비율을 보여 준다. 학습 초기의 갱신에서는
-                        평균 13~15%의 표본이 clip 범위 밖에서 끝나고, 30%를 넘는 갱신도 있다.
+                        clipping은 더 움직일 동기를 없앨 뿐 움직임을 막지는 않는다. sample들이 가중치를 공유하므로, 한 sample의 기울기가 다른
+                        sample의 probability ratio를 범위 밖으로 멀리 밀어낼 수 있다. 데모가 이 비율을 보여 준다. 학습 초기의 갱신에서는
+                        평균 13~15%의 sample이 clip 범위 밖에서 끝나고, 30%를 넘는 갱신도 있다.
                     </p>
                 </>}
             />
@@ -181,12 +181,12 @@ const PpoPage = () => {
                             크기에 좌우되지 않는다.</li>
                         <li><strong>시간 제한.</strong> 시간이 다 되어 끊긴 episode는 실패가 아니다. 마지막 TD error에 도달한 상태의 value를
                             남긴다. 이 value를 0으로 두는 것은 진짜 종료뿐이다.</li>
-                        <li><strong>기울기 제한.</strong> actor 기울기의 norm을 0.5 이하로 제한한다.</li>
-                        <li><strong>작은 마지막 층.</strong> 정책의 출력층 가중치를 보통보다 100배 작게 시작한다. 그래서 첫 정책은 모든
+                        <li><strong>Gradient clipping.</strong> actor 기울기의 norm을 0.5 이하로 제한한다.</li>
+                        <li><strong>작은 마지막 layer.</strong> 정책의 output layer 가중치를 보통보다 100배 작게 시작한다. 그래서 첫 정책은 모든
                             상태에서 균등 분포에 가깝다.</li>
                         <li><strong>보상의 크기.</strong> 보상에 상수를 곱해 critic의 target이 1 근처에 오게 한다.</li>
                         <li><strong>연속 행동.</strong> 정책은 Gaussian이고, 표준편차는 상태와 무관한 학습 파라미터다. 토크는 환경이 제한한다.
-                            이때 log 확률은 제한하기 <em>전</em>의 표본으로 계산해야 한다.</li>
+                            이때 log 확률은 제한하기 <em>전</em>의 sample로 계산해야 한다.</li>
                     </ul>
                 </>}
             />
@@ -209,10 +209,10 @@ const PpoPage = () => {
                         증명한다. 실제 return의 하한은 아니다.</li>
                     <li><strong>거의 on-policy다.</strong> batch 하나를 10 epoch쯤 다시 쓰고 버린다. A2C보다는 데이터를 잘 쓰고, SAC 같은
                         off-policy 방법보다는 훨씬 많이 쓴다.</li>
-                    <li><strong>일차 미분만 쓴다.</strong> 갱신 한 번에 두 신경망의 순전파와 역전파를 batch 전체에 대해{" "}
+                    <li><strong>일차 미분만 쓴다.</strong> 갱신 한 번에 두 신경망의 forward pass와 backward pass를 batch 전체에 대해{" "}
                         <InlineMath math="K"/>번 한다.</li>
                     <li><strong>이산 행동과 연속 행동</strong>에 모두 쓸 수 있다. log 확률만 바꾸면 된다.</li>
-                    <li><strong>시뮬레이션과 함께 확장된다.</strong> 환경 사본 여러 개로 batch 하나를 채울 수 있다. 시뮬레이터가 빠르면
+                    <li><strong>시뮬레이션과 함께 확장된다.</strong> 병렬 환경 여러 개로 batch 하나를 채울 수 있다. 시뮬레이터가 빠르면
                         데이터를 많이 쓰는 단점보다 병렬화가 쉽다는 장점이 크다.</li>
                 </ul>}
             />
@@ -240,13 +240,13 @@ const PpoPage = () => {
                         weight.</li>
                 </ol>}
                 ko={<ol>
-                    <li>환경 사본 8개가 128스텝씩 진행한다. episode는 batch가 바뀌어도 이어진다.</li>
+                    <li>병렬 환경 8개가 128스텝씩 진행한다. episode는 batch가 바뀌어도 이어진다.</li>
                     <li>advantage, target, 예전 log 확률은 한 번만 계산해 상수로 저장한다. 학습 중인 신경망에서 <code>old_logp</code>를
                         구하면 probability ratio가 항상 1이 되어 clipping이 작동하지 않는다. 오류도 나지 않는 버그다.</li>
                     <li>epoch마다 순서를 새로 섞는다.</li>
                     <li>advantage만 정규화한다. critic의 target은 크기를 그대로 둔다.</li>
-                    <li>최솟값은 표본마다 구하고, 그다음에 평균한다.</li>
-                    <li>여기서는 critic에 별도의 신경망과 optimizer를 쓴다. 층을 공유한다면 두 손실에 가중치를 주어 더한다.</li>
+                    <li>최솟값은 sample마다 구하고, 그다음에 평균한다.</li>
+                    <li>여기서는 critic에 별도의 신경망과 optimizer를 쓴다. layer를 공유한다면 두 손실에 가중치를 주어 더한다.</li>
                 </ol>}
             />
 
@@ -292,12 +292,12 @@ const PpoPage = () => {
                             <InlineMath math="L(\theta) = \hat{\mathbb{E}}[r(\theta) \hat A]"/>라 하자. <InlineMath math="r"/>은{" "}
                             <InlineMath math="\theta"/>로 미분할 수 있고 <InlineMath math="\varepsilon > 0"/>이다.
                         </p>
-                        <p><strong>1단계.</strong> 두 수의 최솟값은 첫 번째 수를 넘지 않는다. 표본마다 성립하므로 평균에도 성립한다.</p>
+                        <p><strong>1단계.</strong> 두 수의 최솟값은 첫 번째 수를 넘지 않는다. sample마다 성립하므로 평균에도 성립한다.</p>
                         <BlockMath math="L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}\big[\min(r \hat A,\, \mathrm{clip}(r, 1-\varepsilon, 1+\varepsilon)\hat A)\big] \le \hat{\mathbb{E}}\big[r \hat A\big] = L(\theta)"/>
                         <Terms items={[
                             ["L^{\\mathrm{CLIP}}, L", "clipping을 쓴 objective와 쓰지 않은 surrogate objective"],
-                            ["r", "표본의 probability ratio. 가중치의 함수다"],
-                            ["\\hat A", "표본의 advantage. 고정된 값이다"],
+                            ["r", "sample의 probability ratio. 가중치의 함수다"],
+                            ["\\hat A", "sample의 advantage. 고정된 값이다"],
                             ["\\varepsilon", "clip 범위"],
                             ["\\hat{\\mathbb{E}}", "batch에 대한 평균"],
                             ["\\theta", "정책의 가중치"],
@@ -397,7 +397,7 @@ const PpoPage = () => {
                 ko={<p>
                     <strong>진자.</strong> 같은 코드에 Gaussian 정책을 써서 진자를 휘둘러 세운다. 모터가 약해서 한 번에 들어 올릴 수는 없다.
                     주황색 호가 토크다. 첫 정책으로는 200스텝짜리 episode의 return이 −120쯤 된다. seed 다섯 개 모두 40,000~50,000스텝 뒤에는
-                    return이 −30을 넘었다. 진자가 올라가서 선 채로 버틴다는 뜻이다. 제한을 없애면(<code>none</code>) 어떤 seed도 이 과제를
+                    return이 −30을 넘었다. 진자가 올라가서 선 채로 버틴다는 뜻이다. clipping을 없애면(<code>none</code>) 어떤 seed도 이 과제를
                     배우지 못했다. 여기서는 모든 episode가 시간 제한으로 끝나므로 그 처리가 더 중요하다.{" "}
                     <code>bootstrap_timeout</code>을 꺼도 다섯 seed 모두 배우기는 했지만 더 늦었다. 40,000~50,000스텝 구간에서 넷은
                     아직 −70 근처였다.
@@ -434,7 +434,7 @@ const PpoPage = () => {
                 </p>}
                 ko={<p>
                     파일 하나로 두 과제를 모두 다룬다. 분포와 rollout 수집은 <code>common.py</code>와 <code>common.ts</code>에 있다. actor와
-                    critic은 32개짜리 층 두 개를 쓰는 별도의 작은 신경망이다. step size는 일정하게 두고, critic의 손실에는 clipping을 쓰지
+                    critic은 32개짜리 layer 두 개를 쓰는 별도의 작은 신경망이다. step size는 일정하게 두고, critic의 손실에는 clipping을 쓰지
                     않는다.
                 </p>}
             />

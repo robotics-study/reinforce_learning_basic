@@ -7,12 +7,12 @@ const section: ISection = {
     desc: {
         en: "Q-learning with function approximation. The section covers linear features and their instability, DQN, " +
             "four later corrections to it, and networks that predict the distribution of the return.",
-        ko: "Function approximation을 쓰는 Q-learning. 선형 특징과 그 불안정성, DQN, DQN을 고친 네 가지 방법, " +
+        ko: "Function approximation을 쓰는 Q-learning. linear feature와 그 불안정성, DQN, DQN을 고친 네 가지 방법, " +
             "return의 분포를 예측하는 신경망을 다룬다.",
     },
     contents: lazy(() => import("./intro")),
     sections: [
-        {en: "Shared Weights and Their Side Effects", ko: "가중치 공유와 그 부작용"},
+        {en: "Generalization with Shared Weights", ko: "가중치 공유와 generalization"},
         {en: "Methods in This Section", ko: "이 갈래의 방법들"},
         {en: "Notation", ko: "표기"},
     ],
@@ -24,12 +24,12 @@ const section: ISection = {
             blurb: {
                 en: "Values computed from features of the state. Tile coding solves mountain car, and Baird's " +
                     "counterexample shows the same update diverging on off-policy data.",
-                ko: "상태의 특징으로 value를 계산한다. tile coding으로 mountain car를 풀고, 같은 갱신식이 off-policy " +
+                ko: "상태의 feature로 value를 계산한다. tile coding으로 mountain car를 풀고, 같은 갱신식이 off-policy " +
                     "데이터에서 발산하는 Baird의 반례를 돌려 본다.",
             },
             contents: lazy(() => import("./function_approximation")),
             sections: [
-                {en: "Linear Features and Tile Coding", ko: "선형 특징과 tile coding"},
+                {en: "Linear Features and Tile Coding", ko: "Linear feature와 tile coding"},
                 {en: "Semi-Gradient TD", ko: "Semi-gradient TD"},
                 {en: "Projected Bellman Error and the TD Fixed Point", ko: "Projected Bellman error와 TD fixed point"},
                 {en: "The Deadly Triad and Baird's Counterexample", ko: "Deadly triad와 Baird의 반례"},
@@ -47,8 +47,8 @@ const section: ISection = {
             blurb: {
                 en: "Q-learning with a neural network. A replay buffer decorrelates the samples, and a target " +
                     "network keeps the regression target still.",
-                ko: "신경망을 쓰는 Q-learning. replay buffer가 표본 사이의 상관을 끊고, target network가 회귀의 " +
-                    "target을 붙잡아 둔다.",
+                ko: "신경망을 쓰는 Q-learning. replay buffer가 sample 사이의 correlation을 줄이고, target network가 회귀의 " +
+                    "target을 고정한다.",
             },
             contents: lazy(() => import("./dqn")),
             sections: [

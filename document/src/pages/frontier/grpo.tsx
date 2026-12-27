@@ -66,7 +66,7 @@ const GrpoPage = () => {
                     <p>
                         최종 답이 일치하거나 unit test를 통과하면 보상이 1이고, 아니면 0이다. 이런 보상(<em>verifiable reward</em>)을 쓰는 강화학습을
                         RLVR이라고 한다(Lambert et al., 2024). 학습된 reward model과 달리 verifier는 정책이 출발 모델과 멀어져도 나빠지지 않는다. 그래서
-                        훨씬 오래 학습할 수 있다. 빈틈은 여전히 있다. 허술한 테스트를 통과하는 프로그램도 있고, 틀린 풀이로 맞는 숫자가 나오기도 한다.
+                        훨씬 오래 학습할 수 있다. 빈틈은 여전히 있다. 허술하게 짠 테스트를 통과하는 프로그램도 있고, 틀린 풀이로 맞는 숫자가 나오기도 한다.
                     </p>
                     <p>
                         보상은 sparse하다. 출발 모델이 한 번도 풀지 못하는 문제에서는 모든 답이 0점이라 배울 것이 없다. RLVR은 모델이 가끔이라도 해내는 일을
@@ -136,7 +136,7 @@ const GrpoPage = () => {
                         ["r_i", "답 i의 보상"],
                         ["\\bar r", "group의 평균 보상. baseline으로 쓴다"],
                         ["\\operatorname{std}", "group 안의 표준편차"],
-                        ["\\hat A_i", <><strong>새로 추가된 항</strong>. group-relative advantage. 답 i의 모든 토큰에 같은 값을 쓴다</>],
+                        ["\\hat A_i", <><strong>새로 추가된 항</strong>. group-relative advantage. 답 i의 모든 token에 같은 값을 쓴다</>],
                     ]}/>
                     <p>
                         나머지는 PPO의 clipped objective다. KL penalty는 보상에 섞지 않고 직접 계산한다.
@@ -144,28 +144,28 @@ const GrpoPage = () => {
                     <BlockMath math={OBJ}/>
                     <Terms items={[
                         ["x, y_i", "문제와, 뽑은 답 G개 중 i번째"],
-                        ["|y_i|, y_{i,t}, y_{i,<t}", "답 i의 토큰 수, 그 답의 토큰 t, 그 앞의 토큰들"],
+                        ["|y_i|, y_{i,t}, y_{i,<t}", "답 i의 token 수, 그 답의 token t, 그 앞의 token들"],
                         ["\\pi_\\theta, \\pi_{\\mathrm{old}}", "갱신 중인 정책과 답을 뽑은 정책"],
-                        ["\\rho_{i,t}", "두 정책에서 그 토큰이 갖는 확률의 비"],
-                        ["c_{i,t}, \\epsilon", "clip을 적용한 토큰의 이득과 clip 범위"],
+                        ["\\rho_{i,t}", "두 정책에서 그 token의 probability ratio"],
+                        ["c_{i,t}, \\epsilon", "token의 clipped surrogate 항과 clip 범위"],
                         ["\\hat A_i", "group-relative advantage"],
-                        ["\\beta, k_{i,t}", "KL penalty의 가중치와 토큰 하나에 대한 추정값(다음 식)"],
+                        ["\\beta, k_{i,t}", "KL penalty의 가중치와 token 하나에 대한 추정값(다음 식)"],
                         ["\\mathbb{E}", "문제에 대한 평균"],
                     ]}/>
                     <BlockMath math={KL}/>
                     <Terms items={[
-                        ["k_{i,t}", "KL(π_θ ‖ π_ref)에 그 토큰이 기여하는 양. 음수가 되지 않아 분산이 작다"],
+                        ["k_{i,t}", "KL(π_θ ‖ π_ref)에 그 token이 기여하는 양. 음수가 되지 않아 분산이 작다"],
                         ["\\pi_{\\mathrm{ref}}", "강화학습을 하기 전의 모델"],
                         ["\\pi_\\theta", "갱신 중인 정책"],
-                        ["y_{i,t}", "답 i의 토큰 t. 점은 문제와 그 앞의 토큰들을 뜻한다"],
+                        ["y_{i,t}", "답 i의 token t. 점은 문제와 그 앞의 token들을 뜻한다"],
                     ]}/>
                     <p>
-                        clip과 KL penalty, 표준편차로 나누는 것을 빼면 표본으로 baseline을 추정하는 REINFORCE가 된다. Ahmadian et al.(2024)이 이
+                        clip과 KL penalty, 표준편차로 나누는 것을 빼면 sample로 baseline을 추정하는 REINFORCE가 된다. Ahmadian et al.(2024)이 이
                         단순한 형태(RLOO)로 충분하다고 주장한 바 있다. 언어 모델에서는 GAE의 이점이 작다. 보상은 끝에 한 번 나오고, transition은
                         deterministic하며, 같은 문제에서 다시 시작하는 데 드는 비용이 없다.
                     </p>
                     <p>
-                        답이 모두 맞거나 모두 틀린 group에서는 <InlineMath math="r_i = \bar r"/>이므로 배우는 것이 없다. 배울 것이 있는 group의 비율은
+                        답이 모두 맞거나 모두 틀린 group에서는 <InlineMath math="r_i = \bar r"/>이므로 배우는 것이 없다. 맞은 답과 틀린 답이 섞인 group의 비율은
                         난도가 중간인 문제에서 가장 높고, <InlineMath math="G"/>가 클수록 높아진다.
                     </p>
                 </>}
@@ -206,11 +206,11 @@ const GrpoPage = () => {
                         학습에는 쓰지 않았다. 이 연구는 2025년 Nature에 실렸다. 이후의 논문들은 objective의 각 부분을 따져 본다.
                     </p>
                     <ul>
-                        <li><strong>DAPO</strong>(Yu et al., 2025)는 확률이 낮은 토큰도 커질 수 있게 clip의 위쪽 한계만 높인다. 배울 것이 없는 group은
-                            다른 문제로 바꾸고, 답이 아니라 토큰에 대해 평균을 내고, KL penalty를 없앤다. 32B 모델로 AIME 2024에서 50%를 기록했다.</li>
+                        <li><strong>DAPO</strong>(Yu et al., 2025)는 확률이 낮은 token도 커질 수 있게 clip의 위쪽 한계만 높인다. 배울 것이 없는 group은
+                            다른 문제로 바꾸고, 답이 아니라 token에 대해 평균을 내고, KL penalty를 없앤다. 32B 모델로 AIME 2024에서 50%를 기록했다.</li>
                         <li><strong>Dr. GRPO</strong>(Liu et al., 2025)에 따르면 답의 길이로 나눌 때는 길게 틀린 답이 유리해지고, 표준편차로 나눌
                             때는 아주 쉽거나 아주 어려운 문제의 비중이 지나치게 커진다. 그래서 둘 다 뺐다.</li>
-                        <li><strong>GSPO</strong>(Zheng et al., 2025)는 답 전체의 확률 비를 쓴다. 보상은 답 전체에 매기는데 토큰 하나하나의 비는 잡음이
+                        <li><strong>GSPO</strong>(Zheng et al., 2025)는 답 전체의 확률 비를 쓴다. 보상은 답 전체에 매기는데 token 하나하나의 비는 noise가
                             크기 때문이다.</li>
                         <li><strong>RL이 더해 주는 것은 무엇인가.</strong> Yue et al.(2025)은 base model과 RL로 학습한 모델에 문제마다 기회를 여러 번
                             주었다. 기회가 충분하면 base model이 푼 문제가 더 적지 않았다. RL은 주로 이미 있던 풀이를 더 자주 내게 한 셈이다.
@@ -218,7 +218,7 @@ const GrpoPage = () => {
                         <li><strong>다양성.</strong> 학습하는 동안 entropy를 유지하는 방법을 2026년에도 활발히 연구하고 있다(Petrenko et al., Hou et
                             al.).</li>
                         <li><strong>baseline.</strong> 2026년 12월에 나온 preprint(Weers et al.)는 group 평균 대신 지금까지 쓴 앞부분에 따라 달라지는
-                            baseline을 쓴다. 같은 답 안에서도 토큰마다 advantage가 달라진다.</li>
+                            baseline을 쓴다. 같은 답 안에서도 token마다 advantage가 달라진다.</li>
                     </ul>
                 </>}
             />
@@ -245,7 +245,7 @@ const GrpoPage = () => {
                         않는다(아래 증명).</li>
                     <li><strong>표준편차로 나누면 결과가 달라진다.</strong> 나누는 값이 문제마다 다르므로, 문제들에 대해 더한 갱신은 평균 성공률의 기울기와
                         일치하지 않는다.</li>
-                    <li><strong>credit assignment가 거칠다.</strong> 답 하나의 모든 토큰이 advantage를 똑같이 받는다. 틀린 풀이 안에 있는 옳은 단계도
+                    <li><strong>credit assignment가 거칠다.</strong> 답 하나의 모든 token이 advantage를 똑같이 받는다. 틀린 풀이 안에 있는 옳은 단계도
                         함께 벌을 받는다.</li>
                     <li><strong>on-policy</strong> 방법이다. 예전에 뽑은 답은 몇 epoch만 쓰고 버려야 한다.</li>
                 </ul>}
@@ -272,10 +272,10 @@ const GrpoPage = () => {
                 ko={<ol>
                     <li>지금의 정책으로 temperature 1에서 뽑는다. greedy로 뽑으면 답이 모두 같아서 배울 것이 없다.</li>
                     <li>평균과 표준편차는 한 group 안에서 구한다. 보상이 모두 같으면 분자가 0이고, 작은 상수를 더해 0으로 나누는 일을 막는다.</li>
-                    <li>답마다 나온 숫자 하나를 종료 토큰까지 모든 토큰에 똑같이 준다. 종료 토큰을 빼면 언제 멈출지 배우지 못한다.</li>
+                    <li>답마다 나온 숫자 하나를 EOS token까지 모든 token에 똑같이 준다. EOS token을 빼면 언제 멈출지 배우지 못한다.</li>
                     <li><InlineMath math="\pi_{\mathrm{old}}"/>는 이번 batch를 뽑은 정책이고 <InlineMath math="\pi_{\mathrm{ref}}"/>는 RL을 하기
                         전의 모델이다. 둘을 혼동하는 실수가 흔하다.</li>
-                    <li>원 논문처럼 먼저 답 안에서 토큰에 대해 평균을 낸다. DAPO와 Dr. GRPO는 이 부분을 바꿨다.</li>
+                    <li>원 논문처럼 먼저 답 안에서 token에 대해 평균을 낸다. DAPO와 Dr. GRPO는 이 부분을 바꿨다.</li>
                 </ol>}
             />
 
@@ -400,10 +400,10 @@ const GrpoPage = () => {
                     </p>
                     <ul>
                         <li><code>group</code>을 2로 두면 맞은 답과 틀린 답이 함께 있는 group이 줄어들고, 정답률은 64~78%로 끝났다. 32로 두면 네
-                            seed가 94~98%로 끝났다. 표본은 기본값의 네 배가 든다.</li>
+                            seed가 94~98%로 끝났다. sample은 기본값의 네 배가 든다.</li>
                         <li><code>baseline</code>을 <code>none</code>이나 <code>batch</code>로 바꿔도 여기서는 group 평균과 비슷하다. 과제가 쉬워서
                             baseline의 차이가 드러나지 않는다.</li>
-                        <li><code>beta</code>를 1로 두면 KL penalty가 정책을 성능이 낮은 출발 모델 근처에 붙잡아 두어 50% 부근에서 끝난다.</li>
+                        <li><code>beta</code>를 1로 두면 KL penalty가 정책을 성능이 낮은 출발 모델 근처에 머물게 하여 50% 부근에서 끝난다.</li>
                     </ul>
                 </>}
             />
@@ -443,7 +443,7 @@ const GrpoPage = () => {
                     in the chart are computed exactly from the probabilities of the model.
                 </p>}
                 ko={<p>
-                    답은 보통 한두 자리 숫자와 종료 토큰이고, 그 앞에 reasoning 과정이 없다. 그래프의 정답률은 모델의 확률로 정확히 계산한 값이다.
+                    답은 보통 한두 자리 숫자와 EOS token이고, 그 앞에 reasoning 과정이 없다. 그래프의 정답률은 모델의 확률로 정확히 계산한 값이다.
                 </p>}
             />
             <Source section="frontier" slug="grpo" python={python} typescript={typescript}/>

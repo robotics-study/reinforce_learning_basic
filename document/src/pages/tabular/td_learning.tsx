@@ -66,16 +66,16 @@ const TdLearningPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        value function은 Bellman 방정식{" "}
+                        value function은 Bellman equation{" "}
                         <InlineMath math="v_\pi(s) = \mathbb{E}_\pi[R_{t+1} + \gamma v_\pi(S_{t+1}) \mid S_t = s]"/>을 만족한다.
-                        TD(0)는 기댓값 안의 양을 한 번 표본으로 뽑고, <InlineMath math="v_\pi"/> 자리에는 지금의 표를 쓴다.
+                        TD(0)는 기댓값 안의 양을 한 번 sample로 뽑고, <InlineMath math="v_\pi"/> 자리에는 지금의 표를 쓴다.
                     </p>
                     <BlockMath math="\begin{gathered} \delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t) \\[4pt] V(S_t) \leftarrow V(S_t) + \alpha\, \delta_t \end{gathered}"/>
                     <Terms items={[
                         ["\\delta_t", <><strong>새로 추가된 항</strong>. TD error. 한 스텝 target과 추정값의 차이</>],
                         ["R_{t+1}", <><InlineMath math="S_t"/>를 떠나는 스텝에서 받은 보상</>],
                         ["S_t, S_{t+1}", "스텝 전과 후의 상태"],
-                        ["V", "추정한 value의 표. 종료 상태의 값은 항상 0이다"],
+                        ["V", "추정한 value의 표. terminal state의 값은 항상 0이다"],
                         ["\\gamma", "discount factor"],
                         ["\\alpha", "step size"],
                     ]}/>
@@ -272,7 +272,7 @@ const TdLearningPage = () => {
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <p>
-                        데이터에서 최대우도로 추정한 Markov 과정의 정확한 value다. 세어 본 빈도가 진짜 확률이라고 믿고 계산한 값이라서{" "}
+                        데이터에서 maximum likelihood로 추정한 Markov 과정의 정확한 value다. 세어 본 빈도가 진짜 확률이라고 믿고 계산한 값이라서{" "}
                         <strong>certainty-equivalence</strong> 추정이라고 부른다. TD는 이 모델을 실제로 만들지 않지만 fixed point에는 Markov 성질이
                         들어 있다. 이미 잘 아는 상태로 이어지는 상태는 그 정보를 물려받는다. 상태가 Markov가 아니면 이 이점은 오차가 되고,
                         데이터를 늘려도 사라지지 않는다.
@@ -341,7 +341,7 @@ const TdLearningPage = () => {
                 </ol>}
                 ko={<ol>
                     <li>episode를 시작할 때마다 trace를 0으로 되돌린다. 잊으면 이번 episode의 결과가 지난 episode의 상태에까지 반영된다.</li>
-                    <li>지금의 표로 TD error를 계산한다. <InlineMath math="s'"/>이 종료 상태이면 그 value는 0이다.</li>
+                    <li>지금의 표로 TD error를 계산한다. <InlineMath math="s'"/>이 terminal state이면 그 value는 0이다.</li>
                     <li>모든 trace를 줄인 다음 지금 상태에 1을 더한다. 순서가 중요하다. 지금 상태는 줄지 않은 가중치로 들어가야 한다.</li>
                     <li>지금 상태만이 아니라 모든 상태를 고친다. 여러 스텝 전에 지나온 상태에도 보상이 전해지는 것이 이 줄 덕분이다.</li>
                 </ol>}
@@ -385,7 +385,7 @@ const TdLearningPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            episode 동안 <InlineMath math="V"/>가 바뀌지 않고 종료 상태의 value는 0이라고 가정한다.
+                            episode 동안 <InlineMath math="V"/>가 바뀌지 않고 terminal state의 value는 0이라고 가정한다.
                         </p>
                         <p>
                             <strong>1단계.</strong> 정의에서 첫 보상을 따로 떼면 λ-return의 점화식{" "}
@@ -441,15 +441,15 @@ const TdLearningPage = () => {
                 ko={<>
                     <p>
                         random walk에는 상태 19개가 한 줄로 있다. 스텝마다 같은 확률로 왼쪽이나 오른쪽으로 간다. 왼쪽 끝으로 나가면 −1,
-                        오른쪽 끝으로 나가면 +1을 받으므로 참값은 직선이 된다. 위 그림은 학습기 하나의 value이고, 막대는 episode가 끝났을 때의
-                        trace다(trace를 쓰는 방법에만 나온다). 그래프는 상태와 학습기 50개에 대해 평균한 RMS 오차다. seed가 같으면 모든
+                        오른쪽 끝으로 나가면 +1을 받으므로 참값은 직선이 된다. 위 그림은 learner 하나의 value이고, 막대는 episode가 끝났을 때의
+                        trace다(trace를 쓰는 방법에만 나온다). 그래프는 상태와 learner 50개에 대해 평균한 RMS 오차다. seed가 같으면 모든
                         방법이 똑같은 episode를 본다.
                     </p>
                     <ul>
                         <li><code>n_step</code>에서 <code>alpha</code>가 0.1일 때 <code>n</code> = 1의 마지막 오차는 약 0.09이고{" "}
                             <code>n</code> = 1000(Monte Carlo)은 0.50~0.55다. 처음 열 episode에서는 <code>n</code> = 16이 가장 빠르다.
                             평균 오차가 0.32이고, <code>n</code> = 1은 0.51이다.</li>
-                        <li><code>td_lambda</code>에서 <code>offline</code>을 켜고 학습한 다음 <code>lambda_return</code>으로 바꿔 보자. 두
+                        <li><code>td_lambda</code>에서 <code>offline</code>을 켜고 학습한 다음 <code>lambda_return</code>으로 바꾸면 두
                             곡선이 겹친다. <code>offline</code>을 끄면 갈라진다.</li>
                         <li><code>lam</code>을 1, <code>alpha</code>를 0.1로 두면 online <code>td_lambda</code>는 발산한다.{" "}
                             <code>true_online</code>은 <code>n</code> = 1000인 <code>n_step</code>과 같은 곡선을 그린다.</li>
@@ -470,7 +470,7 @@ const TdLearningPage = () => {
                 hint={t("n applies to n_step, lam to the other three, offline to td_lambda.",
                     "n은 n_step에만, lam은 나머지 셋에만, offline은 td_lambda에만 적용된다.")}
                 charts={[{
-                    title: {en: "RMS error, mean of 50 learners", ko: "RMS 오차 (학습기 50개 평균)"}, yRange: [0, 0.8],
+                    title: {en: "RMS error, mean of 50 learners", ko: "RMS 오차 (learner 50개 평균)"}, yRange: [0, 0.8],
                     series: [{metric: "rms", label: {en: "RMS error", ko: "RMS 오차"}}],
                 }]}
                 scene={({frame}) => (
@@ -489,7 +489,7 @@ const TdLearningPage = () => {
                 </p>}
                 ko={<p>
                     <strong>batch 비교.</strong> 여기서는 상태가 다섯 개다. episode가 하나 늘 때마다 그때까지의 모든 episode로 두 방법을
-                    수렴할 때까지 학습시키고, 이를 독립된 데이터 묶음 100개로 되풀이한다. 첫 episode 뒤에는 둘이 같다. 출구를 하나만 보았으므로 두 방법 모두 지나온
+                    수렴할 때까지 학습시키고, 이를 독립된 dataset 100개로 되풀이한다. 첫 episode 뒤에는 둘이 같다. 출구를 하나만 보았으므로 두 방법 모두 지나온
                     상태에 그 출구의 보상을 적기 때문이다. 두 번째 episode부터는 batch TD의 오차가 더 작다. 열 episode 뒤에 seed 다섯 개에서 TD는 0.23~0.27, Monte Carlo는 0.35~0.37이었다.
                 </p>}
             />
@@ -499,7 +499,7 @@ const TdLearningPage = () => {
                 xLabel={{en: "episodes in the batch", ko: "batch에 든 episode 수"}}
                 controls={[{name: "states", values: [5, 9, 19]}]}
                 charts={[{
-                    title: {en: "RMS error, mean of 100 data sets", ko: "RMS 오차 (데이터 묶음 100개 평균)"}, yRange: [0, 0.9],
+                    title: {en: "RMS error, mean of 100 data sets", ko: "RMS 오차 (dataset 100개 평균)"}, yRange: [0, 0.9],
                     series: [
                         {metric: "rms_td", label: {en: "batch TD", ko: "batch TD"}},
                         {metric: "rms_mc", label: {en: "batch Monte Carlo", ko: "batch Monte Carlo"}},

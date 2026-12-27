@@ -37,15 +37,15 @@ const AlphaZeroPage = () => {
         <>
             <T
                 en={<p>
-                    Plain Monte Carlo tree search starts every search from zero. AlphaZero (Silver et al., 2018) gives it a memory: a
+                    Plain Monte Carlo tree search starts every search from zero. AlphaZero (Silver et al., 2018) adds a
                     neural network that suggests moves and judges positions. The search uses the network, and the network is trained to
                     reproduce what the search found. Repeating this against itself, with no human games, the program reached
                     superhuman play in chess, shogi, and Go. Here the same loop learns tic-tac-toe in your browser, and since that game is
                     solved exactly, every step can be checked against perfect play.
                 </p>}
                 ko={<p>
-                    보통의 Monte Carlo tree search는 매번 처음부터 탐색한다. AlphaZero(Silver et al., 2018)는 여기에 기억을 더한다. 둘 만한
-                    수를 제안하고 자리를 평가하는 신경망이다. 탐색은 신경망을 쓰고, 신경망은 탐색이 찾아낸 답을 따라 하도록 학습한다. 사람의
+                    보통의 Monte Carlo tree search는 매번 처음부터 search한다. AlphaZero(Silver et al., 2018)는 여기에 신경망을 더한다. 신경망은 둘 만한
+                    수를 제안하고 자리를 평가한다. search는 신경망을 쓰고, 신경망은 search가 찾아낸 답을 따라 하도록 학습한다. 사람의
                     기보 없이 자기 자신과 두면서 이 일을 되풀이해 체스, 쇼기, 바둑에서 사람을 넘어섰다. 여기서는 같은 알고리즘이 브라우저에서
                     tic-tac-toe를 배운다. 이 게임은 정답을 모두 계산할 수 있어서, 학습 과정을 완벽한 대국과 비교해 볼 수 있다.
                 </p>}
@@ -79,17 +79,17 @@ const AlphaZeroPage = () => {
                         ["\\mathbf{p}", <><strong>새로 추가된 항</strong>. prior. 둘 수 있는 수마다의 확률</>],
                         ["v", "둘 차례인 쪽에서 예측한 결과. −1(패)과 1(승) 사이의 값이다"],
                         ["z", "그쪽에서 본 실제 결과. 1, 0, −1 가운데 하나"],
-                        ["\\pi", "탐색이 찾은 정책"],
+                        ["\\pi", "search가 찾은 정책"],
                     ]}/>
                     <p>
-                        value는 무작위 rollout을 대신한다. 탐색이 새 자리에 닿으면 신경망을 한 번 계산해 <InlineMath math="v"/>를 거슬러
-                        올려 보낸다. prior는 탐색 범위를 좁힌다. 나빠 보이는 수에는 방문이 적게 간다. 처음에는 두 출력이 모두 근거 없는 값이다.
+                        value는 무작위 rollout을 대신한다. search가 새 자리에 닿으면 신경망을 한 번 계산해 <InlineMath math="v"/>를 거슬러
+                        올려 보낸다. prior는 search 범위를 좁힌다. 나빠 보이는 수에는 방문이 적게 간다. 처음에는 두 출력이 모두 근거 없는 값이다.
                         진짜 정보는 게임이 끝난 자리에서 규칙이 알려 주는 결과로만 들어온다.
                     </p>
                 </>}
             />
 
-            <h2>{t("PUCT Search", "PUCT 탐색")}</h2>
+            <h2>{t("PUCT Search", "PUCT search")}</h2>
             <T
                 en={<>
                     <p>Selection uses a variant of UCB in which the prior scales the exploration bonus (after Rosin, 2011):</p>
@@ -117,9 +117,9 @@ const AlphaZeroPage = () => {
                         ["c", "exploration 상수"],
                     ]}/>
                     <p>
-                        아직 방문이 없을 때는 prior만으로 순서가 정해진다. <InlineMath math="N(s,a)"/>가 커지면 보너스가 줄고 측정한 value가
+                        아직 방문이 없을 때는 prior만으로 순서가 정해진다. <InlineMath math="N(s,a)"/>가 커지면 bonus가 줄고 측정한 value가
                         결정한다. prior가 0에 가까운 수는 신경망이 잘못 본 것이라도 거의 시도되지 않는다. 그래서 self-play에서는 root의 prior에
-                        무작위 잡음을 섞는다. AlphaZero는 게임에 맞춘 Dirichlet 분포를 쓴다. 데모는 Dirichlet(1, …, 1)을 0.25의 비율로 섞는다.
+                        무작위 noise를 섞는다. AlphaZero는 게임에 맞춘 Dirichlet 분포를 쓴다. 데모는 Dirichlet(1, …, 1)을 0.25의 비율로 섞는다.
                     </p>
                 </>}
             />
@@ -149,7 +149,7 @@ const AlphaZeroPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        시뮬레이션이 끝나면 방문 횟수가 정책 하나를 이룬다. 대개 탐색을 시작할 때의 prior보다 낫다. 신경망은 이 정책과 게임의
+                        시뮬레이션이 끝나면 방문 횟수가 정책 하나를 이룬다. 대개 search를 시작할 때의 prior보다 낫다. 신경망은 이 정책과 게임의
                         결과를 목표로 학습한다.
                     </p>
                     <BlockMath math={TARGET}/>
@@ -162,15 +162,15 @@ const AlphaZeroPage = () => {
                         ["\\kappa", "weight decay 계수"],
                     ]}/>
                     <p>
-                        이것은 policy iteration이다. 탐색이 policy improvement, <InlineMath math="v"/>의 학습이 policy evaluation에 해당한다.{" "}
-                        <InlineMath math="\pi"/>를 신경망에 옮겨 담으면 다음 탐색은 더 좋은 곳에서 시작한다. 탐색이 어떤 뜻에서 prior를
-                        개선하는지는 아래 증명에 있다. 데모에서는 직접 잰다. self-play에 나온 자리에서 신경망만 쓸 때와 탐색을 할 때, 완벽한
+                        이것은 policy iteration이다. search가 policy improvement, <InlineMath math="v"/>의 학습이 policy evaluation에 해당한다.{" "}
+                        <InlineMath math="\pi"/>를 신경망에 학습시키면 다음 search는 더 좋은 prior에서 시작한다. search가 어떤 뜻에서 prior를
+                        개선하는지는 아래 증명에 있다. 데모에서는 직접 잰다. self-play에 나온 자리에서 신경망만 쓸 때와 search를 할 때, 완벽한
                         대국과 같은 수를 고르는 비율을 비교한다.
                     </p>
                 </>}
             />
 
-            <h2>{t("MuZero: Search in a Learned Model", "MuZero: 학습한 모델 안의 탐색")}</h2>
+            <h2>{t("MuZero: Search in a Learned Model", "MuZero: 학습한 모델에서의 search")}</h2>
             <T
                 en={<>
                     <p>
@@ -198,7 +198,7 @@ const AlphaZeroPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        AlphaZero가 수를 시뮬레이션하려면 규칙을 알아야 한다. MuZero(Schrittwieser et al., 2020)는 탐색에 쓸 모델을 학습한다.
+                        AlphaZero가 수를 시뮬레이션하려면 규칙을 알아야 한다. MuZero(Schrittwieser et al., 2020)는 search에 쓸 모델을 학습한다.
                         모델은 세 부분으로 되어 있다.
                     </p>
                     <BlockMath math={MUZERO}/>
@@ -207,13 +207,13 @@ const AlphaZeroPage = () => {
                         ["\\mathrm{enc}_\\theta", <><strong>새로 추가된 항</strong>. representation network. 첫 hidden state를 만든다</>],
                         ["h_k", <><strong>새로 추가된 항</strong>. 상상한 행동 k개 뒤의 hidden state</>],
                         ["g_\\theta", <><strong>새로 추가된 항</strong>. dynamics network. 보상과 다음 hidden state를 예측한다</>],
-                        ["a_k", "탐색이 시도하는 행동"],
+                        ["a_k", "search가 시도하는 행동"],
                         ["r_{k+1}", "예측한 보상"],
                         ["f_\\theta, \\mathbf{p}_k, v_k", "AlphaZero처럼 정책과 value를 내는 prediction network"],
                     ]}/>
                     <p>
-                        트리 탐색은 hidden state 위에서 돈다. 학습할 때는 저장된 게임의 행동을 따라 모델을 몇 스텝 펼치고, 예측한 정책, value, 보상이
-                        탐색 정책, 관측한 return, 관측한 보상과 같아지게 한다. hidden state가 관측 전체를 담아야 한다는 조건은 없다. 계획에 필요한
+                        tree search는 hidden state 위에서 돈다. 학습할 때는 저장된 게임의 행동을 따라 모델을 몇 스텝 펼치고, 예측한 정책, value, 보상이
+                        search 정책, 관측한 return, 관측한 보상과 같아지게 한다. hidden state가 관측 전체를 담아야 한다는 조건은 없다. planning에 필요한
                         것만 담으면 된다. 둘 수 있는 수는 root에서만 알고, 트리 안에서는 게임이 끝난 뒤까지 계속 상상할 수도 있다. 보상과 discount factor,
                         value의 크기 조정을 더하면 같은 방법으로 Atari 게임도 한다.
                     </p>
@@ -236,9 +236,9 @@ const AlphaZeroPage = () => {
                 </ul>}
                 ko={<ul>
                     <li><strong>일반적인 수렴 증명은 없다.</strong> value가 정확하고 정책이 표라면 이 과정은 policy iteration과 비슷하다. 신경망과
-                        유한한 탐색, 자기 대국의 데이터를 쓰면 보장이 없다. 다른 상대라면 만들었을 자리를 self-play가 한 번도 지나지 않을 수
+                        유한한 search, self-play의 데이터를 쓰면 보장이 없다. 다른 상대라면 만들었을 자리를 self-play가 한 번도 지나지 않을 수
                         있다.</li>
-                    <li><strong>탐색이 신경망의 실수를 고친다.</strong> 실제로 둘 때도 마찬가지다. 같은 신경망이라도 시뮬레이션을 늘리면 더
+                    <li><strong>search가 신경망의 실수를 고친다.</strong> 실제로 둘 때도 마찬가지다. 같은 신경망이라도 시뮬레이션을 늘리면 더
                         강해진다.</li>
                     <li><strong>한 수의 비용</strong>은 시뮬레이션마다 신경망 계산 한 번이다. 시간은 거의 self-play에 들고, 이 부분은 병렬로
                         돌리기 쉽다.</li>
@@ -270,7 +270,7 @@ const AlphaZeroPage = () => {
                     <li>Train on a window of recent positions. Older games came from weaker networks and are dropped.</li>
                 </ol>}
                 ko={<ol>
-                    <li>잡음은 root의 prior에만, self-play에서만 섞는다. 더 깊은 노드와 평가용 대국에서는 prior를 그대로 쓴다.</li>
+                    <li>noise는 root의 prior에만, self-play에서만 섞는다. 더 깊은 노드와 평가용 대국에서는 prior를 그대로 쓴다.</li>
                     <li>PUCT로 고른다. 자식의 value는 그 자식을 고르는 쪽에서 본 값으로 저장한다.</li>
                     <li>신경망을 한 번 계산해 노드를 확장한다. 둘 수 없는 수의 확률은 0으로 하고 다시 정규화한다.</li>
                     <li>부호를 번갈아 바꾸며 거슬러 올라간다. 한쪽에 좋은 자리는 상대에게 나쁘다. 부호가 틀려도 오류 없이 돌아가지만 쓸모 있는
@@ -281,7 +281,7 @@ const AlphaZeroPage = () => {
                 </ol>}
             />
 
-            <Proof title={t("Search as regularized policy improvement", "Regularized policy improvement로 본 탐색")}>
+            <Proof title={t("Search as regularized policy improvement", "Regularized policy improvement로 본 search")}>
                 <T
                     en={<>
                         <p>
@@ -335,7 +335,7 @@ const AlphaZeroPage = () => {
                     ko={<>
                         <p>
                             Grill et al.(2020)은 방문 횟수를 최적화 문제의 해로 해석했다. 한 노드에서 value <InlineMath math="Q_a"/>가 고정되어
-                            있고 prior가 모두 양수라고 <strong>가정</strong>한다. prior에서 벗어나는 데 벌점을 주면서 value를 최대화하는 정책을
+                            있고 prior가 모두 양수라고 <strong>가정</strong>한다. prior에서 벗어나는 데 penalty를 주면서 value를 최대화하는 정책을
                             생각하자.
                         </p>
                         <BlockMath math={REGULARIZED}/>
@@ -343,15 +343,15 @@ const AlphaZeroPage = () => {
                             ["\\bar\\pi", "이 문제의 해. regularized policy"],
                             ["y", "수에 대한 임의의 확률분포"],
                             ["Q_a, P_a", "수 a의 value와 prior"],
-                            ["\\lambda", "벌점의 세기. 방문 횟수 N이 늘면 작아진다"],
+                            ["\\lambda", "penalty의 세기. 방문 횟수 N이 늘면 작아진다"],
                             ["c, N", "PUCT 상수와 노드의 방문 횟수"],
                         ]}/>
-                        <p><strong>1단계.</strong> 목적함수는 오목하다. 미분한 값을 Lagrange 승수와 같게 놓으면 다음을 얻는다.</p>
+                        <p><strong>1단계.</strong> objective는 concave다. 미분한 값을 Lagrange multiplier와 같게 놓으면 다음을 얻는다.</p>
                         <BlockMath math={SOLUTION}/>
                         <Terms items={[
                             ["\\alpha", "확률의 합이 1이라는 제약의 승수"],
                             ["\\bar\\pi_a", "해에서 수 a의 확률"],
-                            ["Q_a, P_a, \\lambda", "value, prior, 벌점의 세기"],
+                            ["Q_a, P_a, \\lambda", "value, prior, penalty의 세기"],
                         ]}/>
                         <p>
                             <strong>2단계.</strong> PUCT는 언제나 점수가 가장 큰 수를 방문하고, 방문하면 그 점수가 내려간다. 그래서 방문이 많이
@@ -365,15 +365,15 @@ const AlphaZeroPage = () => {
                         ]}/>
                         <p>
                             1단계와 같은 꼴이므로 방문 비율은 <InlineMath math="\bar\pi"/>를 근사한다. <InlineMath math="N"/>이 유한할 때 이 근사는
-                            엄밀하지 않다. 횟수는 정수이고 <InlineMath math="Q_a"/>도 탐색하는 동안 변하기 때문이다.
+                            엄밀하지 않다. 횟수는 정수이고 <InlineMath math="Q_a"/>도 search하는 동안 변하기 때문이다.
                         </p>
-                        <p><strong>3단계.</strong> <InlineMath math="\bar\pi"/>는 목적함수를 최대화한다. 따라서 벌점이 0인{" "}
+                        <p><strong>3단계.</strong> <InlineMath math="\bar\pi"/>는 objective를 최대화한다. 따라서 penalty가 0인{" "}
                             <InlineMath math="y = P"/>보다 나쁘지 않다.</p>
                         <BlockMath math={IMPROVE}/>
                         <Terms items={[
-                            ["\\mathrm{KL}(P \\Vert \\bar\\pi)", "벌점 항. 음수가 되지 않는다"],
+                            ["\\mathrm{KL}(P \\Vert \\bar\\pi)", "penalty 항. 음수가 되지 않는다"],
                             ["\\bar\\pi_a, P_a, Q_a", "regularized policy, prior, 수 a의 value"],
-                            ["\\lambda", "벌점의 세기"],
+                            ["\\lambda", "penalty의 세기"],
                         ]}/>
                         <p>
                             그러므로 <InlineMath math="\bar\pi"/>는 <InlineMath math="Q"/>로 <em>쟀을 때</em> prior보다 나쁘지 않다. value가 틀렸다면
@@ -412,14 +412,14 @@ const AlphaZeroPage = () => {
                 ko={<>
                     <p>
                         학습을 누르고, 배우는 중인 신경망과 직접 두어 볼 수 있다. 칸의 퍼센트는 지금 둘 차례인 쪽의 수에 신경망이 준 확률이다. 왼쪽
-                        그래프는 탐색 없이 신경망만으로 둔 시합의 점수다. 이기면 1, 비기면 ½이다. 완벽한 상대는 지지 않으므로 그 상대로는 0.5가
+                        그래프는 search 없이 신경망만으로 둔 시합의 점수다. 이기면 1, 비기면 ½이다. 완벽한 상대는 지지 않으므로 그 상대로는 0.5가
                         최고점이다. 오른쪽 그래프는 완벽한 대국에서도 둘 수 있는 수를 고른 비율이다. 아직 끝나지 않은 자리 4,520개 전체에서 신경망이
-                        맞힌 비율과, self-play에 나온 자리에서 신경망과 탐색이 맞힌 비율을 보여 준다. 학습 전에도 전체 자리의 약 60%를
+                        맞힌 비율과, self-play에 나온 자리에서 신경망과 search가 맞힌 비율을 보여 준다. 학습 전에도 전체 자리의 약 60%를
                         맞힌다. 정답이 여러 개인 자리가 많기 때문이다.
                     </p>
                     <ul>
                         <li>기본 설정으로 끝까지 돌리면(1,500판) 완벽한 상대에게 0.45에서 0.5 사이의 점수가 나왔고, 전체 자리의 93~95%를 맞혔다.</li>
-                        <li><code>simulations = 4</code>면 탐색이 너무 약해 prior를 별로 개선하지 못한다. 학습이 느리고 seed에 따라서는 거의
+                        <li><code>simulations = 4</code>면 search가 너무 약해 prior를 별로 개선하지 못한다. 학습이 느리고 seed에 따라서는 거의
                             늘지 않는다.</li>
                         <li><code>search_targets = off</code>는 방문 횟수를 버리고 실제로 둔 수만 따라 한다. 더 느리게 배워서 1,000판 뒤에 약 80%를
                             맞힌다.</li>
@@ -427,7 +427,7 @@ const AlphaZeroPage = () => {
                             되풀이하기 때문이다.</li>
                     </ul>
                     <p>
-                        논문과 다른 점은 다음과 같다. 깊은 residual network 대신 작은 완전연결 신경망을 쓰고, 최적화는 Adam으로 하며, 탐색을 병렬로
+                        논문과 다른 점은 다음과 같다. 깊은 residual network 대신 작은 fully connected network를 쓰고, 최적화는 Adam으로 하며, search를 병렬로
                         돌리지 않는다. 수는 대국이 끝날 때까지 방문 횟수에 비례해 뽑는다.
                     </p>
                 </>}
@@ -456,7 +456,7 @@ const AlphaZeroPage = () => {
                         series: [
                             {metric: "optimal", label: {en: "network, all positions", ko: "신경망, 전체 자리"}},
                             {metric: "prior_hits", label: {en: "network, self-play", ko: "신경망, self-play"}},
-                            {metric: "search_hits", label: {en: "search, self-play", ko: "탐색, self-play"}},
+                            {metric: "search_hits", label: {en: "search, self-play", ko: "search, self-play"}},
                         ],
                     },
                 ]}

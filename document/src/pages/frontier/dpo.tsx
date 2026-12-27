@@ -119,7 +119,7 @@ const DpoPage = () => {
                         ["\\pi_{\\mathrm{ref}}", "고정된 reference model"],
                         ["r(x, y)", "보상"],
                         ["\\beta", "KL penalty의 가중치"],
-                        ["Z(x)", "정규화 상수. 모든 답에 대한 합이다"],
+                        ["Z(x)", "normalizing constant. 모든 답에 대한 합이다"],
                     ]}/>
                     <p><strong>1단계.</strong> log를 취하고 보상에 대해 푼다.</p>
                     <BlockMath math={INV}/>
@@ -127,7 +127,7 @@ const DpoPage = () => {
                         ["r(x, y)", "보상. 이제 optimal policy로 나타낸 식이다"],
                         ["\\pi^*, \\pi_{\\mathrm{ref}}", "optimal policy와 reference model"],
                         ["\\beta", "KL penalty의 가중치"],
-                        ["Z(x)", "정규화 상수. 계산할 수는 없지만 prompt에만 의존한다"],
+                        ["Z(x)", "normalizing constant. 계산할 수는 없지만 prompt에만 의존한다"],
                     ]}/>
                     <p><strong>2단계.</strong> 비교에는 같은 prompt에 대한 두 보상의 차이만 들어간다. 차이를 구하면 계산할 수 없는 항이 지워진다.</p>
                     <BlockMath math={DIFF}/>
@@ -252,14 +252,14 @@ const DpoPage = () => {
                         ["\\mathbb{E}", "비교 데이터에 대한 평균"],
                     ]}/>
                     <p>
-                        <strong>SimPO</strong>(Meng et al., 2024)는 reference model을 쓰지 않는다. 토큰당 평균 log 확률을 비교하고 일정한 margin을
+                        <strong>SimPO</strong>(Meng et al., 2024)는 reference model을 쓰지 않는다. token당 평균 log 확률을 비교하고 일정한 margin을
                         요구한다.
                     </p>
                     <BlockMath math={SIMPO}/>
                     <Terms items={[
                         ["\\pi_\\theta", "학습하는 정책"],
                         ["y_w, y_l", "prompt x에 대한 preferred 답과 rejected 답"],
-                        ["|y|", "답의 토큰 수. 이것으로 나누면 짧은 답이 유리해지지 않는다"],
+                        ["|y|", "답의 token 수. 이것으로 나누면 짧은 답이 유리해지지 않는다"],
                         ["\\beta'", "암묵적 보상의 크기(이 구현에서는 1/β)"],
                         ["m", <><strong>새로 추가된 항</strong>. preferred 답이 이겨야 하는 margin</>],
                         ["\\sigma, \\mathbb{E}", "logistic 함수, 비교 데이터에 대한 평균"],
@@ -293,14 +293,14 @@ const DpoPage = () => {
                     <li><strong>비용</strong>: 쌍마다 정책을 두 번, reference를 두 번 계산한다. reference 쪽 값은 바뀌지 않으므로 저장해 두면
                         된다. 문장을 생성할 필요가 없다.</li>
                     <li><strong>조정할 것이 적다.</strong> critic도, clip 범위도, 보상 정규화도 없다.</li>
-                    <li><strong>reward model이 남지 않는다.</strong> 나중에 새 답을 채점하거나 데이터를 거를 때 쓸 것이 없다.</li>
+                    <li><strong>reward model이 남지 않는다.</strong> 나중에 새 답을 평가하거나 데이터를 거를 때 쓸 것이 없다.</li>
                 </ul>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>The loop is ordinary supervised learning on pairs. Most mistakes happen in the computation of the log-probabilities.</p>}
-                ko={<p>쌍에 대한 평범한 지도학습이다. 실수는 대부분 log 확률을 계산하는 곳에서 생긴다.</p>}
+                ko={<p>쌍에 대한 평범한 supervised learning이다. 실수는 대부분 log 확률을 계산하는 곳에서 생긴다.</p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
             <T
@@ -315,7 +315,7 @@ const DpoPage = () => {
                         and evaluate generated text.</li>
                 </ol>}
                 ko={<ol>
-                    <li>답의 토큰에 대해 더한다. 종료 토큰은 넣고 prompt는 뺀다. DPO는 합을 쓴다. 평균을 쓰면 objective가 달라진다.</li>
+                    <li>답의 token에 대해 더한다. EOS token은 넣고 prompt는 뺀다. DPO는 합을 쓴다. 평균을 쓰면 objective가 달라진다.</li>
                     <li>reference는 기울기 없이 계산한다. 답을 만든 바로 그 모델이거나, 적어도 그 답들이 나올 만한 모델이어야 한다.</li>
                     <li>차이의 부호를 바꿔 수치적으로 안정한 <code>softplus</code>에 넣는다. <InlineMath math="\beta"/>가 작으면 regularization이
                         약하다. 방향을 거꾸로 기억하기 쉽다.</li>
@@ -424,7 +424,7 @@ const DpoPage = () => {
                         <li><InlineMath math="\beta = 2"/>: the policy hardly leaves the reference, and the score stays below 1.</li>
                         <li><code>loss</code> = <code>ipo</code> with <InlineMath math="\beta = 0.1"/>: the target gap is finite, and three
                             seeds ended between 1.3 and 1.8 without the collapse that DPO shows at this value.</li>
-                        <li><code>loss</code> = <code>simpo</code>: with nothing tying it to the reference it is less stable here. Three
+                        <li><code>loss</code> = <code>simpo</code>: with no term that keeps it near the reference it is less stable here. Three
                             seeds ended at 1.9, 1.1, and −1.5.</li>
                     </ul>
                 </>}
@@ -441,7 +441,7 @@ const DpoPage = () => {
                         <li><InlineMath math="\beta = 2"/>: 정책이 reference를 거의 떠나지 않고 점수는 1을 넘지 못한다.</li>
                         <li><code>loss</code>를 <code>ipo</code>로, <InlineMath math="\beta"/>를 0.1로 두면 target이 유한하다. 세 seed가 1.3~1.8로
                             끝났고, 같은 값에서 DPO가 보인 붕괴는 없었다.</li>
-                        <li><code>loss</code>를 <code>simpo</code>로 두면 reference에 묶어 두는 것이 없어 여기서는 덜 안정적이다. 세 seed가 1.9, 1.1,
+                        <li><code>loss</code>를 <code>simpo</code>로 두면 reference와의 거리를 제한하는 항이 없어 여기서는 덜 안정적이다. 세 seed가 1.9, 1.1,
                             −1.5로 끝났다.</li>
                     </ul>
                 </>}

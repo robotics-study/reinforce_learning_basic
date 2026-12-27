@@ -24,7 +24,7 @@ export const ExplorationScene = ({visits, bonus, path, noisyTv}: {
                 <RobotGridScene grid={ROOMS} values={visits.map((n) => Math.log1p(n))} walks={[{states: path}]} marks={marks}/>
             </div>
             <div>
-                <Caption>{t("Bonus paid now for leaving each cell", "지금 칸마다 받을 수 있는 보너스")}</Caption>
+                <Caption>{t("Bonus paid now for leaving each cell", "지금 칸마다 받을 수 있는 bonus")}</Caption>
                 <GridScene grid={ROOMS} values={bonus} marks={marks} showNumbers={false}/>
             </div>
         </div>
@@ -34,7 +34,7 @@ export const ExplorationScene = ({visits, bonus, path, noisyTv}: {
 const FIXED = "#f59e0b"
 const RANDOM = "var(--accent)"
 
-// 물리 상수의 시험 범위 위에 두 정책이 버틴 스텝 수를 그린다. 색칠한 구간이 무작위화한 범위다.
+// 물리 상수의 시험 범위 위에 두 정책이 버틴 스텝 수를 그린다. 색칠한 구간이 randomize한 범위다.
 export const RobustnessScene = ({values, fixed, random, range, nominal, axis}: {
     values: number[]; fixed: number[]; random: number[]; range: number[]; nominal: number; axis: string
 }) => {
@@ -48,11 +48,11 @@ export const RobustnessScene = ({values, fixed, random, range, nominal, axis}: {
     const name = {
         length: t("half length of the pole (m)", "막대 길이의 절반 (m)"),
         force: t("motor force (N)", "모터의 힘 (N)"),
-        delay: t("actuation delay (steps)", "구동 지연 (스텝)"),
+        delay: t("actuation delay (steps)", "actuation delay (스텝)"),
     }[axis]
     return (
         <svg viewBox="0 0 460 240" className="w-full h-auto block" role="img"
-             aria-label={t("robustness curve", "강건성 곡선")}>
+             aria-label={t("robustness curve", "robustness 곡선")}>
             {range[1] > range[0] && (
                 <rect x={X(range[0])} width={X(range[1]) - X(range[0])} y={Y(200)} height={Y(0) - Y(200)}
                       fill={RANDOM} opacity="0.08"/>
@@ -79,7 +79,7 @@ export const RobustnessScene = ({values, fixed, random, range, nominal, axis}: {
                 <circle cx="60" cy="226" r="4" fill={FIXED}/>
                 <text x="69" y="230">{t("trained on the nominal value (dashed)", "점선의 기준값 하나로 학습")}</text>
                 <circle cx="282" cy="226" r="4" fill={RANDOM}/>
-                <text x="291" y="230">{t("randomized (shaded)", "색칠한 범위에서 무작위화")}</text>
+                <text x="291" y="230">{t("randomized (shaded)", "색칠한 범위에서 randomize")}</text>
             </g>
         </svg>
     )

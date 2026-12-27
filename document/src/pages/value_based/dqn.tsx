@@ -67,14 +67,14 @@ const DqnPage = () => {
                 ko={<>
                     <p>
                         cart-pole의 상태는 위치, 속도, 각도, 각속도의 실수 네 개다. 이런 상태를 표에 모두 적을 수는 없다. 신경망{" "}
-                        <InlineMath math="Q(s, \cdot\,; \theta)"/>는 상태를 받아 행동마다 값을 하나씩 내놓는다. 그래서 순전파 한 번이면
+                        <InlineMath math="Q(s, \cdot\,; \theta)"/>는 상태를 받아 행동마다 값을 하나씩 내놓는다. 그래서 forward pass 한 번이면
                         최댓값을 구할 수 있다. 학습은 Q-learning의 target을 맞히는 회귀 문제가 된다.
                     </p>
                     <BlockMath math="\begin{gathered} L(\theta) = \mathbb{E}_{(s,a,r,s',d) \sim D}\big[\,\ell\big(Q(s,a;\theta) - y\big)\,\big] \\[4pt] y = r + \gamma\,(1 - d)\,\max_{a'} Q(s', a'; \theta^-) \end{gathered}"/>
                     <Terms items={[
                         ["\\theta", "학습하는 신경망의 가중치"],
                         ["\\theta^-", <><strong>새로 추가된 항</strong>. target network의 가중치. <InlineMath math="\theta"/>의 예전 사본이다</>],
-                        ["D", <><strong>새로 추가된 항</strong>. 지난 전이를 모아 둔 replay buffer</>],
+                        ["D", <><strong>새로 추가된 항</strong>. 지난 transition을 모아 둔 replay buffer</>],
                         ["d", "s'에서 episode가 정말로 끝났으면 1, 아니면 0"],
                         ["y", "회귀의 target. 미분할 때는 상수로 본다"],
                         ["\\ell", "Huber 손실. 0 근처에서는 이차식, 1을 넘으면 일차식이다"],
@@ -82,7 +82,7 @@ const DqnPage = () => {
                     ]}/>
                     <p>
                         기울기는 <InlineMath math="Q(s,a;\theta)"/>로만 흐르고 <InlineMath math="y"/>로는 흐르지 않는다. TD 학습과 같은
-                        semi-gradient다. 따라서 DQN은 고정된 목적함수를 내려가는 경사하강법이 아니다. 안정시키는 장치가 따로 필요한
+                        semi-gradient다. 따라서 DQN은 고정된 objective를 내려가는 gradient descent가 아니다. 안정시키는 장치가 따로 필요한
                         이유가 여기에 있다.
                     </p>
                 </>}
@@ -113,9 +113,9 @@ const DqnPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        <strong>연속한 표본은 거의 같다.</strong> cart-pole의 이웃한 두 프레임은 0.02초 차이다. 이런 표본으로 채운
+                        <strong>연속한 sample은 거의 같다.</strong> cart-pole의 이웃한 두 프레임은 0.02초 차이다. 이런 sample로 채운
                         minibatch에는 정보가 적다. 신경망은 지금 막대가 처한 상황에만 맞춰지고 나머지는 잊는다. <em>replay buffer</em>는
-                        전이를 모아 두고 무작위로 꺼내 학습한다. 그러면 batch 하나에 여러 상황이 담기고, 전이 하나를 여러 번 쓸 수 있다.
+                        transition을 모아 두고 무작위로 꺼내 학습한다. 그러면 batch 하나에 여러 상황이 담기고, transition 하나를 여러 번 쓸 수 있다.
                         이렇게 해도 되는 것은 Q-learning이 off-policy이기 때문이다. 저장된 행동은 예전 정책이 고른 것이다.
                     </p>
                     <p>
@@ -212,8 +212,8 @@ const DqnPage = () => {
                         0을 넘을 수 없는데, 예측한 Q의 평균은 0보다 약간 큰 값에서 끝난다. Double DQN이 이 bias를 줄인다.</li>
                     <li><strong>이산 행동에만 쓸 수 있다.</strong> 출력을 모두 비교해 최댓값을 구하기 때문이다. 연속 행동에는 DDPG나
                         SAC가 필요하다.</li>
-                    <li><strong>갱신 한 번의 비용</strong>은 minibatch에 대한 target network의 순전파 한 번과 학습하는 신경망의 순전파,
-                        역전파 한 번이다. buffer에는 <InlineMath math="O(|D| \cdot \dim s)"/>의 메모리가 든다.</li>
+                    <li><strong>갱신 한 번의 비용</strong>은 minibatch에 대한 target network의 forward pass 한 번과 학습하는 신경망의 forward pass,
+                        backward pass 한 번이다. buffer에는 <InlineMath math="O(|D| \cdot \dim s)"/>의 메모리가 든다.</li>
                 </ul>}
             />
 
@@ -239,9 +239,9 @@ const DqnPage = () => {
                         is too large, learning chases stale targets.</li>
                 </ol>}
                 ko={<ol>
-                    <li><InlineMath math="\varepsilon"/>-greedy로 탐색한다. 처음의 value는 아무 의미가 없으므로{" "}
+                    <li><InlineMath math="\varepsilon"/>-greedy로 exploration을 한다. 처음의 value는 아무 의미가 없으므로{" "}
                         <InlineMath math="\varepsilon"/>은 1에서 시작해 줄어든다.</li>
-                    <li>전이를 저장한다. buffer가 가득 차면 가장 오래된 것을 덮어쓴다.</li>
+                    <li>transition을 저장한다. buffer가 가득 차면 가장 오래된 것을 덮어쓴다.</li>
                     <li>무작위로 꺼낸다. 시간에 따른 상관이 끊어진다.</li>
                     <li>고정된 가중치로 target을 만든다. 시간 제한이 아니라 진짜 종료인지를 확인해야 한다.</li>
                     <li>실제로 한 행동의 출력만 고친다. 다른 출력에는 기울기가 가지 않는다.</li>
@@ -278,8 +278,8 @@ const DqnPage = () => {
                     ko={<>
                         <p>
                             가중치 <InlineMath math="w"/> 하나로 두 상태의 value를 <InlineMath math="V(s) = w"/>,{" "}
-                            <InlineMath math="V(s') = 2w"/>로 나타내자(Tsitsiklis &amp; Van Roy, 1997). 전이{" "}
-                            <InlineMath math="s \to s'"/>의 보상은 0이고, 이 전이만 되풀이해 학습한다. 참값은 0이다. semi-gradient 갱신은
+                            <InlineMath math="V(s') = 2w"/>로 나타내자(Tsitsiklis &amp; Van Roy, 1997). transition{" "}
+                            <InlineMath math="s \to s'"/>의 보상은 0이고, 이 transition만 되풀이해 학습한다. 참값은 0이다. semi-gradient 갱신은
                             다음과 같다.
                         </p>
                         <BlockMath math="w \leftarrow w + \alpha\,(\gamma \cdot 2w - w)\cdot 1 = \big(1 + \alpha(2\gamma - 1)\big)\,w"/>
@@ -294,7 +294,7 @@ const DqnPage = () => {
                             <InlineMath math="w"/>는 지수적으로 커진다. 사본 <InlineMath math="w^-"/>를 고정하면 안쪽 회귀는{" "}
                             <InlineMath math="w = 2\gamma w^-"/>로 수렴한다. 고정한 동안에는 안정적이지만, 복사할 때마다 가중치에{" "}
                             <InlineMath math="2\gamma"/>가 곱해지는 것은 그대로다. target network는 이 발산을 늦출 뿐 원인을 없애지는
-                            못한다. 이 예제에서는 on-policy agent처럼 <InlineMath math="s'"/>에서 나가는 전이도 함께 학습하면 발산하지
+                            못한다. 이 예제에서는 on-policy agent처럼 <InlineMath math="s'"/>에서 나가는 transition도 함께 학습하면 발산하지
                             않는다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -327,7 +327,7 @@ const DqnPage = () => {
                         <li><code>use_target</code>을 끈다. seed 4개 모두 예측한 Q가 폭발하고, 정책은 10스텝 정도 만에 넘어졌다.</li>
                         <li><code>reward</code>를 <code>step</code>으로 바꾼다. return이 오르다가 200에 자리 잡지 못하고 오르내린다.
                             이것도 seed 4개에서 모두 같았다.</li>
-                        <li><code>use_replay</code>를 끈다. 이 작은 과제에서는 그래도 200에 도달한다. 최근 전이 64개만으로도 4차원 상태를
+                        <li><code>use_replay</code>를 끈다. 이 작은 과제에서는 그래도 200에 도달한다. 최근 transition 64개만으로도 4차원 상태를
                             충분히 덮기 때문으로 보인다. Atari에서 replay buffer가 왜 필요했는지는 cart-pole로 확인할 수 없다.</li>
                     </ul>
                 </>}

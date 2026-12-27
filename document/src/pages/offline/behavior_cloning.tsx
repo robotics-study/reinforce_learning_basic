@@ -11,9 +11,9 @@ import typescript from "../../libs/rl/algorithms/offline/behavior_cloning.ts?raw
 
 const PSEUDOCODE = `D = empty list of (state, expert action);  theta = random weights
 for episode = 1 .. N:
-    driver = expert      in behavior cloning, and in episode 1 of DAgger      # 1
-             learner     in every later episode of DAgger
-    drive one episode with the driver
+    acting policy = expert    in behavior cloning, and in episode 1 of DAgger  # 1
+                    learner   in every later episode of DAgger
+    run one episode with the acting policy
     for every visited state s:  add (s, expert(s)) to D                       # 2
     repeat K times:                                                           # 3
         sample a minibatch from D
@@ -36,7 +36,7 @@ const BehaviorCloningPage = () => {
                 </p>}
                 ko={<p>
                     이미 그 일을 할 줄 아는 사람이 있다면, 정책을 얻는 가장 짧은 길은 따라 하는 것이다. behavior cloning은 상태마다
-                    expert가 한 행동을 기록하고, 그 쌍에 정책을 맞추는 지도 학습이다. ALVINN(Pomerleau, 1988)은 이 방법으로 도로에서
+                    expert가 한 행동을 기록하고, 그 쌍에 정책을 맞추는 supervised learning이다. ALVINN(Pomerleau, 1988)은 이 방법으로 도로에서
                     승합차를 몰았다. 보상도 value function도 필요 없다. 다만 약점이 하나 있다. 다음에 볼 상태는 학습한 정책이 스스로
                     정하는데, 그 정책이 실수해서 들어간 상태는 expert의 데이터에 없다. 이 페이지에서는 이 약점을 식으로 유도하고
                     데모로 확인한다.
@@ -87,7 +87,7 @@ const BehaviorCloningPage = () => {
                     ]}/>
                     <p>
                         expert의 entropy는 <InlineMath math="\theta"/>와 무관하다. 그래서 위 식은 expert가 지나간 상태에서 expert와 정책
-                        사이의 KL divergence를 최소화하는 것과 같다. 행동이 이산이면 목적함수는 분류기의 cross-entropy다. 속도 명령처럼
+                        사이의 KL divergence를 최소화하는 것과 같다. 행동이 이산이면 objective는 분류기의 cross-entropy다. 속도 명령처럼
                         연속이면 신경망의 출력을 평균으로 하고 표준편차를 고정한 Gaussian을 쓴다. 그러면 log 밀도가 제곱 오차가 된다.
                     </p>
                     <BlockMath math="-\log \mathcal{N}\big(a;\, \mu_\theta(s), \sigma^2 I\big) = \frac{1}{2\sigma^2}\,\lVert a - \mu_\theta(s) \rVert^2 + \text{const}"/>
@@ -95,10 +95,10 @@ const BehaviorCloningPage = () => {
                         ["a", "expert의 행동. 여기서는 성분이 두 개인 속도 명령"],
                         ["\\mu_\\theta(s)", "정책 신경망의 출력"],
                         ["\\sigma", "고정한 표준편차. 손실의 크기만 바꾸고 최솟값의 위치는 바꾸지 않는다"],
-                        ["I", "단위행렬"],
+                        ["I", "identity matrix"],
                     ]}/>
                     <p>
-                        Gaussian은 봉우리가 하나다. expert가 장애물을 어떤 때는 왼쪽으로, 어떤 때는 오른쪽으로 피한다면 가장 잘 맞는
+                        Gaussian은 unimodal이다. expert가 장애물을 어떤 때는 왼쪽으로, 어떤 때는 오른쪽으로 피한다면 가장 잘 맞는
                         답은 둘의 평균이 된다. 이 문제는 Diffusion Policy에서 다룬다. 이 페이지의 expert는 같은 상태에서 늘 같은
                         행동을 하므로 그런 일이 생기지 않는다.
                     </p>
@@ -153,7 +153,7 @@ const BehaviorCloningPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        지도 학습은 학습할 때의 입력과 시험할 때의 입력이 같은 분포에서 나온다고 가정한다. 여기서는 그 가정이 깨진다.
+                        supervised learning은 학습할 때의 입력과 시험할 때의 입력이 같은 분포에서 나온다고 가정한다. 여기서는 그 가정이 깨진다.
                         조향이 조금 틀리면 로봇은 기록된 경로에서 조금 벗어난다. 신경망은 그 자리를 배운 적이 없으므로 다음에는 더 크게
                         틀린다. Ross와 Bagnell(2010)은 이 현상을 식으로 나타냈다. 비용이 [0, 1] 안에 있고, expert가 지나간 상태에서 잰
                         오류율이 <InlineMath math="\varepsilon"/>이면 다음이 성립한다.
@@ -164,23 +164,22 @@ const BehaviorCloningPage = () => {
                         ["\\pi, \\pi^*", "학습한 정책과 expert. 여기서는 둘 다 deterministic하다"],
                         ["T", "episode의 길이"],
                         ["\\varepsilon", "expert의 trajectory 위에서 실수할 확률의 평균"],
-                        ["d^t_{\\pi^*}", "expert가 몰 때 t번째 상태의 분포"],
+                        ["d^t_{\\pi^*}", "expert를 따를 때 t번째 상태의 분포"],
                     ]}/>
                     <p>
-                        보통의 지도 학습이라면 오류율이 <InlineMath math="\varepsilon"/>인 결정을 <InlineMath math="T"/>번 할 때 비용은{" "}
+                        보통의 supervised learning이라면 오류율이 <InlineMath math="\varepsilon"/>인 결정을 <InlineMath math="T"/>번 할 때 비용은{" "}
                         <InlineMath math="T\varepsilon"/> 정도다. 여기에 <InlineMath math="T"/>가 한 번 더 곱해진 것이 분포가 달라진
                         대가다. 실제로 이만큼 나빠지는 문제도 있다.
                     </p>
                     <p>
-                        DAgger(dataset aggregation, Ross, Gordon &amp; Bagnell, 2011)는 두 분포를 맞춘다. 운전은 학습한 정책이 하고,
-                        expert는 그 정책이 들른 상태에서 자신이라면 <em>어떻게 했을지</em>를 적는다. 이 쌍을 지금까지의 데이터에
+                        DAgger(dataset aggregation, Ross, Gordon &amp; Bagnell, 2011)는 두 분포를 맞춘다. 환경에서는 학습한 정책을 실행하고, expert는 그 정책이 들른 상태에서 자신이라면 <em>어떻게 했을지</em>를 적는다. 이 쌍을 지금까지의 데이터에
                         더한다. 그러면 정책이 스스로 들어가는 상태가 학습 데이터에 포함된다. 분석에서는 매 라운드를 online learning의 한
                         단계로 본다.
                     </p>
                     <BlockMath math={REGRET}/>
                     <Terms items={[
                         ["\\ell_i(\\pi)", <><strong>새로 추가된 항</strong>. i번째 라운드에 들른 상태에서 잰 imitation loss</>],
-                        ["\\pi_i", "i번째 라운드에서 운전하는 정책"],
+                        ["\\pi_i", "i번째 라운드에서 실행하는 정책"],
                         ["d_{\\pi_i}", "그 정책이 들르는 상태의 분포"],
                         ["\\ell(s, \\pi)", "상태 s에서 expert와 어긋난 정도"],
                         ["\\Pi", "신경망이 나타낼 수 있는 정책 전체"],
@@ -204,21 +203,18 @@ const BehaviorCloningPage = () => {
                     <li><strong>DAgger needs an expert on call.</strong> It must label states chosen by the learner. This is easy
                         with a planner as the expert and hard with a human, who cannot feel the effect of the commands they
                         write down.</li>
-                    <li><strong>DAgger lets an unfinished policy drive.</strong> On a real robot the early rounds need a safety
-                        driver. The paper mixes the expert into the driving with a decreasing probability. Here the expert drives
-                        the first episode and the learner all others.</li>
+                    <li><strong>DAgger runs an unfinished policy.</strong> On a real robot the early rounds need a human supervisor. The paper lets the expert act with a decreasing probability. Here the expert acts in the first episode and the learner in all others.</li>
                     <li><strong>Cost</strong>: supervised learning, one forward and backward pass per minibatch. The data grows
-                        by one label per step driven, <InlineMath math="O(NT)"/> labels in total.</li>
+                        by one label per environment step, <InlineMath math="O(NT)"/> labels in total.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>expert를 넘어서도록 만들어지지 않았다.</strong> 목적함수에 보상이 없어서 좋은 시범과 나쁜 시범을 똑같이
+                    <li><strong>expert를 넘어서도록 만들어지지 않았다.</strong> objective에 보상이 없어서 좋은 demonstration과 나쁜 demonstration을 똑같이
                         따라 한다. offline RL은 이 한계를 다룬다.</li>
                     <li><strong>DAgger에는 언제든 물어볼 수 있는 expert가 필요하다.</strong> 학습한 정책이 고른 상태마다 답을 적어야
                         한다. planner가 expert라면 쉽지만 사람이라면 어렵다. 자기가 적은 명령의 결과를 몸으로 느낄 수 없기 때문이다.</li>
-                    <li><strong>DAgger는 덜 배운 정책에게 운전을 맡긴다.</strong> 실제 로봇이라면 초반에 안전 요원이 있어야 한다. 원
-                        논문은 expert가 운전하는 비율을 차츰 줄여 간다. 여기서는 첫 episode만 expert가 몰고 나머지는 모두 학습한 정책이
-                        몬다.</li>
-                    <li><strong>비용</strong>은 지도 학습과 같아서, minibatch마다 순전파와 역전파를 한 번씩 한다. label은 한 스텝에
+                    <li><strong>DAgger는 학습이 끝나지 않은 정책을 실행한다.</strong> 실제 로봇이라면 초반에 안전 요원이 있어야 한다. 원
+                        논문은 expert가 행동하는 확률을 차츰 줄여 간다. 여기서는 첫 episode만 expert를 실행하고 나머지는 모두 학습한 정책을 실행한다.</li>
+                    <li><strong>비용</strong>은 supervised learning과 같아서, minibatch마다 forward pass와 backward pass를 한 번씩 한다. label은 한 스텝에
                         하나씩 늘어 모두 <InlineMath math="O(NT)"/>개다.</li>
                 </ul>}
             />
@@ -226,25 +222,25 @@ const BehaviorCloningPage = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    Both methods share the same loop and use the same number of labelled episodes. They differ in who drives.
+                    Both methods share the same loop and use the same number of labelled episodes. They differ in which policy acts.
                 </p>}
                 ko={<p>
-                    두 방법은 같은 루프를 쓰고, label을 붙이는 episode 수도 같다. 운전하는 쪽만 다르다.
+                    두 방법은 같은 루프를 쓰고, label을 붙이는 episode 수도 같다. 환경에서 실행하는 정책만 다르다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
             <T
                 en={<ol>
-                    <li>Choose the driver. An untrained learner visits nothing useful, so DAgger also starts with the expert.</li>
-                    <li>The label is always the action of the expert, even when the learner drives. Storing the learner's own
+                    <li>Choose the acting policy. An untrained learner visits nothing useful, so DAgger also starts with the expert.</li>
+                    <li>The label is always the action of the expert, even when the learner acts. Storing the learner's own
                         action is a common bug: the policy then learns to repeat its mistakes.</li>
                     <li>Train on all data, old and new. Training on the newest episode alone forgets the earlier states and
                         loses the no-regret argument.</li>
                     <li>A squared error, the Gaussian likelihood from above. The step size decays over the run.</li>
                 </ol>}
                 ko={<ol>
-                    <li>운전할 쪽을 정한다. 학습하지 않은 정책은 쓸 만한 상태에 가지 못하므로 DAgger도 첫 episode는 expert가 몬다.</li>
-                    <li>학습한 정책이 운전하더라도 label은 언제나 expert의 행동이다. 정책이 실제로 한 행동을 저장하는 버그가 흔하다.
+                    <li>실행할 정책을 정한다. 학습하지 않은 정책은 쓸 만한 상태에 가지 못하므로 DAgger도 첫 episode에는 expert를 실행한다.</li>
+                    <li>학습한 정책을 실행하더라도 label은 언제나 expert의 행동이다. 정책이 실제로 한 행동을 저장하는 버그가 흔하다.
                         그러면 자기 실수를 되풀이하도록 배운다.</li>
                     <li>예전 데이터와 새 데이터를 모두 써서 학습한다. 가장 최근 episode만 쓰면 앞에서 본 상태를 잊고, no-regret 논증도
                         성립하지 않는다.</li>
@@ -365,15 +361,15 @@ const BehaviorCloningPage = () => {
                     </p>
                     <p>
                         behavior cloning에서는 학습하는 동안 대체로 두 번째 오차가 첫 번째의 몇 배다. 분포가 어긋난 정도가 이 차이로 나타난다.
-                        이제 <code>dagger</code>를 켜서 정책이 직접 운전하게 해 보자. 서툰 정책이 데이터를 모으는 초반 몇 라운드는 오히려
-                        나쁠 때가 많다. 그 뒤로는 대체로 성공률이 이전 곡선보다 높아진다. behavior cloning도 시범이 늘어나면 어느 정도
+                        <code>dagger</code>를 켜면 학습한 정책을 직접 실행해 데이터를 모은다. 서툰 정책이 데이터를 모으는 초반 몇 라운드는 오히려
+                        나쁠 때가 많다. 그 뒤로는 대체로 성공률이 이전 곡선보다 높아진다. behavior cloning도 demonstration이 늘어나면 어느 정도
                         따라온다. <code>clearance</code>를 키우면 오차에 여유가 생겨 두 방법 모두 쉬워진다.
                     </p>
                 </>}
             />
             <TrainingLab
                 slug="behavior_cloning" fps={2}
-                label={t("Imitating a scripted driver", "스크립트로 짠 expert 따라 하기")}
+                label={t("Imitating a scripted expert", "스크립트로 짠 expert 따라 하기")}
                 xLabel={{en: "labelled episodes", ko: "label을 붙인 episode"}}
                 controls={[
                     {name: "dagger", values: [false, true]},
@@ -399,11 +395,11 @@ const BehaviorCloningPage = () => {
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    The scripted expert, the test drives, and the datasets used by the other pages are in{" "}
+                    The scripted expert, the evaluation rollouts, and the datasets used by the other pages are in{" "}
                     <code>offline/common</code>.
                 </p>}
                 ko={<p>
-                    스크립트 expert와 시험 주행, 다른 페이지에서도 쓰는 데이터 생성 코드는 <code>offline/common</code>에 있다.
+                    스크립트 expert와 evaluation rollout, 다른 페이지에서도 쓰는 데이터 생성 코드는 <code>offline/common</code>에 있다.
                 </p>}
             />
             <Source section="offline" slug="behavior_cloning" python={python} typescript={typescript}/>

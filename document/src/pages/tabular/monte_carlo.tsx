@@ -32,7 +32,7 @@ const MonteCarloPage = () => {
                     ends, and that a single return depends on every random event along the way.
                 </p>}
                 ko={<p>
-                    상태의 value는 return의 기댓값이고, 기댓값은 표본을 평균해서 추정할 수 있다. Monte Carlo 방법은 episode를 끝까지
+                    상태의 value는 return의 기댓값이고, 기댓값은 sample을 평균해서 추정할 수 있다. Monte Carlo 방법은 episode를 끝까지
                     진행한 다음, 방문한 상태마다 그 뒤에 받은 return을 기록해 평균을 낸다. transition 모델도, 다른 상태의 추정값도 쓰지
                     않는다. 대신 episode가 끝나기 전에는 아무것도 배우지 못하고, return 하나하나가 도중에 일어난 모든 우연의 영향을
                     받는다.
@@ -68,11 +68,11 @@ const MonteCarloPage = () => {
                 ko={<>
                     <p>
                         정책을 고정하고 어떤 상태를 방문할 때마다 그 뒤의 return을 본다. 이 값의 평균이 곧 state value의 정의이므로
-                        표본 평균을 추정값으로 쓰면 된다. 지난 return을 저장하지 않고도 평균을 갱신할 수 있다.
+                        sample mean을 추정값으로 쓰면 된다. 지난 return을 저장하지 않고도 평균을 갱신할 수 있다.
                     </p>
                     <BlockMath math="\begin{gathered} G_t = R_{t+1} + \gamma R_{t+2} + \dots + \gamma^{T-t-1} R_T \\[4pt] V(S_t) \leftarrow V(S_t) + \frac{1}{N(S_t)}\big[\,G_t - V(S_t)\,\big] \end{gathered}"/>
                     <Terms items={[
-                        ["G_t", "return. 시각 t 이후에 받은 보상의 할인된 합"],
+                        ["G_t", "return. 시각 t 이후에 받은 보상의 discounted sum"],
                         ["R_{t+1}, \\dots, R_T", "시각 T에 끝나는 episode의 보상들"],
                         ["\\gamma", "0과 1 사이의 discount factor"],
                         ["S_t", "시각 t에 방문한 상태"],
@@ -83,7 +83,7 @@ const MonteCarloPage = () => {
                         한 episode 안에서 같은 상태를 여러 번 지날 수 있다. <strong>first-visit</strong> Monte Carlo는 처음 방문한
                         뒤의 return만 쓴다. 이 값들은 서로 독립이고 평균이 참값과 같으므로 편향이 없고, 표준오차는{" "}
                         <InlineMath math="1/\sqrt{N}"/>에 비례해 줄어든다. <strong>every-visit</strong> Monte Carlo는 방문할 때마다
-                        return을 쓴다. 같은 episode에서 나온 return은 서로 겹치고, 긴 episode일수록 표본을 많이 내놓는다. 그래서
+                        return을 쓴다. 같은 episode에서 나온 return은 서로 겹치고, 긴 episode일수록 sample을 많이 내놓는다. 그래서
                         episode 수가 유한하면 편향이 있다. 이 편향은 episode가 늘면 사라진다(Singh &amp; Sutton, 1996).
                     </p>
                 </>}
@@ -121,7 +121,7 @@ const MonteCarloPage = () => {
                 ko={<>
                     <p>
                         모델 없이 행동을 고르려면 action value가 필요하다. 그래서 평균을 상태-행동 쌍마다 따로 낸다. 그런데 정책이
-                        결정적이면 대부분의 쌍을 한 번도 시도하지 않는다. 흔한 해결책은 모든 행동의 확률을 0보다 크게 두는 것이다. 모든
+                        deterministic하면 대부분의 쌍을 한 번도 시도하지 않는다. 흔한 해결책은 모든 행동의 확률을 0보다 크게 두는 것이다. 모든
                         행동의 확률이 <InlineMath math="\varepsilon/|A|"/> 이상인 정책을{" "}
                         <strong><InlineMath math="\varepsilon"/>-soft</strong> 정책이라고 한다. episode가 끝날 때마다 새 평균에 대한{" "}
                         <InlineMath math="\varepsilon"/>-greedy 정책으로 바꾼다.
@@ -193,15 +193,15 @@ const MonteCarloPage = () => {
                 ko={<>
                     <p>
                         behaviour policy <InlineMath math="b"/>로 모은 episode를 가지고 다른 정책 <InlineMath math="\pi"/>의 value를
-                        알고 싶다고 하자. 그대로 평균하면 return의 분포가 맞지 않는다. trajectory의 확률은 정책의 확률과 transition 확률을 곱한
-                        값인데, 두 정책의 비를 구하면 transition 확률은 약분된다.
+                        알고 싶다고 하자. 그대로 평균하면 return의 분포가 맞지 않는다. trajectory의 확률은 정책의 확률과 transition probability를 곱한
+                        값인데, 두 정책의 비를 구하면 transition probability는 약분된다.
                     </p>
                     <BlockMath math="\rho_t = \prod_{k=t}^{T-1} \frac{\pi(A_k \mid S_k)\, p(S_{k+1} \mid S_k, A_k)}{b(A_k \mid S_k)\, p(S_{k+1} \mid S_k, A_k)} = \prod_{k=t}^{T-1} \frac{\pi(A_k \mid S_k)}{b(A_k \mid S_k)}"/>
                     <Terms items={[
-                        ["\\rho_t", <><strong>새로 추가된 항</strong>. 시각 t 이후 trajectory의 importance sampling 비</>],
+                        ["\\rho_t", <><strong>새로 추가된 항</strong>. 시각 t 이후 trajectory의 importance sampling ratio</>],
                         ["\\pi", "평가하려는 target policy"],
                         ["b", "episode를 만든 behaviour policy. π가 할 수 있는 행동에는 모두 양의 확률을 주어야 한다"],
-                        ["p(S_{k+1} \\mid S_k, A_k)", "transition 확률. 값은 모르지만 분자와 분모에서 같다"],
+                        ["p(S_{k+1} \\mid S_k, A_k)", "transition probability. 값은 모르지만 분자와 분모에서 같다"],
                         ["S_k, A_k", "시각 k의 상태와 행동"],
                         ["T", "episode가 끝나는 시각"],
                     ]}/>
@@ -214,7 +214,7 @@ const MonteCarloPage = () => {
                         ["V_{\\text{ord}}", "ordinary importance sampling. return의 개수로 나눈다"],
                         ["V_{\\text{wgt}}", <><strong>새로 추가된 항</strong>. weighted importance sampling. 비의 합으로 나눈다</>],
                         ["G_i", "episode i에서 s를 처음 방문한 뒤의 return"],
-                        ["\\rho_i", "그 구간의 importance sampling 비"],
+                        ["\\rho_i", "그 구간의 importance sampling ratio"],
                         ["n", "s를 방문한 episode의 수"],
                     ]}/>
                     <p>
@@ -225,7 +225,7 @@ const MonteCarloPage = () => {
                         <InlineMath math="n"/>이 커지면 0으로 가고, 실제 오차는 대개 이쪽이 훨씬 작다.
                     </p>
                     <p>
-                        <InlineMath math="\pi"/>가 결정적이면 행동이 한 번만 달라도 비가 0이 되어 그 return은 버려진다. episode가
+                        <InlineMath math="\pi"/>가 deterministic하면 행동이 한 번만 달라도 비가 0이 되어 그 return은 버려진다. episode가
                         길수록 살아남는 것이 드물다. off-policy Monte Carlo가 느린 이유이고, off-policy control에 뒤에서 다룰 한 스텝
                         방법을 주로 쓰는 이유이기도 하다.
                     </p>
@@ -392,10 +392,10 @@ const MonteCarloPage = () => {
                             episode의 확률은 <InlineMath math="(\tfrac12)^k\, 0.9^{k-1}\, 0.1"/>이고 비는{" "}
                             <InlineMath math="2^k"/>이다.
                         </p>
-                        <p><strong>2단계.</strong> 가중한 return 하나의 2차 적률을 구한다.</p>
+                        <p><strong>2단계.</strong> 가중한 return 하나의 second moment를 구한다.</p>
                         <BlockMath math="\mathbb{E}_b\big[(\rho G)^2\big] = \sum_{k=1}^{\infty} \Big(\frac12\Big)^{k} 0.9^{k-1}\, 0.1\, \big(2^k\big)^2 = 0.2 \sum_{k=1}^{\infty} 1.8^{\,k-1} = \infty"/>
                         <Terms items={[
-                            ["\\rho", "episode의 importance sampling 비"],
+                            ["\\rho", "episode의 importance sampling ratio"],
                             ["G", "그 episode의 return. 0 또는 1이다"],
                             ["k", "episode가 끝날 때까지 왼쪽으로 간 횟수"],
                             ["\\mathbb{E}_b", "behaviour policy가 만드는 episode에 대한 기댓값"],
@@ -475,7 +475,7 @@ const MonteCarloPage = () => {
                     few ordinary estimates fly out of the plot (hollow dots at the edge).
                 </p>}
                 ko={<p>
-                    <strong>Off-policy evaluation.</strong> 평가 대상은 미끄러지는 4×3 세계의 결정적인 optimal policy이고, 참값은 알려진 모델에 value
+                    <strong>Off-policy evaluation.</strong> 평가 대상은 미끄러지는 4×3 세계의 deterministic optimal policy이고, 참값은 알려진 모델에 value
                     iteration을 돌려 구한다. 점 하나가 독립 실행 100개 가운데 하나의 추정값이다. on-policy Monte Carlo는 비교용이며 target
                     policy로 따로 모은 episode를 쓴다. <code>epsilon</code>이 0.5일 때 100 episode 뒤의 RMS 오차는 seed 네 개에서 ordinary가
                     0.36~0.41, weighted가 0.09~0.16, on-policy가 약 0.02였다. <code>epsilon</code>을 1로 하면 끝까지 target policy와 같은

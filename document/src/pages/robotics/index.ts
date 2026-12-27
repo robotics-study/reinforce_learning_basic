@@ -30,7 +30,7 @@ const section: ISection = {
             contents: lazy(() => import("./go2_walk")),
             sections: [
                 {en: "State, Action, and Reward", ko: "상태, 행동, 보상"},
-                {en: "Searching in the Space of Weights", ko: "가중치 공간에서 탐색하기"},
+                {en: "Random Search in Parameter Space", ko: "Parameter space에서의 random search"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},
@@ -43,17 +43,17 @@ const section: ISection = {
             title: {en: "G1 Humanoid Walking with PPO", ko: "PPO로 배운 G1 휴머노이드 보행"},
             section: "robotics",
             blurb: {
-                en: "Steer and push a simulated humanoid. The policy was trained with PPO, mirrored samples, and rising " +
-                    "difficulty, and runs live in the browser.",
-                ko: "시뮬레이션 속 휴머노이드를 조종하고 밀어 본다. PPO에 거울 표본과 점점 어려워지는 과제를 더해 학습한 " +
+                en: "Steer and push a simulated humanoid. The policy was trained with PPO, mirrored samples, and a " +
+                    "curriculum of difficulty, and runs live in the browser.",
+                ko: "시뮬레이션 속 휴머노이드를 조종하고 밀어 본다. PPO에 mirrored sample과 curriculum을 더해 학습한 " +
                     "정책이 브라우저에서 실시간으로 돈다.",
             },
             contents: lazy(() => import("./g1_walk")),
             sections: [
                 {en: "Demo", ko: "Demo"},
-                {en: "Observation, Action, and Rhythm", ko: "관측, 행동, 걸음 리듬"},
-                {en: "A Reward That Rules Out Standing Still", ko: "가만히 서 있지 못하게 하는 보상"},
-                {en: "Learning from the Mirror Image", ko: "거울에 비친 경험으로 배우기"},
+                {en: "Observation, Action, and Reference Motion", ko: "관측, 행동, reference motion"},
+                {en: "Reward Design", ko: "보상 설계"},
+                {en: "Mirror Symmetry", ko: "Mirror symmetry"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Implementation", ko: "Implementation"},

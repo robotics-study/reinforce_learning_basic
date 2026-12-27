@@ -48,12 +48,12 @@ const CemMpcPage = () => {
                 ko={<p>
                     model-free agent는 transition에 담긴 정보를 대부분 버린다. 보상만 쓰고 상태가 어떻게 움직였는지는 배우지 않는다. 움직임
                     자체를 배우면 transition 수백 개로도 간단한 로봇을 제어할 수 있다. 목표나 action sequence가 달라져도 물리 법칙은 같기 때문이다. 이
-                    페이지는 PETS(Chua et al., 2018)를 따른다. 신경망 여러 개가 동역학을 배우고, 표본 기반 planner가 매 스텝 그 모델 안에서
+                    페이지는 PETS(Chua et al., 2018)를 따른다. 신경망 여러 개가 dynamics를 배우고, sampling-based planner가 매 스텝 그 모델 안에서
                     좋은 행동을 찾는다. 아래의 진자는 episode 두세 번, 시뮬레이션 시간으로 20~30초 만에 똑바로 선다.
                 </p>}
             />
 
-            <h2>{t("A Dynamics Model That Reports Its Uncertainty", "불확실성을 함께 내는 dynamics model")}</h2>
+            <h2>{t("Probabilistic Ensemble Dynamics Model", "Probabilistic ensemble dynamics model")}</h2>
             <T
                 en={<>
                     <p>
@@ -111,13 +111,13 @@ const CemMpcPage = () => {
                         ["L(\\phi)", "negative log-likelihood. 상수배와 상수항은 뺐다"],
                     ]}/>
                     <p>
-                        첫 항은 오차를 분산으로 나눈다. 그래서 신경망은 어떤 transition에 잡음이 많다고 인정하면 손실을 줄일 수 있다. 로그 항은
-                        그만큼 대가를 매긴다. 손실이 최소일 때 분산은 결과가 실제로 흩어지는 정도와 같다. 이것이{" "}
+                        첫 항은 오차를 분산으로 나눈다. 그래서 신경망은 어떤 transition에 noise가 많다고 인정하면 손실을 줄일 수 있다. 로그 항은
+                        그만큼 손실이 커진다. 손실이 최소일 때 분산은 결과의 실제 분산과 같다. 이것이{" "}
                         <strong>aleatoric</strong> 불확실성이다. 환경 자체의 성질이라 데이터를 더 모아도 없어지지 않는다.
                     </p>
                     <p>
                         신경망 하나로는 처음 보는 상태에 대해 얼마나 모르는지 알 수 없다. 그런 곳에서도 평균과 분산을 내놓지만 둘 다 근거가
-                        없는 값이다. 그래서 PETS는 초기 가중치와 bootstrap 표본이 서로 다른 신경망 <InlineMath math="B"/>개를 학습한다.
+                        없는 값이다. 그래서 PETS는 초기 가중치와 bootstrap sample이 서로 다른 신경망 <InlineMath math="B"/>개를 학습한다.
                         데이터가 있는 곳에서는 서로 답이 같아지고, 없는 곳에서는 같아질 이유가 없다. 이 차이가 <strong>epistemic</strong>{" "}
                         불확실성을 나타낸다. 데이터를 더 모으면 줄어드는 쪽이다. 혼합 분포의 분산은 두 부분으로 나뉜다.
                     </p>
@@ -129,12 +129,12 @@ const CemMpcPage = () => {
                         ["\\bar\\mu", "B개 평균의 평균"],
                     ]}/>
                     <p>
-                        이 값은 어림짐작이다. 신경망들은 구조가 같고 데이터도 대부분 같다. 그래서 틀린 답에 모두 동의할 수도 있다.
+                        이 값은 heuristic이다. 신경망들은 구조가 같고 데이터도 대부분 같다. 그래서 틀린 답에 모두 동의할 수도 있다.
                     </p>
                 </>}
             />
 
-            <h2>{t("Planning with the Cross-Entropy Method", "Cross-entropy method로 계획하기")}</h2>
+            <h2>{t("Planning with the Cross-Entropy Method", "Cross-entropy method를 쓴 planning")}</h2>
             <T
                 en={<>
                     <p>
@@ -202,11 +202,11 @@ const CemMpcPage = () => {
                         ["b(p)", <><strong>새로 추가된 항</strong>. particle p가 끝까지 쓰는 신경망</>],
                         ["s^{(p)}_t", "계획한 행동 t개를 한 뒤 particle p의 상태. 모든 particle은 실제 현재 상태에서 출발한다"],
                         ["\\mu_{b(p)}, \\sigma_{b(p)}", "그 신경망이 예측한 평균 변화량과 표준편차"],
-                        ["\\xi^{(p)}_t", "표준정규 잡음"],
+                        ["\\xi^{(p)}_t", "표준정규 noise"],
                         ["r", "보상 함수. 안다고 가정한다"],
                     ]}/>
                     <p>
-                        이 목적함수는 볼록하지 않고, 신경망을 여러 번 거친 기울기는 믿기 어렵다. cross-entropy method(Rubinstein, 1999)는
+                        이 objective는 non-convex이고, 신경망을 여러 번 거친 기울기는 믿기 어렵다. cross-entropy method(Rubinstein, 1999)는
                         함수값만 있으면 된다. action sequence에 대한 정규분포를 두고 <InlineMath math="N"/>개를 뽑은 다음, 가장 좋은{" "}
                         <InlineMath math="K"/>개에 분포를 다시 맞춘다. maximum likelihood로 맞추는 것은 elite의 분포에 대한 cross-entropy를 최소화하는
                         것과 같다. 이름이 여기서 나왔다.
@@ -214,33 +214,33 @@ const CemMpcPage = () => {
                     <BlockMath math={CEM}/>
                     <Terms items={[
                         ["m_t, v_t", "계획의 t번째 행동을 뽑는 분포의 평균과 분산"],
-                        ["a^{(i)}_t", "i번째 표본 action sequence의 t번째 행동"],
+                        ["a^{(i)}_t", "i번째 sampled action sequence의 t번째 행동"],
                         ["E", <><strong>새로 추가된 항</strong>. J가 가장 큰 action sequence K개의 집합 (elite)</>],
                         ["K", "elite의 수"],
                     ]}/>
                     <p>
-                        계획에서 첫 행동만 실행한다. 그다음 실제로 도착한 상태에서 다시 계획한다. 이것이 model predictive control(MPC)이다. 직전
+                        계획에서 첫 행동만 실행한다. 그다음 실제로 도착한 상태에서 replanning한다. 이것이 model predictive control(MPC)이다. 직전
                         계획을 한 칸 당겨 쓰면 좋은 초깃값이 된다.
                     </p>
                     <p>
-                        <strong>MPPI</strong>(Williams et al., 2017)는 로봇에서 많이 쓰는 비슷한 방법이다. 표본을 버리지 않고 return의
+                        <strong>MPPI</strong>(Williams et al., 2017)는 로봇에서 많이 쓰는 비슷한 방법이다. sample을 버리지 않고 return의
                         지수함수로 가중치를 준다.
                     </p>
                     <BlockMath math={MPPI}/>
                     <Terms items={[
                         ["m_t", "계획의 t번째 행동의 새 평균"],
-                        ["a^{(i)}_t", "i번째 표본 action sequence의 t번째 행동"],
+                        ["a^{(i)}_t", "i번째 sampled action sequence의 t번째 행동"],
                         ["w_i", "i번째 action sequence의 가중치. 가장 좋은 것이 1이다"],
                         ["J", "action sequence의 예측 return"],
-                        ["\\lambda", <><strong>새로 추가된 항</strong>. 온도. 작으면 가장 좋은 표본만 남고 크면 모두 평균한다</>],
+                        ["\\lambda", <><strong>새로 추가된 항</strong>. temperature. 작으면 가장 좋은 sample만 남고 크면 모두 평균한다</>],
                     ]}/>
                     <p>
-                        데모의 MPPI는 원래 가중치에 있는 제어 비용 항을 뺐고, 표본의 분산을 고정했다.
+                        데모의 MPPI는 원래 가중치에 있는 제어 비용 항을 뺐고, sample의 분산을 고정했다.
                     </p>
                 </>}
             />
 
-            <h2>{t("Compounding Model Error", "누적되는 모델 오차")}</h2>
+            <h2>{t("Compounding Model Error", "Compounding error")}</h2>
             <T
                 en={<>
                     <p>
@@ -260,7 +260,7 @@ const CemMpcPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        rollout은 예측값을 다시 모델에 넣는다. 한 스텝에서 생긴 오차가 그 뒤 모든 스텝의 입력을 바꾼다. 동역학이 두 상태의
+                        rollout은 예측값을 다시 모델에 넣는다. 한 스텝에서 생긴 오차가 그 뒤 모든 스텝의 입력을 바꾼다. dynamics가 두 상태의
                         차이를 스텝마다 최대 <InlineMath math="L"/>배로 벌린다면, <InlineMath math="k"/>스텝 뒤의 오차는{" "}
                         <InlineMath math="L^k"/> 꼴로 커질 수 있다(아래 증명). 진자에서는 꼭대기 근처가 그렇다. 그곳에서는{" "}
                         <InlineMath math="\ddot\theta \approx 15\,\theta"/>이므로 작은 차이가 <InlineMath math="e^{\sqrt{15}\,t}"/>로 커진다. 2초면
@@ -269,7 +269,7 @@ const CemMpcPage = () => {
                     <p>
                         그래서 데모에서 언뜻 모순처럼 보이는 결과가 나온다. episode 몇 번이 지나면 모델은 바로 다음 각도를 0.01 rad 정도의 오차로
                         맞힌다. 그런데 2초 뒤의 예측은 한 바퀴 넘게 어긋날 때가 많다. 그래도 제어는 잘된다. 1.2초 앞까지만 내다보고, 0.1초마다
-                        새로 측정해 계획을 고치기 때문이다. planning horizon이 짧으면 꼭대기에서 멀어지는 쪽으로 흔드는 것이 나중에 이득임을 보지
+                        새로 측정해 계획을 고치기 때문이다. planning horizon이 짧으면 꼭대기에서 멀어지는 쪽으로 흔드는 것이 나중에 더 큰 return을 준다는 것을 보지
                         못한다. 길면 이미 맞지 않는 예측에 기대게 된다.
                     </p>
                 </>}
@@ -296,7 +296,7 @@ const CemMpcPage = () => {
                         모델이 return을 overestimate한 action sequence에 끌린다. ensemble의 평균은 이 마지막 문제를 줄이려는 것이다.</li>
                     <li><strong>행동할 때 계산이 많다.</strong> 결정 하나에 신경망을 <InlineMath math="I \cdot N \cdot P \cdot H"/>번
                         계산한다. 반복 3번, 후보 64개, particle 4개, 12스텝이면 9,216번이다. 정책 신경망은 한 번이면 된다.</li>
-                    <li><strong>목표를 언제든 바꿀 수 있다.</strong> 보상은 계획할 때만 쓰이기 때문이다. model-free 정책이라면 다시 학습해야
+                    <li><strong>목표를 언제든 바꿀 수 있다.</strong> 보상은 planning할 때만 쓰이기 때문이다. model-free 정책이라면 다시 학습해야
                         한다.</li>
                 </ul>}
             />
@@ -307,7 +307,7 @@ const CemMpcPage = () => {
                     Training happens between episodes and planning at every decision. A decision here lasts two simulator steps, 0.1 s.
                 </p>}
                 ko={<p>
-                    학습은 episode 사이에 하고, 계획은 결정할 때마다 한다. 여기서 결정 하나는 시뮬레이터 두 스텝, 0.1초다.
+                    학습은 episode 사이에 하고, planning은 결정할 때마다 한다. 여기서 결정 하나는 시뮬레이터 두 스텝, 0.1초다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -325,12 +325,12 @@ const CemMpcPage = () => {
                         react to a surprise.</li>
                 </ol>}
                 ko={<ol>
-                    <li>모은 데이터 전체로 학습하되 신경망마다 따로 다시 뽑은 표본을 쓴다. 모두 같은 minibatch를 보면 초기 가중치 말고는 차이가
+                    <li>모은 데이터 전체로 학습하되 신경망마다 따로 다시 뽑은 sample을 쓴다. 모두 같은 minibatch를 보면 초기 가중치 말고는 차이가
                         없어진다.</li>
-                    <li>action sequence를 통째로 뽑는다. planning horizon이 이 정도로 짧으면 행동마다 독립인 잡음으로 충분하다.</li>
-                    <li>신경망에는 각도의 cos과 sin을 넣어 한 바퀴 돈 차이를 없앤다. 이 구현에서는 모든 후보를 같은 잡음으로 시뮬레이션한다.
+                    <li>action sequence를 통째로 뽑는다. planning horizon이 이 정도로 짧으면 행동마다 독립인 noise로 충분하다.</li>
+                    <li>신경망에는 각도의 cos과 sin을 넣어 한 바퀴 돈 차이를 없앤다. 이 구현에서는 모든 후보를 같은 noise로 시뮬레이션한다.
                         그러지 않으면 운 좋은 action sequence가 뽑힐 수 있다.</li>
-                    <li>elite에 분포를 다시 맞춘다. 반복할수록 분산이 줄어 탐색 범위가 좁아진다.</li>
+                    <li>elite에 분포를 다시 맞춘다. 반복할수록 분산이 줄어 search 범위가 좁아진다.</li>
                     <li>행동 하나만 실행한다. 계획 전체를 그대로 실행하면 누적된 오차를 전부 떠안게 된다.</li>
                     <li>계획을 재사용한다. 줄어든 분산까지 그대로 쓰는 실수가 흔하다. 분산은 처음 값으로 되돌려야 예상 밖의 일에 대응할 수
                         있다.</li>
@@ -373,14 +373,14 @@ const CemMpcPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 동역학 <InlineMath math="s_{k+1} = f(s_k, a_k)"/>는 결정적이고 상태에 대해{" "}
+                            <strong>가정.</strong> dynamics <InlineMath math="s_{k+1} = f(s_k, a_k)"/>는 deterministic하고 상태에 대해{" "}
                             <InlineMath math="L"/>-Lipschitz다. 모델 <InlineMath math="\hat f"/>의 한 스텝 오차는 rollout이 지나는 모든 상태에서{" "}
                             <InlineMath math="\epsilon"/>을 넘지 않는다. 둘은 같은 상태에서 출발해 같은 행동을 한다.
                         </p>
                         <p><strong>1단계.</strong> <InlineMath math="f(\hat s_k, a_k)"/>를 더하고 빼서 삼각부등식을 쓴다.</p>
                         <BlockMath math={RECURSION}/>
                         <Terms items={[
-                            ["f, \\hat f", "실제 동역학과 학습한 모델"],
+                            ["f, \\hat f", "실제 dynamics와 학습한 모델"],
                             ["s_k, \\hat s_k", "행동 k개 뒤의 실제 상태와 예측한 상태"],
                             ["a_k", "행동. 양쪽이 같다"],
                             ["e_k", "k스텝 뒤 예측과 실제의 거리"],
@@ -431,13 +431,13 @@ const CemMpcPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        첫 episode는 무작위로 행동한다. 그 뒤로는 그때까지 배운 모델로 계획한다. 화면은 episode마다 한 번 바뀌고, 한 번에 몇 초씩
+                        첫 episode는 무작위로 행동한다. 그 뒤로는 그때까지 배운 모델로 planning한다. 화면은 episode마다 한 번 바뀌고, 한 번에 몇 초씩
                         걸릴 수 있다. 오른쪽 그림의 파란 선은 실제 각도다. 점마다 모든 신경망이 실제 상태에서 출발해 행동만 보고 2초 앞까지
                         예측한다. 처음에는 주황 선이 곧바로 파란 선을 벗어난다. 나중에는 흔들리는 움직임을 잘 따라가고 주로 꼭대기 근처에서
                         갈라진다. return이 0에 가까우면 거의 선 자세에서 출발한 것이고, −12 정도면 한 번, −25 정도면 두 번 흔들어 세운 것이다.
                     </p>
                     <ul>
-                        <li><code>model = true</code>는 시뮬레이터의 식으로 계획한다. 첫 episode부터 성공한다. 학습한 모델도 서너 번째
+                        <li><code>model = true</code>는 시뮬레이터의 식으로 planning한다. 첫 episode부터 성공한다. 학습한 모델도 서너 번째
                             episode면 비슷한 return을 낸다.</li>
                         <li><code>horizon = 4</code>는 0.4초 앞까지만 본다. 돌려 보니 학습한 모델로는 대부분의 episode가 −50에서 −150 사이에
                             머물렀다. 참 모델로도 가끔은 episode 내내 아래에 매달려 있다.</li>
@@ -453,7 +453,7 @@ const CemMpcPage = () => {
             />
             <TrainingLab
                 slug="cem_mpc"
-                label={t("Learned dynamics and CEM on a pendulum", "진자의 동역학 학습과 CEM")}
+                label={t("Learned dynamics and CEM on a pendulum", "진자의 dynamics 학습과 CEM")}
                 xLabel={{en: "episode", ko: "episode"}}
                 controls={[
                     {name: "model", values: ["learned", "true"]},

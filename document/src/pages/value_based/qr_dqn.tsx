@@ -84,7 +84,7 @@ const QrDqnPage = () => {
                 ko={<>
                     <p>
                         <InlineMath math="Z^\pi(s, a)"/>를 return 자체, 즉 확률변수라고 하자. 평균을 내면 늘 보던{" "}
-                        <InlineMath math="Q^\pi(s, a)"/>가 된다. 한 스텝 뒤의 return은 보상에 다음 상태의 return을 할인해서 더한 것이므로 아래
+                        <InlineMath math="Q^\pi(s, a)"/>가 된다. 한 스텝 뒤의 return은 보상에 다음 상태의 return을 discount해서 더한 것이므로 아래
                         두 변의 분포가 같다.
                     </p>
                     <BlockMath math="Z^\pi(s, a) \;\overset{D}{=}\; R + \gamma\, Z^\pi(S', A'), \qquad A' \sim \pi(\cdot \mid S')"/>
@@ -107,7 +107,7 @@ const QrDqnPage = () => {
                         ["W_p", "p-Wasserstein 거리. 1 ≤ p < ∞"],
                         ["F_U^{-1}(\\tau)", "quantile function. U가 이 값 이하일 확률이 tau다"],
                         ["\\bar d_p", <><strong>새로 추가된 항</strong>. 모든 상태와 행동 중 가장 큰 거리</>],
-                        ["Z_1, Z_2", "p차 모멘트가 유한한 임의의 return 분포들"],
+                        ["Z_1, Z_2", "p-th moment가 유한한 임의의 return 분포들"],
                         ["T^\\pi", "정책 pi의 distributional Bellman operator"],
                         ["\\gamma", "discount factor. 1보다 작다"],
                     ]}/>
@@ -154,7 +154,7 @@ const QrDqnPage = () => {
                         신경망이 임의의 분포를 그대로 출력할 수는 없다. <strong>C51</strong>(Bellemare et al., 2017)은 일정한 간격으로 놓은
                         return 값 51개를 고정하고 각각의 확률을 softmax로 학습한다. Bellman target은 이 값들 사이에 떨어지므로 확률을 양쪽
                         이웃에 나눠 준 뒤 cross-entropy를 손실로 쓴다. return의 범위는 미리 정해야 한다. 위의 이론은 Wasserstein 거리에
-                        대한 것이지만, 표본으로 추정한 Wasserstein 거리의 기울기에는 편향이 있다. 그래서 C51은 KL divergence를 줄인다.
+                        대한 것이지만, sample로 추정한 Wasserstein 거리의 기울기에는 편향이 있다. 그래서 C51은 KL divergence를 줄인다.
                     </p>
                     <p>
                         <strong>QR-DQN</strong>은 반대로 확률을 <InlineMath math="1/N"/>로 고정하고 위치를 학습한다.
@@ -169,8 +169,8 @@ const QrDqnPage = () => {
                     ]}/>
                     <p>
                         확률이 같은 점 <InlineMath math="N"/>개로 만든 분포 중 주어진 분포와 <InlineMath math="W_1"/> 거리가 가장 가까운
-                        것은 점들을 수준 <InlineMath math="\hat\tau_i"/>의 quantile에 놓은 분포다(Dabney et al., 2018, 보조정리 2).
-                        quantile은 표본만으로 편향 없이 학습할 수 있어서 이 방법이 실제로 쓸 만하다. return의 범위를 정할 필요도 없다.
+                        것은 점들을 수준 <InlineMath math="\hat\tau_i"/>의 quantile에 놓은 분포다(Dabney et al., 2018, lemma 2).
+                        quantile은 sample만으로 편향 없이 학습할 수 있어서 이 방법이 실제로 쓸 만하다. return의 범위를 정할 필요도 없다.
                     </p>
                 </>}
             />
@@ -243,13 +243,13 @@ const QrDqnPage = () => {
                         ["L_\\kappa", "Huber 손실. kappa까지는 이차식, 그 밖에서는 일차식이다"],
                         ["\\kappa", "이차식 구간의 폭"],
                         ["\\theta_i(s, a)", "수준 tau_i에서 예측한 i번째 quantile"],
-                        ["\\theta_j^-(s', a^*)", "target network의 j번째 quantile. 다음 return의 표본으로 쓴다"],
+                        ["\\theta_j^-(s', a^*)", "target network의 j번째 quantile. 다음 return의 sample로 쓴다"],
                         ["a^*", "target network로 볼 때 s'에서 평균이 가장 큰 행동"],
                         ["r, \\gamma, d", "보상, discount factor, s'에서 episode가 끝났으면 1"],
                         ["N, u", "quantile의 개수와 오차"],
                     ]}/>
                     <p>
-                        예측 하나하나를 모든 target과 비교하므로 전이마다 <InlineMath math="N^2"/>쌍을 계산한다.{" "}
+                        예측 하나하나를 모든 target과 비교하므로 transition마다 <InlineMath math="N^2"/>쌍을 계산한다.{" "}
                         <InlineMath math="|u| \le \kappa"/>에서는 손실이 비대칭 이차식이고, 이 손실의 최솟값은 quantile이 아니라 expectile이다.{" "}
                         <InlineMath math="\kappa"/>가 return이 퍼진 폭만큼 크면 학습한 점들이 평균 쪽으로 끌려간다. 그러므로 return의 크기에
                         비해 작게 잡아야 한다. 논문의 식에는 <InlineMath math="\kappa"/>로 나누는 부분이 없다. 논문이 쓴{" "}
@@ -273,14 +273,14 @@ const QrDqnPage = () => {
                         transition in the loss. Acting costs about the same as in DQN.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>정책 평가</strong>: <InlineMath math="T^\pi"/>를 적용할 때마다 quantile <InlineMath math="N"/>개로 투영해도
+                    <li><strong>정책 평가</strong>: <InlineMath math="T^\pi"/>를 적용할 때마다 quantile <InlineMath math="N"/>개로 projection해도
                         contraction이 유지된다. 이때 거리는 최대 <InlineMath math="W_\infty"/>다(Dabney et al., 2018, 명제 2). tabular
                         갱신을 정확히 계산할 때의 이야기다. 신경망으로 off-policy control을 하면 DQN과 마찬가지로 보장이 없다.</li>
                     <li><strong>환경과 정책의 무작위성만</strong> 나타낸다. 데이터가 적어서 신경망이 얼마나 확신하지 못하는지는 이 분포에
                         들어 있지 않다.</li>
                     <li><strong>Quantile의 순서가 뒤바뀔 수 있다.</strong> <InlineMath math="\theta_1 \le \theta_2 \le \dots"/>를
                         강제하는 장치가 없다. 평균에는 영향이 없지만, 낮은 쪽 출력만으로 계산하는 값은 영향을 받는다.</li>
-                    <li><strong>비용</strong>: 행동마다 출력이 <InlineMath math="N"/>개이고, 손실에서는 전이마다{" "}
+                    <li><strong>비용</strong>: 행동마다 출력이 <InlineMath math="N"/>개이고, 손실에서는 transition마다{" "}
                         <InlineMath math="O(N^2)"/>쌍을 계산한다. 행동을 고르는 비용은 DQN과 거의 같다.</li>
                 </ul>}
             />
@@ -364,7 +364,7 @@ const QrDqnPage = () => {
                     ko={<>
                         <p>
                             <InlineMath math="\gamma < 1"/>이고 정책 <InlineMath math="\pi"/>는 고정되어 있으며,{" "}
-                            <InlineMath math="1 \le p < \infty"/>에 대해 <InlineMath math="p"/>차 모멘트가 유한하다고 가정한다.
+                            <InlineMath math="1 \le p < \infty"/>에 대해 <InlineMath math="p"/>-th moment가 유한하다고 가정한다.
                         </p>
                         <p>
                             <strong>1단계.</strong> 두 확률변수를 함께 뽑는 방법을 coupling이라 한다. Wasserstein 거리는 모든 coupling 중에서
@@ -373,7 +373,7 @@ const QrDqnPage = () => {
                         <BlockMath math="W_p^p(U, V) = \min_{(U, V)\ \text{coupled}} \mathbb{E}\big[\,|U - V|^p\,\big]"/>
                         <Terms items={[
                             ["W_p", "p-Wasserstein 거리"],
-                            ["U, V", "두 확률변수. coupling은 각각의 분포를 그대로 두고 결합 분포만 정한다"],
+                            ["U, V", "두 확률변수. coupling은 각각의 분포를 그대로 두고 joint distribution만 정한다"],
                         ]}/>
                         <p>
                             <strong>2단계.</strong> <InlineMath math="(s, a)"/>를 고정한다. <InlineMath math="T^\pi Z_1(s, a)"/>와{" "}
@@ -428,7 +428,7 @@ const QrDqnPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        로봇은 한 번에 1m씩 움직이고, 움직일 때마다 무작위 잡음이 더해진다. 초록색 목표로 가는 짧은 길은 두 구덩이 사이를
+                        로봇은 한 번에 1m씩 움직이고, 움직일 때마다 무작위 noise가 더해진다. 초록색 목표로 가는 짧은 길은 두 구덩이 사이를
                         지난다. 스텝마다 비용이 1이고, 구덩이에 빠지면 15를 더 잃고 episode가 끝난다. 먼 길은 구덩이를 돌아서 간다. 학습
                         1,000스텝마다 그때의 greedy policy로 episode 256개를 돌리고 그중 12개를 그린다. 아래쪽 그림에서 위 막대는
                         신경망이 출발점에서 예측한 quantile 32개이고, 아래 막대는 실제로 돌린 episode 256개의 discounted return이다.

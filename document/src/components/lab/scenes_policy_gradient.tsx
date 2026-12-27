@@ -56,7 +56,7 @@ export const GaeWeights = () => {
 
 const EPS = 0.2
 
-// probability ratio r에 대한 PPO의 objective. 왼쪽은 advantage가 양수, 오른쪽은 음수인 표본이다.
+// probability ratio r에 대한 PPO의 objective. 왼쪽은 advantage가 양수, 오른쪽은 음수인 sample이다.
 export const ClipFigure = () => {
     const t = useTr()
     const panel = (sign: 1 | -1) => {
@@ -98,7 +98,7 @@ export const ClipFigure = () => {
     )
     return (
         <CanvasFigure label={t("Clipped objective of one sample against the probability ratio",
-            "probability ratio에 따른 표본 하나의 objective")}>
+            "probability ratio에 따른 sample 하나의 objective")}>
             <div className="w-full max-w-[560px] mx-auto">
                 <div className="grid grid-cols-2 gap-3">{panel(1)}{panel(-1)}</div>
                 <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted mt-1">

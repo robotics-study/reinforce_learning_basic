@@ -208,19 +208,19 @@ const BanditPage = () => {
                 ko={<>
                     <p>
                         무작위 exploration은 나쁜 것이 분명한 arm에도 아직 불확실한 arm만큼 기회를 준다. UCB는 추정값에 불확실한 정도를 나타내는
-                        보너스를 더하고 합이 가장 큰 arm을 당긴다.
+                        bonus를 더하고 합이 가장 큰 arm을 당긴다.
                     </p>
                     <BlockMath math={UCB}/>
                     <Terms items={[
                         ["A_t", "시각 t에 당기는 arm. 이 식을 쓰기 전에 모든 arm을 한 번씩 당긴다"],
                         ["Q_{t-1}(a)", "이제껏 arm a에서 받은 보상의 평균"],
                         ["N_a(t-1)", "이제껏 arm a를 당긴 횟수"],
-                        ["\\rho", "보너스의 폭. UCB1은 2를 쓴다"],
+                        ["\\rho", "bonus의 폭. UCB1은 2를 쓴다"],
                     ]}/>
                     <p>
                         이 합은 upper confidence bound다. 당긴 횟수를 고정하면 Hoeffding 부등식에 따라 실제 평균이 이 값을 넘을 확률은{" "}
                         <InlineMath math="(t-1)^{-2\rho}"/> 이하다. 어떤 arm이 뽑혔다면 좋은 arm이거나 아직 잘 모르는 arm이고, 잘 모르는
-                        arm이었다면 당긴 만큼 보너스가 줄어든다. 로그 때문에 오래 당기지 않은 arm의 보너스는 천천히 커진다. 그래서 영영
+                        arm이었다면 당긴 만큼 bonus가 줄어든다. 로그 때문에 오래 당기지 않은 arm의 bonus는 천천히 커진다. 그래서 영영
                         버려지는 arm은 없다.
                     </p>
                 </>}
@@ -250,7 +250,7 @@ const BanditPage = () => {
                 ko={<>
                     <p>
                         모르는 평균마다 추정값 하나가 아니라 확률분포를 둔다. 보상이 0과 1이고 prior가 균등하면 posterior는 Beta
-                        분포이고, 그 매개변수 두 개는 횟수를 세는 카운터다. arm마다 표본을 하나씩 뽑아 가장 큰 표본이 나온 arm을 당긴다.
+                        분포이고, 그 파라미터 두 개는 횟수를 세는 카운터다. arm마다 sample을 하나씩 뽑아 가장 큰 sample이 나온 arm을 당긴다.
                     </p>
                     <BlockMath math={BETA}/>
                     <Terms items={[
@@ -260,7 +260,7 @@ const BanditPage = () => {
                         ["A_t", "시각 t에 당기는 arm"],
                     ]}/>
                     <p>
-                        각 arm을 당길 확률은 그 arm이 가장 좋을 posterior 확률과 정확히 같다. 불확실한 arm은 posterior가 넓어서 가끔 가장 큰 표본을
+                        각 arm을 당길 확률은 그 arm이 가장 좋을 posterior 확률과 정확히 같다. 불확실한 arm은 posterior가 넓어서 가끔 가장 큰 sample을
                         낸다. 데이터가 쌓이면 분포가 좁아지고 exploration도 저절로 줄어든다. 조절할 파라미터가 없다. Thompson(1933)이 낸
                         생각이다.
                     </p>
@@ -292,7 +292,7 @@ const BanditPage = () => {
                 ko={<>
                     <p>
                         마지막 agent는 평균을 추정하지 않는다. arm마다 preference <InlineMath math="H(a)"/>를 두고 확률로 바꾼 다음, 기대 보상의
-                        기울기를 표본으로 추정해 그 방향으로 움직인다.
+                        기울기를 sample로 추정해 그 방향으로 움직인다.
                     </p>
                     <BlockMath math={GRADIENT}/>
                     <Terms items={[
@@ -310,7 +310,7 @@ const BanditPage = () => {
                     </p>
                 </>}
             />
-            <Proof title={t("The update is an unbiased gradient sample", "갱신량이 기울기의 unbiased 표본인 이유")}>
+            <Proof title={t("The update is an unbiased gradient sample", "갱신량이 기울기의 unbiased sample인 이유")}>
                 <T
                     en={<>
                         <p>
@@ -347,7 +347,7 @@ const BanditPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            <strong>1단계.</strong> 목적 함수는 <InlineMath math="\mathbb{E}[R] = \sum_x \mu_x \pi(x)"/>이다. softmax를
+                            <strong>1단계.</strong> objective는 <InlineMath math="\mathbb{E}[R] = \sum_x \mu_x \pi(x)"/>이다. softmax를
                             미분하면 <InlineMath math="\partial \pi(x) / \partial H(a) = \pi(x)(\mathbb{1}\{a = x\} - \pi(a))"/>이다.
                             확률의 합은 언제나 1이므로 이 미분을 <InlineMath math="x"/>에 대해 더하면 0이 되고, 임의의 수{" "}
                             <InlineMath math="b"/>를 빼도 값이 같다.
@@ -427,7 +427,7 @@ const BanditPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        비슷한 두 arm을 구별하려면 표본이 많이 필요하고, 그래서 regret은 어느 수준 아래로 내려갈 수 없다. 모든 Bernoulli
+                        비슷한 두 arm을 구별하려면 sample이 많이 필요하고, 그래서 regret은 어느 수준 아래로 내려갈 수 없다. 모든 Bernoulli
                         bandit에서, 모든 suboptimal arm과 모든 지수 <InlineMath math="p > 0"/>에 대해{" "}
                         <InlineMath math="\mathbb{E}[N_a(T)] / T^p \to 0"/>인 agent를 <em>consistent</em>하다고 하자. 항상 1번 arm만 당기는
                         agent처럼 특정 문제에서만 운 좋게 잘하는 경우를 제외하는 조건이다. <InlineMath math="0 < \mu_a"/>이고{" "}
@@ -540,7 +540,7 @@ const BanditPage = () => {
                         <p>
                             보상은 독립이고 <InlineMath math="[0, 1]"/> 안에 있으며 <InlineMath math="\rho = 2"/>라고 가정한다. regret 분해에
                             따라, suboptimal arm <InlineMath math="a"/> 하나의 <InlineMath math="\mathbb{E}[N_a(T)]"/>만 제한하면 된다. 전체를{" "}
-                            <InlineMath math="u"/>번, 그 arm을 <InlineMath math="s"/>번 당긴 뒤의 보너스를{" "}
+                            <InlineMath math="u"/>번, 그 arm을 <InlineMath math="s"/>번 당긴 뒤의 bonus를{" "}
                             <InlineMath math="c_{u,s} = \sqrt{2 \ln u / s}"/>로 쓴다.
                         </p>
                         <p>
@@ -549,7 +549,7 @@ const BanditPage = () => {
                         <BlockMath math={P_SPLIT}/>
                         <Terms items={[
                             ["N_a(T)", "처음 T번 가운데 arm a를 당긴 횟수"],
-                            ["\\ell", "3단계에서 정할 문턱값"],
+                            ["\\ell", "3단계에서 정할 threshold"],
                             ["\\mathbb{1}\\{\\cdot\\}", "사건이 일어나면 1, 아니면 0"],
                             ["A_t", "시각 t에 당긴 arm"],
                             ["K", "arm의 개수. 처음 K번은 모든 arm을 한 번씩 당긴다"],
@@ -566,7 +566,7 @@ const BanditPage = () => {
                             ["\\hat\\mu_{*,s}", "가장 좋은 arm에서 받은 처음 s개 보상의 평균"],
                             ["\\hat\\mu_{a,s'}", "arm a에서 받은 처음 s′개 보상의 평균"],
                             ["\\mu_*, \\mu_a", "실제 평균"],
-                            ["c_{u,s}", "전체를 u번, 그 arm을 s번 당긴 뒤의 보너스"],
+                            ["c_{u,s}", "전체를 u번, 그 arm을 s번 당긴 뒤의 bonus"],
                         ]}/>
                         <p>
                             <strong>3단계.</strong> <InlineMath math="\ell = \lceil 8 \ln T / \Delta_a^2 \rceil"/>로 정한다.{" "}
@@ -581,7 +581,7 @@ const BanditPage = () => {
                         <Terms items={[
                             ["\\mathbb{P}(\\text{i}), \\mathbb{P}(\\text{ii})", "가장 좋은 arm이 너무 나빠 보일 확률과 arm a가 너무 좋아 보일 확률"],
                             ["s", "평균을 낸 보상의 개수"],
-                            ["c_{u,s}", "s가 약분되도록 정한 보너스"],
+                            ["c_{u,s}", "s가 약분되도록 정한 bonus"],
                             ["u", "이제껏 당긴 전체 횟수"],
                         ]}/>
                         <p>
@@ -635,7 +635,7 @@ const BanditPage = () => {
                     </table>
                     <p>
                         모든 agent가 한 번 당길 때 <InlineMath math="O(K)"/> 시간을 쓴다. 위의 보장은 평균이 변하지 않는다고 가정한다.
-                        그리퍼 패드가 닳는 경우처럼 평균이 조금씩 변하면, 표본 평균은 갈수록 둔하게 반응하므로 상수 step size가 낫다.
+                        그리퍼 패드가 닳는 경우처럼 평균이 조금씩 변하면, sample mean은 갈수록 둔하게 반응하므로 상수 step size가 낫다.
                     </p>
                 </>}
             />
@@ -694,7 +694,7 @@ const BanditPage = () => {
                         <li>기본 설정에서는 Thompson sampling의 regret이 가장 작다. 3000번 당겼을 때 regret이 가장 큰 것은 UCB1이지만, UCB1의
                             곡선은 점점 완만해지고 ε-greedy의 곡선은 직선에 가까워진다. <code>steps</code>를 10000으로 늘리면 대부분의
                             seed에서 7000번과 9000번 사이에 두 곡선이 엇갈린다.</li>
-                        <li><code>rho</code>를 0.5로 줄이면 UCB의 regret이 절반 아래로 떨어진다. 위의 증명에는 넓은 보너스가 필요하지만 이
+                        <li><code>rho</code>를 0.5로 줄이면 UCB의 regret이 절반 아래로 떨어진다. 위의 증명에는 넓은 bonus가 필요하지만 이
                             문제에서는 더 좁아도 충분하다.</li>
                         <li><code>epsilon</code>을 0으로 두면 처음에 좋아 보인 arm에 눌러앉는다. 평균 regret이 네 배 안팎이나 그 이상으로
                             커진다.</li>
@@ -758,7 +758,7 @@ const BanditPage = () => {
                     G. Marsaglia, W. W. Tsang,{" "}
                     <a href="https://doi.org/10.1145/358407.358414" target="_blank" rel="noopener noreferrer">
                         <em>A Simple Method for Generating Gamma Variables</em></a>, ACM Transactions on Mathematical Software 26(3),
-                    2000. {t("Used to sample the Beta posteriors.", "Beta posterior의 표본을 뽑는 데 쓴다.")}
+                    2000. {t("Used to sample the Beta posteriors.", "Beta posterior의 sample을 뽑는 데 쓴다.")}
                 </li>
                 <li>
                     R. S. Sutton, A. G. Barto,{" "}

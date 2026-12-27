@@ -46,7 +46,7 @@ const DynaQPage = () => {
                 </p>}
                 ko={<p>
                     Q-learning은 transition 하나를 한 번 쓰고 버린다. 실제 로봇의 한 스텝에 1초가 걸리고 갱신 한 번에 1마이크로초가 걸린다면
-                    아까운 일이다. Dyna(Sutton, 1990)는 환경이 어떻게 반응했는지 기억해 두었다가 모의 경험으로 다시 꺼내 똑같은 Q-learning
+                    아까운 일이다. Dyna(Sutton, 1990)는 환경이 어떻게 반응했는지 기억해 두었다가 simulated experience로 다시 꺼내 똑같은 Q-learning
                     갱신을 한다. 실제 스텝에서 배우는 것과 모델로 planning하는 것은 transition이 어디서 왔는지만 다르다.
                 </p>}
             />
@@ -69,7 +69,7 @@ const DynaQPage = () => {
                     ]}/>
                     <p>
                         One-step Q-learning moves a reward back by one state per visit. When the agent reaches the goal for the first
-                        time, a single value changes, and the next episode starts almost blind. With planning, the values spread
+                        time, a single value changes, and the next episode starts with almost no information. With planning, the values spread
                         through all known states while the agent takes its next steps. The number of real steps needed falls, and the
                         amount of computation per step rises.
                     </p>
@@ -80,7 +80,7 @@ const DynaQPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        환경이 결정적이면 쌍마다 마지막 결과를 표에 적어 두는 것으로 충분하다. 이 표가 모델이다. Dyna-Q는 실제 스텝을 한 번
+                        환경이 deterministic하면 쌍마다 마지막 결과를 표에 적어 두는 것으로 충분하다. 이 표가 모델이다. Dyna-Q는 실제 스텝을 한 번
                         밟을 때마다 전에 해 본 쌍을 <InlineMath math="n"/>개 골라, 모델이 돌려주는 결과로 갱신한다.
                     </p>
                     <BlockMath math="Q(s, a) \leftarrow Q(s, a) + \alpha\big[\,\hat r + \gamma \max_{a'} Q(\hat s', a') - Q(s, a)\,\big], \qquad (\hat r, \hat s') = M(s, a)"/>
@@ -88,7 +88,7 @@ const DynaQPage = () => {
                         ["M(s, a)", <><strong>새로 추가된 항</strong>. 모델. (s, a)에서 마지막으로 관측한 보상과 다음 상태</>],
                         ["\\hat r, \\hat s'", "모델이 돌려준 보상과 다음 상태"],
                         ["Q(s, a)", "표의 값. 실제 경험으로 갱신하는 것과 같은 표다"],
-                        ["\\max_{a'} Q(\\hat s', a')", "다음 상태의 가장 큰 value. 종료 상태이면 0이다"],
+                        ["\\max_{a'} Q(\\hat s', a')", "다음 상태의 가장 큰 value. terminal state이면 0이다"],
                         ["\\alpha, \\gamma", "step size와 discount factor"],
                     ]}/>
                     <p>
@@ -98,7 +98,7 @@ const DynaQPage = () => {
                     </p>
                     <p>
                         환경에 무작위성이 있으면 마지막 결과만으로는 부족하다. 결과마다 횟수를 세어 두고 그 비율로 뽑거나 기댓값으로 갱신해야
-                        한다. 이 페이지의 지도는 모두 결정적이다.
+                        한다. 이 페이지의 지도는 모두 deterministic하다.
                     </p>
                 </>}
             />
@@ -139,7 +139,7 @@ const DynaQPage = () => {
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <p>
-                        실제 스텝에서 나온 쌍은 <InlineMath math="P"/>가 문턱값 <InlineMath math="\theta"/>보다 크면 queue에 들어간다. planning
+                        실제 스텝에서 나온 쌍은 <InlineMath math="P"/>가 threshold <InlineMath math="\theta"/>보다 크면 queue에 들어간다. planning
                         단계에서는 priority가 가장 높은 쌍을 꺼내 갱신하고, 그 상태로 들어오는 쌍을 모두 확인한다. 이들의 target이 방금
                         바뀌었기 때문이다. 이렇게 하면 변화가 새로운 것을 배운 자리에서 거꾸로 퍼져 나간다. queue가 비면 planning을 일찍 끝낸다.
                     </p>
@@ -174,20 +174,20 @@ const DynaQPage = () => {
                     <p>
                         세상이 바뀌면 모델은 틀린다. 알던 길이 막히면 예상한 transition이 실패하므로 agent가 곧 알아챈다. 하지만 다른 곳에 더 짧은
                         길이 열리면 모델과 어긋나는 일이 생기지 않는다. greedy에 가까운 agent는 그쪽을 영영 확인하지 않을 수도 있다. Dyna-Q+는
-                        모의 transition에 보너스를 준다. 그 쌍을 마지막으로 실제로 해 본 지 오래될수록 보너스가 크다.
+                        simulated transition에 bonus를 준다. 그 쌍을 마지막으로 실제로 해 본 지 오래될수록 bonus가 크다.
                     </p>
                     <BlockMath math="\hat r^{+} = \hat r + \kappa \sqrt{\tau(s, a)}"/>
                     <Terms items={[
                         ["\\hat r^{+}", "planning 갱신에 쓰는 보상"],
                         ["\\hat r", "모델에 저장된 보상"],
                         ["\\tau(s, a)", <><strong>새로 추가된 항</strong>. (s, a)를 마지막으로 실제로 해 본 뒤 지난 스텝 수</>],
-                        ["\\kappa", <><strong>새로 추가된 항</strong>. 보너스의 가중치</>],
+                        ["\\kappa", <><strong>새로 추가된 항</strong>. bonus의 가중치</>],
                     ]}/>
                     <p>
-                        보너스는 planning을 거쳐 <InlineMath math="Q"/>에 들어간다. 그래서 agent는 오래 확인하지 않은 곳까지 가는 길 전체를
+                        bonus는 planning을 거쳐 <InlineMath math="Q"/>에 들어간다. 그래서 agent는 오래 확인하지 않은 곳까지 가는 길 전체를
                         planning으로 찾아낸다. 두 가지 세부 사항은 Sutton &amp; Barto를 따랐다. 방문한 상태에서 한 번도 해 보지 않은 행동도 planning에
-                        넣고, 그 행동은 보상 0으로 같은 상태에 돌아온다고 가정한다. <InlineMath math="\kappa"/>가 너무 크면 보너스가 실제
-                        보상을 압도해서 agent가 오래된 구석만 확인하러 다닌다.
+                        넣고, 그 행동은 보상 0으로 같은 상태에 돌아온다고 가정한다. <InlineMath math="\kappa"/>가 너무 크면 bonus가 실제
+                        보상을 압도해서 agent가 오래 방문하지 않은 상태만 확인하러 다닌다.
                     </p>
                 </>}
             />
@@ -219,7 +219,7 @@ const DynaQPage = () => {
                         queue를 heap으로 만들면 연산마다 <InlineMath math="O(\log |S||A|)"/>가 더 든다. 여기 코드는 매번 배열 전체를
                         훑는다. 더 단순하고 작은 지도에서는 충분히 빠르다.</li>
                     <li><strong>메모리</strong>: 표에 <InlineMath math="O(|S||A|)"/>, 모델에도 그만큼 든다.</li>
-                    <li><strong>experience replay와의 관계.</strong> 마지막 결과만 적는 모델에서 표본을 뽑는 것은 buffer에서 오래된 transition을 뽑는
+                    <li><strong>experience replay와의 관계.</strong> 마지막 결과만 적는 모델에서 sample을 뽑는 것은 buffer에서 오래된 transition을 뽑는
                         것과 비슷하다. DQN이 뒤의 방법을 쓴다. 모델은 여기에 더해 planning하는 쪽이 고른 상태에 대해서도 답할 수 있고, 같은
                         쌍을 다시 해 보면 낡은 결과를 잊는다.</li>
                 </ul>}
@@ -248,11 +248,11 @@ const DynaQPage = () => {
                 </ol>}
                 ko={<ol>
                     <li>실제 transition에서 바로 배운다. 평범한 Q-learning이다.</li>
-                    <li>결과를 기록한다. 그 스텝에서 episode가 끝났는지도 함께 저장해야 한다. 빠뜨리면 planning할 때 종료 상태에서 bootstrap하게
+                    <li>결과를 기록한다. 그 스텝에서 episode가 끝났는지도 함께 저장해야 한다. 빠뜨리면 planning할 때 terminal state에서 bootstrap하게
                         된다.</li>
                     <li>planning을 한다. 코드에서는 방문한 상태를 먼저 뽑고, 거기서 해 본 행동 하나를 뽑는다. prioritized sweeping은 이 대신 queue의
                         맨 앞을 꺼낸다. 1번 줄의 갱신도 queue에서 처리하므로 두 방법 모두 갱신 예산은 <InlineMath math="n + 1"/>번이다.</li>
-                    <li>모의 transition에 같은 갱신을 한다. Dyna-Q+의 보너스는 여기서만 <code>r</code>에 더한다. 1번 줄에도 더하면 방금 한 행동에
+                    <li>simulated transition에 같은 갱신을 한다. Dyna-Q+의 bonus는 여기서만 <code>r</code>에 더한다. 1번 줄에도 더하면 방금 한 행동에
                         보상을 주는 셈이 된다.</li>
                 </ol>}
             />
@@ -292,7 +292,7 @@ const DynaQPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            모델은 고정되어 있고 결정적이며, 아는 쌍의 유한한 집합 <InlineMath math="K"/> 위에 있다고 가정한다. step size는{" "}
+                            모델은 고정되어 있고 deterministic하며, 아는 쌍의 유한한 집합 <InlineMath math="K"/> 위에 있다고 가정한다. step size는{" "}
                             <InlineMath math="\alpha = 1"/>, <InlineMath math="\gamma < 1"/>이고, 무작위 planning은 아는 쌍을 모두 양의 확률로
                             뽑는다. 그동안 실제 스텝은 없고, 모르는 쌍의 값은 그대로다.
                         </p>
@@ -334,9 +334,9 @@ const DynaQPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        <strong>바뀌지 않는 미로.</strong> 목표에 한두 번 도착한 직후를 보자. planning이 없으면 색이 방문할 때마다 한 칸씩만
+                        <strong>바뀌지 않는 미로.</strong> 목표에 한두 번 도착한 직후에 차이가 가장 뚜렷하다. planning이 없으면 색이 방문할 때마다 한 칸씩만
                         번진다. <code>planning</code>이 10이면 episode 몇 번 만에 미로 대부분에 색이 찬다. 그다음{" "}
-                        <code>prioritized</code>를 켜고 갱신 횟수를 비교해 보자. <code>planning</code> = 10으로 다섯 번 돌렸을 때 최단 경로를
+                        <code>prioritized</code>를 켜고 갱신 횟수를 비교할 수 있다. <code>planning</code> = 10으로 다섯 번 돌렸을 때 최단 경로를
                         찾기까지 든 갱신이 4,004~6,061번에서 457~1,633번으로 줄었다. queue가 비기 시작하면 횟수가 늘어나는 속도도 느려진다.
                     </p>
                 </>}

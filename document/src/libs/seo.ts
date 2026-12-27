@@ -148,7 +148,7 @@ const HOME_DESC: Record<Lang, string> = {
         "PPO, SAC, model-based RL, offline RL and imitation, RLHF, DPO and GRPO, and Go2 and G1 robots walking " +
         "in 3D. The demos run live in the browser.",
     ko:
-        "강화학습 학습 노트. bandit, Bellman 방정식, tabular method, DQN, PPO, SAC, model-based RL, " +
+        "강화학습 학습 노트. bandit, Bellman equation, tabular method, DQN, PPO, SAC, model-based RL, " +
         "offline RL, RLHF, DPO, GRPO와 3D로 걷는 Go2, G1 로봇을 다룬다. 데모는 모두 브라우저에서 실시간으로 돈다.",
 }
 

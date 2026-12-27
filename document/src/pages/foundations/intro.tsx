@@ -26,7 +26,7 @@ const FoundationsIntro = () => {
                     there is a single state, and when the environment is fully known.
                 </p>}
                 ko={<p>
-                    강화학습은 어떤 행동이 옳은지 아무도 알려 주지 않을 때 행동을 고르는 문제를 다룬다. 지도학습에서는 예제마다 정답이 있다.
+                    강화학습은 어떤 행동이 옳은지 아무도 알려 주지 않을 때 행동을 고르는 문제를 다룬다. supervised learning에서는 예제마다 정답이 있다.
                     걷기를 배우는 로봇은 결과가 얼마나 좋았는지를 나타내는 숫자만 받는다. 그 숫자는 원인이 된 행동보다 한참 늦게 나올 때가 많고,
                     실제로 한 행동의 결과만 볼 수 있다. 이 대분류에서는 문제를 정확히 정의하고, 거의 완전하게 풀 수 있는 두 경우를 푼다. 상태가
                     하나뿐인 경우와 환경을 완전히 아는 경우다.
@@ -128,12 +128,12 @@ const FoundationsIntro = () => {
                         <thead><tr><th>페이지</th><th>상태</th><th>환경</th><th>다루는 질문</th></tr></thead>
                         <tbody>
                         <tr><td>{page("bandit", "Multi-Armed Bandit")}</td><td>하나</td><td>모름</td><td>exploration을 얼마나 해야 하고, 그 비용은 얼마인가?</td></tr>
-                        <tr><td>{page("mdp", "MDP와 Bellman 방정식")}</td><td>여럿</td><td>앎</td><td>정책의 value는 얼마이고, 언제 최적인가?</td></tr>
+                        <tr><td>{page("mdp", "MDP와 Bellman equation")}</td><td>여럿</td><td>앎</td><td>정책의 value는 얼마이고, 언제 최적인가?</td></tr>
                         <tr><td>{page("dynamic_programming", "Dynamic Programming")}</td><td>여럿</td><td>앎</td><td>optimal policy는 어떻게 계산하는가?</td></tr>
                         </tbody>
                     </table>
                     <p>
-                        사이트의 나머지는 주로 상태가 많고 환경을 모르는 경우를 다룬다. tabular 방법은 확률 대신 표본을 쓴다. value-based 방법과
+                        사이트의 나머지는 주로 상태가 많고 환경을 모르는 경우를 다룬다. tabular 방법은 확률 대신 sample을 쓴다. value-based 방법과
                         policy gradient는 표 대신 신경망을 쓴다. 이 방법들은 MDP 페이지의 value function과, dynamic programming의 두 단계인 policy evaluation과
                         policy improvement를 바탕으로 한다.
                     </p>
@@ -160,8 +160,7 @@ const FoundationsIntro = () => {
                         읽을 때는 건너뛰어도 된다. 모든 수식 아래에 기호 설명이 있고, {page("mdp", "MDP 페이지")}에 기호표가 있다.
                     </p>
                     <p>
-                        각 페이지의 데모는 학습 버튼을 누르면 브라우저에서 알고리즘을 직접 실행한다. 파라미터와 seed를 바꿀 수 있다. 격자
-                        세계에서 <code>S</code>는 출발점, <code>G</code>는 목표이고 빨간 칸은 함정이다. 빈 칸을 누르면 벽이 된다.
+                        각 페이지의 데모는 학습 버튼을 누르면 브라우저에서 알고리즘을 직접 실행한다. 파라미터와 seed를 바꿀 수 있다. grid world에서 <code>S</code>는 출발점, <code>G</code>는 목표이고 빨간 칸은 함정이다. 빈 칸을 누르면 벽이 된다.
                     </p>
                 </>}
             />

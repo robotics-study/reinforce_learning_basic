@@ -35,7 +35,7 @@ const ReinforcePage = () => {
                 ko={<p>
                     Value-based 방법은 값을 배운 뒤 그 값에서 정책을 끌어낸다. REINFORCE(Williams, 1992)는 이 단계를 거치지 않는다. 행동의
                     확률을 출력하는 신경망이 곧 정책이고, 그 가중치를 기대 return이 커지는 쪽으로 움직인다. 필요한 정보는 현재 정책으로
-                    실행한 episode 몇 개뿐이다. return은 환경의 동역학에 따라 달라지는데도 계산에는 동역학 모델이 나오지 않는다.
+                    실행한 episode 몇 개뿐이다. return은 환경의 dynamics에 따라 달라지는데도 계산에는 dynamics model이 나오지 않는다.
                 </p>}
             />
 
@@ -95,14 +95,14 @@ const ReinforcePage = () => {
                     ]}/>
                     <p>
                         가중치는 기댓값 아래에 있는 <em>분포</em>를 바꾼다. 그래서 기울기를 기댓값 안으로 그냥 넣을 수 없다. 항등식{" "}
-                        <InlineMath math="\nabla p = p\,\nabla \log p"/>를 쓰면 기울기가 다시 기댓값 꼴이 되고, 표본으로 추정할 수
+                        <InlineMath math="\nabla p = p\,\nabla \log p"/>를 쓰면 기울기가 다시 기댓값 꼴이 되고, sample로 추정할 수
                         있다. episode 확률의 로그는 합으로 풀리는데, 환경에서 온 항은 <InlineMath math="\theta"/>와 무관하므로
                         사라진다.
                     </p>
                     <BlockMath math={`\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim p_\\theta}\\Big[\\, G(\\tau) \\sum_{t=0}^{T-1} ${GRAD} \\Big]`}/>
                     <Terms items={[
                         ["J(\\theta)", "episode의 기대 return"],
-                        ["\\tau \\sim p_\\theta", "정책을 실행해 얻은 episode 표본"],
+                        ["\\tau \\sim p_\\theta", "정책을 실행해 얻은 episode sample"],
                         ["G(\\tau)", "그 episode의 discounted return"],
                         ["\\pi_\\theta(a_t \\mid s_t)", "실제로 한 행동에 정책이 준 확률"],
                         ["\\nabla_\\theta \\log \\pi_\\theta", <><strong>새로 추가된 항</strong>. score function. 이 행동의 확률을 높이는 가중치 방향이다</>],
@@ -147,7 +147,7 @@ const ReinforcePage = () => {
                 </>}
                 ko={<>
                     <p>
-                        위의 추정량은 평균은 맞지만 잡음이 아주 크다. 모든 행동이 return 전체를 자기 몫으로 받는다. 그 행동보다 먼저 받은
+                        위의 추정량은 평균은 맞지만 noise가 아주 크다. 모든 행동이 return 전체를 자기 몫으로 받는다. 그 행동보다 먼저 받은
                         보상까지 들어 있다. 앞선 보상은 평균적으로 0만큼 기여하면서 분산만 키우므로 빼도 된다. 여기에 더해 상태에만
                         의존하는 값을 하나 뺀다.
                     </p>
@@ -189,16 +189,16 @@ const ReinforcePage = () => {
                         regression of the baseline. Memory holds the current episodes only.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>편향이 없고 분산이 크다.</strong> <InlineMath math="\gamma^t"/>를 남기고 baseline이 표본으로 뽑힌
+                    <li><strong>편향이 없고 분산이 크다.</strong> <InlineMath math="\gamma^t"/>를 남기고 baseline이 sample로 뽑힌
                         행동에 의존하지 않으면 갱신의 기댓값은 정확한 기울기다. <InlineMath math="G_t"/>에는 이후 모든 스텝의
                         무작위성이 더해지므로 분산은 episode가 길수록 커진다.</li>
-                    <li><strong>기껏해야 지역 최적점을 찾는다.</strong> 기울기가 정확하고 step을 줄여 가면{" "}
-                        <InlineMath math="J"/>의 정류점에 가까워진다. 그 점이 전역 최적이라는 보장은 없다.</li>
+                    <li><strong>기껏해야 local optimum을 찾는다.</strong> 기울기가 정확하고 step을 줄여 가면{" "}
+                        <InlineMath math="J"/>의 stationary point에 가까워진다. 그 점이 전역 최적이라는 보장은 없다.</li>
                     <li><strong>On-policy다.</strong> 기댓값은 현재 정책의 episode에 대한 것이다. 한 번 갱신하면 데이터가 낡아서
                         버려야 하고, 그만큼 episode가 많이 필요하다.</li>
-                    <li><strong>연속 행동과 확률적 정책을 다룬다.</strong> 행동에 대한 최댓값이 없다. 표본을 뽑고 미분할 수 있는
+                    <li><strong>연속 행동과 stochastic policy를 다룬다.</strong> 행동에 대한 최댓값이 없다. sample을 뽑고 미분할 수 있는
                         밀도만 있으면 된다.</li>
-                    <li><strong>갱신 한 번의 비용</strong>은 모은 스텝 전체에 대한 순전파와 역전파 한 번에 baseline 회귀를 더한 것이다.
+                    <li><strong>갱신 한 번의 비용</strong>은 모은 스텝 전체에 대한 forward pass와 backward pass 한 번에 baseline 회귀를 더한 것이다.
                         메모리에는 지금 모은 episode만 둔다.</li>
                 </ul>}
             />
@@ -313,7 +313,7 @@ const ReinforcePage = () => {
                         <BlockMath math="\begin{gathered} p_\theta(\tau) = \rho_0(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\, P(s_{t+1} \mid s_t, a_t) \\[4pt] \nabla_\theta \log p_\theta(\tau) = \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \end{gathered}"/>
                         <Terms items={[
                             ["\\rho_0", "첫 상태의 분포"],
-                            ["P", "환경의 전이 확률. agent는 알지 못한다"],
+                            ["P", "환경의 transition probability. agent는 알지 못한다"],
                             ["\\pi_\\theta", "정책"],
                             ["\\tau, T", "episode와 그 스텝 수"],
                         ]}/>
@@ -389,9 +389,9 @@ const ReinforcePage = () => {
                             ["\\pi_\\theta(a \\mid s)", "정책. 확률을 모두 더하면 1이다"],
                             ["\\theta", "정책의 가중치"],
                         ]}/>
-                        <p>baseline을 빼면 표본 하나하나는 달라지지만 평균은 그대로다.</p>
+                        <p>baseline을 빼면 sample 하나하나는 달라지지만 평균은 그대로다.</p>
                         <p><strong>2단계 (분산).</strong> 신경망의 가중치 하나와 상태 하나만 놓고 보자. 그 가중치에 대한 score를{" "}
-                            <InlineMath math="z"/>라 한다. 평균은 <InlineMath math="b"/>와 무관하므로 이차 모멘트만 줄이면 된다.</p>
+                            <InlineMath math="z"/>라 한다. 평균은 <InlineMath math="b"/>와 무관하므로 second moment만 줄이면 된다.</p>
                         <BlockMath math="\frac{d}{db}\, \mathbb{E}\big[z^2 (G - b)^2\big] = -2\,\mathbb{E}\big[z^2 G\big] + 2b\,\mathbb{E}\big[z^2\big] = 0 \;\Rightarrow\; b^* = \frac{\mathbb{E}[z^2 G]}{\mathbb{E}[z^2]}"/>
                         <Terms items={[
                             ["z", "가중치 하나로 미분한 log 확률"],
@@ -436,9 +436,9 @@ const ReinforcePage = () => {
                         넘었고, 끝날 때는 195 이상이었다.
                     </p>
                     <p>
-                        <code>baseline</code>을 꺼 본다. 학습 후반의 흩어짐이 대략 서너 배로 커지고, 다섯 seed 중 넷에서 잘하던 정책이
+                        <code>baseline</code>을 꺼 본다. 학습 후반의 표준편차가 대략 서너 배로 커지고, 다섯 seed 중 넷에서 잘하던 정책이
                         한동안 무너졌다. 이어서 <code>reward_to_go</code>까지 끄면 학습이 훨씬 느려진다. 이때 끝까지 180을 넘긴
-                        것은 seed 다섯 개 중 하나뿐이었다. 기울기의 흩어짐은 return이 커질수록 함께 커진다. 더 긴 합이 가중치가 되기
+                        것은 seed 다섯 개 중 하나뿐이었다. 기울기의 표준편차는 return이 커질수록 함께 커진다. 더 긴 합이 가중치가 되기
                         때문이다. 그래서 실행끼리 비교할 때는 return이 비슷한 구간을 봐야 한다.
                     </p>
                     <p>
@@ -462,7 +462,7 @@ const ReinforcePage = () => {
                         series: [{metric: "return", label: {en: "return", ko: "return"}}],
                     },
                     {
-                        title: {en: "Spread of the per-episode gradient", ko: "episode별 기울기의 흩어짐"}, smooth: 5,
+                        title: {en: "Standard deviation of the per-episode gradient", ko: "episode별 기울기의 표준편차"}, smooth: 5,
                         series: [{metric: "grad_noise", label: {en: "standard deviation", ko: "표준편차"}}],
                     },
                 ]}
@@ -478,7 +478,7 @@ const ReinforcePage = () => {
                 </p>}
                 ko={<p>
                     정책 클래스와 critic 회귀는 같은 디렉토리의 <code>common.py</code>와 <code>common.ts</code>에 있다. 원 논문은 평범한
-                    확률적 gradient 갱신을 쓰고, 이 코드는 Adam을 쓴다.
+                    stochastic gradient 갱신을 쓰고, 이 코드는 Adam을 쓴다.
                 </p>}
             />
             <Source section="policy_gradient" slug="reinforce" python={python} typescript={typescript}/>

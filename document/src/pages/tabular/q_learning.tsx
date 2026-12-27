@@ -26,13 +26,13 @@ const QLearningPage = () => {
             <T
                 en={<p>
                     Sarsa learns the value of the policy it is following, including the random moves that policy makes to
-                    explore. That is honest, but usually not what we want: we explore in order to find the best policy, not to
-                    evaluate a policy that stumbles. Q-learning (Watkins, 1989) changes one term of the update and learns the
+                    explore. That is correct, but usually not what we want: we explore in order to find the best policy, not to
+                    evaluate a policy that sometimes acts at random. Q-learning (Watkins, 1989) changes one term of the update and learns the
                     value of the <strong>optimal</strong> policy while behaving in any way that keeps trying every action.
                 </p>}
                 ko={<p>
                     Sarsa는 지금 따르는 정책의 value를 배운다. exploration으로 섞는 무작위 행동까지 그 value에 들어간다. 틀린 답은 아니지만
-                    보통 우리가 원하는 답도 아니다. exploration은 가장 좋은 정책을 찾으려고 하는 것이지, 가끔 헛발을 딛는 정책을 평가하려고
+                    보통 우리가 원하는 답도 아니다. exploration은 가장 좋은 정책을 찾으려고 하는 것이지, 가끔 무작위로 행동하는 정책을 평가하려고
                     하는 것이 아니다. Q-learning(Watkins, 1989)은 갱신식의 항 하나를 바꿔서, 행동은 자유롭게 하면서도{" "}
                     <strong>optimal</strong> policy의 value를 배운다.
                 </p>}
@@ -83,19 +83,19 @@ const QLearningPage = () => {
                         ["\\max_{a'}", "agent가 실제로 무엇을 하든 상관없이, 다음 상태에서 가장 좋은 행동"],
                     ]}/>
                     <p>
-                        모델이 없으면 기댓값을 계산할 수 없다. 대신 한 스텝을 경험할 때마다 기댓값 안의 양이 하나씩 표본으로 나온다.
-                        표를 그 표본 쪽으로 조금씩 옮기면 된다. TD 학습과 같은 stochastic approximation이다.
+                        모델이 없으면 기댓값을 계산할 수 없다. 대신 한 스텝을 경험할 때마다 기댓값 안의 양이 하나씩 sample로 나온다.
+                        표를 그 sample 쪽으로 조금씩 옮기면 된다. TD 학습과 같은 stochastic approximation이다.
                     </p>
                     <BlockMath math="Q(s, a) \leftarrow Q(s, a) + \alpha\big[\,r + \gamma \max_{a'} Q(s', a') - Q(s, a)\,\big]"/>
                     <Terms items={[
                         ["Q(s, a)", "표에 적힌 값. optimal value의 현재 추정"],
-                        ["\\alpha", "step size. 표본 하나가 추정값을 얼마나 움직이는지 정한다"],
+                        ["\\alpha", "step size. sample 하나가 추정값을 얼마나 움직이는지 정한다"],
                         ["r, s'", "관측한 보상과 다음 상태"],
                         ["\\max_{a'} Q(s', a')", <><strong>새로 추가된 항</strong>. Sarsa는 여기에 실제로 할 다음 행동의 <InlineMath math="Q(s', a')"/>을 쓴다</>],
                     ]}/>
                     <p>
                         이제 target에는 행동을 고르는 정책(<em>behaviour policy</em>)이 나타나지 않는다. 그래서 Q-learning은{" "}
-                        <strong>off-policy</strong>다. 무작위로 탐색한 경험, 오래된 데이터, 다른 agent의 경험에서도 배울 수 있다.
+                        <strong>off-policy</strong>다. 무작위 exploration으로 얻은 경험, 오래된 데이터, 다른 agent의 경험에서도 배울 수 있다.
                         DQN의 replay buffer가 가능한 것도 이 성질 덕분이다.
                     </p>
                 </>}
@@ -115,7 +115,7 @@ const QLearningPage = () => {
                 ko={<p>
                     Cliff walking(Sutton &amp; Barto, 예제 6.6)에서 차이가 드러난다. 한 걸음마다 1을 잃고, 절벽에서 떨어지면 100을 잃고
                     출발점으로 돌아간다. Q-learning은 절벽 바로 옆을 지나는 최단 경로를 배운다. target이 앞으로 exploration을 전혀 하지
-                    않는다고 가정하기 때문이다. 그런데 학습하는 동안에는 <InlineMath math="\varepsilon = 0.1"/>로 계속 탐색하므로
+                    않는다고 가정하기 때문이다. 그런데 학습하는 동안에는 <InlineMath math="\varepsilon = 0.1"/>로 exploration을 계속하므로
                     자꾸 떨어진다. 그래서 <em>학습 중</em>의 return은 멀리 돌아가는 Sarsa보다 낮다. 학습이 끝난 뒤{" "}
                     <InlineMath math="\varepsilon"/>을 0으로 두면 Q-learning이 더 낫다. 배운 표는 옳고, 데이터를 모을 때의 행동이
                     최적이 아니었을 뿐이다.
@@ -136,9 +136,8 @@ const QLearningPage = () => {
                         ["\\mathbb{E}", "average over the noise in the estimates"],
                     ]}/>
                     <p>
-                        The bias appears because the same numbers both <em>choose</em> the action and <em>score</em> it. Double
-                        Q-learning (van Hasselt, 2010) keeps two tables trained on different samples. One chooses, the other
-                        scores:
+                        The bias appears because the same numbers both <em>select</em> the action and <em>evaluate</em> it. Double
+                        Q-learning (van Hasselt, 2010) keeps two tables trained on different samples. One selects, the other evaluates:
                     </p>
                     <BlockMath math="Q_A(s, a) \leftarrow Q_A(s, a) + \alpha\big[\,r + \gamma\, Q_B\big(s', \arg\max_{a'} Q_A(s', a')\big) - Q_A(s, a)\,\big]"/>
                     <Terms items={[
@@ -154,24 +153,23 @@ const QLearningPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        max에는 bias가 숨어 있다. <InlineMath math="s'"/>의 모든 행동이 실제로는 value가 0인데 추정값에 잡음이
-                        있다고 하자. 그중 가장 큰 추정값은 거의 언제나 양수이고, 갱신은 이 낙관을 앞 상태로 전달한다. 추정값이
+                        max에는 bias가 숨어 있다. <InlineMath math="s'"/>의 모든 행동이 실제로는 value가 0인데 추정값에 noise가
+                        있다고 하자. 그중 가장 큰 추정값은 거의 언제나 양수이고, 갱신은 이 overestimation을 앞 상태로 전달한다. 추정값이
                         확률변수이면 Jensen 부등식에 따라 항상 다음이 성립한다.
                     </p>
                     <BlockMath math="\mathbb{E}\big[\max_{a} Q(s', a)\big] \;\ge\; \max_{a} \mathbb{E}\big[Q(s', a)\big]"/>
                     <Terms items={[
-                        ["Q(s', a)", "다음 상태에서 행동 a의 value를 잡음 섞어 추정한 값"],
-                        ["\\mathbb{E}", "추정값의 잡음에 대한 평균"],
+                        ["Q(s', a)", "다음 상태에서 행동 a의 value를 noise 섞어 추정한 값"],
+                        ["\\mathbb{E}", "추정값의 noise에 대한 평균"],
                     ]}/>
                     <p>
-                        같은 숫자로 행동을 <em>고르고</em> 그 행동을 <em>채점</em>까지 하기 때문에 생기는 문제다. Double
-                        Q-learning(van Hasselt, 2010)은 서로 다른 표본으로 학습한 표 두 개를 둔다. 하나가 고르고 다른 하나가
-                        채점한다.
+                        같은 숫자로 행동을 <em>선택</em>하고 그 행동을 <em>평가</em>까지 하기 때문에 생기는 문제다. Double
+                        Q-learning(van Hasselt, 2010)은 서로 다른 sample로 학습한 표 두 개를 둔다. 하나가 선택하고 다른 하나가 평가한다.
                     </p>
                     <BlockMath math="Q_A(s, a) \leftarrow Q_A(s, a) + \alpha\big[\,r + \gamma\, Q_B\big(s', \arg\max_{a'} Q_A(s', a')\big) - Q_A(s, a)\,\big]"/>
                     <Terms items={[
                         ["Q_A", "이번 갱신에서 동전 던지기로 뽑힌 표. 다음 행동을 고른다"],
-                        ["Q_B", <><strong>새로 추가된 항</strong>. 고른 행동을 채점하는 다른 표</>],
+                        ["Q_B", <><strong>새로 추가된 항</strong>. 선택한 행동을 평가하는 다른 표</>],
                         ["\\alpha, \\gamma", "step size와 discount factor"],
                         ["r, s'", "관측한 보상과 다음 상태"],
                     ]}/>
@@ -236,7 +234,7 @@ const QLearningPage = () => {
                     <li><InlineMath math="\varepsilon"/>-greedy 정책으로 고른다. 동점은 무작위로 고른다. 그러지 않으면 표가 전부 0일
                         때 늘 같은 방향으로만 간다.</li>
                     <li>행동하고 결과를 관측한다. 환경의 모델은 쓰지 않는다.</li>
-                    <li>다음 상태의 가장 큰 값을 가져온다. 종료 상태라면 더 받을 보상이 없으므로 0이다. 이 경우를 빠뜨려 value가 너무
+                    <li>다음 상태의 가장 큰 값을 가져온다. terminal state라면 더 받을 보상이 없으므로 0이다. 이 경우를 빠뜨려 value가 너무
                         커지는 버그가 흔하다.</li>
                     <li>target 쪽으로 옮긴다. 대괄호 안이 TD error이고, <InlineMath math="Q = q_*"/>가 되면 평균이 0이다.</li>
                 </ol>}
@@ -281,7 +279,7 @@ const QLearningPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            유한한 MDP이고 <InlineMath math="\gamma < 1"/>이라고 가정한다. optimality equation의 우변을 연산자로 쓴다.
+                            유한한 MDP이고 <InlineMath math="\gamma < 1"/>이라고 가정한다. optimality equation의 우변을 operator로 쓴다.
                         </p>
                         <BlockMath math="(TQ)(s, a) = \mathbb{E}\big[R + \gamma \max_{a'} Q(S', a') \,\big|\, s, a\big]"/>
                         <Terms items={[
@@ -306,7 +304,7 @@ const QLearningPage = () => {
                         </p>
                         <p>
                             <strong>3단계.</strong> 갱신식은 <InlineMath math="Q \leftarrow (1 - \alpha) Q + \alpha (TQ + w)"/>로 쓸 수
-                            있다. 잡음 <InlineMath math="w"/>는 과거가 주어졌을 때 평균이 0이고, 분산은 상수와{" "}
+                            있다. noise <InlineMath math="w"/>는 과거가 주어졌을 때 평균이 0이고, 분산은 상수와{" "}
                             <InlineMath math="\lVert Q \rVert_\infty^2"/>의 상수배를 더한 값을 넘지 않는다. contraction의 stochastic approximation은
                             두 step size 조건에서 fixed point로 수렴한다(Jaakkola, Jordan &amp; Singh, 1994). 따라서{" "}
                             <InlineMath math="Q \to q_*"/>이다. <InlineMath math="\blacksquare"/>
@@ -325,8 +323,7 @@ const QLearningPage = () => {
                 </p>}
                 ko={<p>
                     칸마다 행동 네 개를 삼각형으로 나눠 <InlineMath math="Q(s, a)"/>를 색으로 보여 준다. 선은 greedy 정책이 지나는
-                    경로다. value가 목표 지점에서 방문할 때마다 한 칸씩 거꾸로 퍼지는 모습을 볼 수 있다. <code>epsilon</code>을 0.3으로
-                    올려 보자. 배운 경로는 그대로 절벽 옆을 지나지만 학습 중의 return은 떨어진다. 칸을 누르면 벽을 놓거나 치울 수 있다.
+                    경로다. value가 목표 지점에서 방문할 때마다 한 칸씩 거꾸로 퍼지는 모습을 볼 수 있다. <code>epsilon</code>을 0.3으로 올리면 배운 경로는 그대로 절벽 옆을 지나지만 학습 중의 return은 떨어진다. 칸을 누르면 벽을 놓거나 치울 수 있다.
                 </p>}
             />
             <TrainingLab

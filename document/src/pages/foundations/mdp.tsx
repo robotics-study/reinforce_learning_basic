@@ -53,7 +53,7 @@ const MdpPage = () => {
                 ko={<p>
                     bandit에서는 한 번의 선택이 다음 선택에 아무 영향도 주지 않는다. 이동 로봇은 다르다. 지금 왼쪽으로 돌면 10초 뒤에
                     있을 복도가 달라지고, 그때 받을 수 있는 보상도 달라진다. Markov decision process(MDP)는 bandit에 상태와 시간을 더한
-                    모형이다. 이 페이지에서는 MDP를 정의하고, 정책이 좋다는 말의 뜻을 정하고, Bellman 방정식 두 개를 유도한다. 이 사이트의
+                    모형이다. 이 페이지에서는 MDP를 정의하고, 정책이 좋다는 말의 뜻을 정하고, Bellman equation 두 개를 유도한다. 이 사이트의
                     알고리즘은 거의 모두 이 방정식을 풀거나 근사한다. 다른 페이지에서 쓰는 기호도 여기서 정한다.
                 </p>}
             />
@@ -317,7 +317,7 @@ const MdpPage = () => {
                         ["\\mathbf{v}", <>terminal state를 뺀 모든 상태의 value vector. 이 식의 해가 <InlineMath math="v_\pi"/>다</>],
                         ["\\mathbf{r}_\\pi", "π를 따를 때 상태마다 기대되는 다음 보상"],
                         ["P_\\pi", "π를 따를 때 terminal state가 아닌 상태 사이의 transition probability"],
-                        ["I", "단위 행렬"],
+                        ["I", "identity matrix"],
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <BlockMath math={ENTRIES}/>
@@ -396,7 +396,7 @@ const MdpPage = () => {
                         <p>
                             <strong>2단계.</strong> <InlineMath math="(I - \gamma P_\pi)\mathbf{x} = 0"/>이면{" "}
                             <InlineMath math="\lVert \mathbf{x} \rVert_\infty = \lVert \gamma P_\pi \mathbf{x} \rVert_\infty \le \gamma \lVert \mathbf{x} \rVert_\infty"/>이므로{" "}
-                            <InlineMath math="\mathbf{x} = 0"/>일 수밖에 없다. 영공간이 0뿐인 정사각 행렬은 역행렬이 있다.
+                            <InlineMath math="\mathbf{x} = 0"/>일 수밖에 없다. null space가 0뿐인 정사각 행렬은 역행렬이 있다.
                         </p>
                         <p>
                             <strong>3단계.</strong> sweep의 식에서{" "}
@@ -691,7 +691,7 @@ const MdpPage = () => {
                     <li><strong>정확한 해</strong>: 밀집 행렬로 풀면 <InlineMath math="O(|S|^3)"/> 시간과{" "}
                         <InlineMath math="O(|S|^2)"/> 메모리가 들고, <InlineMath math="\gamma"/>와는 무관하다.</li>
                     <li><strong>sweep 한 번</strong>: 일반적으로 <InlineMath math="O(|S|^2|A|)"/>이고, 행동마다 가능한 결과가{" "}
-                        <InlineMath math="b"/>개 이하이면 <InlineMath math="O(b|S||A|)"/>이다. 이 격자에서는{" "}
+                        <InlineMath math="b"/>개 이하이면 <InlineMath math="O(b|S||A|)"/>이다. 이 grid에서는{" "}
                         <InlineMath math="b = 3"/>이다.</li>
                     <li><strong>sweep의 수</strong>: 오차를 <InlineMath math="\delta"/>배로 줄이는 데 많아야 약{" "}
                         <InlineMath math="\ln(1/\delta)/(1 - \gamma)"/>번이다. 이 한계는 episode가 끝난다는 사실을 쓰지 않는다. 정책이
@@ -762,7 +762,7 @@ const MdpPage = () => {
                         <code>slip</code>으로 옆으로 미끄러진다. 칸을 누르면 벽을 놓거나 치울 수 있다.
                     </p>
                     <ul>
-                        <li>classic 지도에서 <code>policy</code>를 uniform, right, optimal로 바꿔 보자. 출발 상태의 value가 −0.40, −0.58,
+                        <li>classic 지도에서 <code>policy</code>를 uniform, right, optimal로 바꾸면 출발 상태의 value가 −0.40, −0.58,
                             0.37로 달라진다.</li>
                         <li><code>gamma</code>를 0.99로 올리면 uniform 정책의 sweep이 78번에서 229번으로 늘어난다. 더 먼 미래까지 더해야
                             하기 때문이다.</li>
@@ -775,7 +775,7 @@ const MdpPage = () => {
             />
             <TrainingLab
                 slug="mdp" fps={8} editableGrid
-                label={t("Evaluating a fixed policy on a grid world", "격자 세계에서 고정된 정책 평가하기")}
+                label={t("Evaluating a fixed policy on a grid world", "grid world에서 고정된 정책 평가하기")}
                 xLabel={{en: "sweep", ko: "sweep"}}
                 controls={[
                     {name: "grid", values: ["classic", "open", "maze", "cliff"]},

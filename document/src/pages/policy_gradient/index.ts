@@ -7,7 +7,7 @@ const section: ISection = {
     desc: {
         en: "Optimize the policy directly. REINFORCE follows a noisy gradient, actor-critic methods reduce its " +
             "variance, and TRPO and PPO bound how far one update may move the policy.",
-        ko: "정책을 직접 최적화한다. REINFORCE는 잡음이 큰 기울기를 따르고, actor-critic은 " +
+        ko: "정책을 직접 최적화한다. REINFORCE는 noise가 큰 기울기를 따르고, actor-critic은 " +
             "그 분산을 줄인다. TRPO와 PPO는 한 번의 갱신이 정책을 얼마나 바꿀 수 " +
             "있는지 제한한다.",
     },
@@ -26,7 +26,7 @@ const section: ISection = {
                 en: "Raises the probability of actions in proportion to the return that followed. Reward-to-go and a " +
                     "learned baseline remove much of the noise without adding bias.",
                 ko: "행동 뒤에 얻은 return에 비례해 그 행동의 확률을 높인다. reward-to-go와 학습한 baseline을 쓰면 " +
-                    "편향 없이 잡음을 크게 줄일 수 있다.",
+                    "편향 없이 noise를 크게 줄일 수 있다.",
             },
             contents: lazy(() => import("./reinforce")),
             sections: [
@@ -53,7 +53,7 @@ const section: ISection = {
             sections: [
                 {en: "Advantage and the TD Error", ko: "Advantage와 TD error"},
                 {en: "Generalized Advantage Estimation", ko: "Generalized Advantage Estimation"},
-                {en: "Entropy Bonus and Parallel Environments", ko: "Entropy 보너스와 병렬 환경"},
+                {en: "Entropy Bonus and Parallel Environments", ko: "Entropy bonus와 병렬 환경"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},
@@ -90,7 +90,7 @@ const section: ISection = {
             blurb: {
                 en: "Clips the probability ratio so that moving the policy too far earns nothing. One batch then serves " +
                     "several epochs of ordinary gradient steps.",
-                ko: "probability ratio를 clipping해서 정책을 너무 멀리 옮겨도 이득이 없게 만든다. 그래서 batch 하나로 평범한 gradient 갱신을 " +
+                ko: "probability ratio를 clipping해서 정책을 너무 멀리 옮겨도 objective가 커지지 않게 만든다. 그래서 batch 하나로 평범한 gradient 갱신을 " +
                     "여러 epoch 할 수 있다.",
             },
             contents: lazy(() => import("./ppo")),

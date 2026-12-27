@@ -22,7 +22,7 @@ const KEYWORDS: Record<CodeLang, Set<string>> = {
     ]),
 };
 
-// 언어별 마스터 토큰 정규식 — 순서가 우선순위다 (comment > string > number > word).
+// 언어별 마스터 token 정규식 — 순서가 우선순위다 (comment > string > number > word).
 const PATTERNS: Record<CodeLang, RegExp> = {
     python: /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?''')|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(@\w+)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g,
     typescript: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:[^`\\]|\\.)*`)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_$][\w$]*)/g,

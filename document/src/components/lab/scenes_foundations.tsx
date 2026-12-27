@@ -96,7 +96,7 @@ export const BanditScene = ({frame}: {frame: Frame}) => {
             </p>
             <p className="text-xs text-center tabular-nums !my-1">
                 {t("average regret", "평균 regret")} {frame.metrics[`regret_${info.metric}`].toFixed(1)}
-                <span className="text-muted"> · {t("Lai–Robbins rate", "Lai–Robbins 비율")} C ln t = {frame.metrics.lai_robbins.toFixed(1)}</span>
+                <span className="text-muted"> · {t("Lai–Robbins rate", "Lai–Robbins rate")} C ln t = {frame.metrics.lai_robbins.toFixed(1)}</span>
             </p>
         </div>
     )
@@ -172,7 +172,7 @@ export const AgentLoop = () => {
     )
 }
 
-// 두 Bellman 방정식이 각각 무엇을 평균하고 무엇에서 최댓값을 고르는지 보여 주는 backup 그림.
+// 두 Bellman equation이 각각 무엇을 평균하고 무엇에서 최댓값을 고르는지 보여 주는 backup 그림.
 export const BackupDiagrams = () => {
     const t = useTr()
     const tree = (x0: number, max: boolean) => {

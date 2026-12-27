@@ -44,7 +44,7 @@ const DqnExtensionsPage = () => {
                     replay and n-step returns, and puts each behind a switch so that you can measure it.
                 </p>}
                 ko={<p>
-                    DQN에는 약점이 몇 가지 남아 있었다. target의 최댓값이 value를 실제보다 높게 추정하고, 모든 전이를 똑같은 빈도로 다시 쓰고,
+                    DQN에는 약점이 몇 가지 남아 있었다. target의 최댓값이 value를 실제보다 높게 추정하고, 모든 transition을 똑같은 빈도로 다시 쓰고,
                     보상은 target마다 한 스텝씩만 앞으로 전해진다. 2015년에서 2017년 사이에 이 문제들을 하나씩 다룬 논문이 나왔다. 이
                     페이지는 그중 Double DQN, dueling network, prioritized replay, n-step return을 유도한다. 데모에서는 스위치로 하나씩
                     켜고 끄면서 효과를 잴 수 있다.
@@ -55,7 +55,7 @@ const DqnExtensionsPage = () => {
             <T
                 en={<>
                     <p>
-                        The DQN target uses the same network to choose the next action and to score it. Estimates that are too high by
+                        The DQN target uses the same network to select the next action and to evaluate it. Estimates that are too high by
                         chance are the ones chosen, so errors turn into a positive bias (see Q-learning). Double DQN (van Hasselt et
                         al., 2016) uses the two networks that DQN already has. The online network chooses and the target network
                         scores:
@@ -76,9 +76,9 @@ const DqnExtensionsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        DQN의 target은 다음 행동을 고르는 일과 그 행동을 채점하는 일에 같은 신경망을 쓴다. 우연히 높게 추정된 행동이 뽑히므로
+                        DQN의 target은 다음 행동의 선택(selection)과 평가(evaluation)에 같은 신경망을 쓴다. 우연히 높게 추정된 행동이 뽑히므로
                         오차가 양의 편향으로 바뀐다(Q-learning 페이지 참고). Double DQN(van Hasselt et al., 2016)은 DQN이 이미 가지고 있는
-                        두 신경망을 나눠 쓴다. online network가 고르고 target network가 채점한다.
+                        두 신경망을 나눠 쓴다. online network가 선택하고 target network가 평가한다.
                     </p>
                     <BlockMath math="y = r + \gamma\,(1 - d)\, Q\big(s', \arg\max_{a'} Q(s', a'; \theta);\, \theta^-\big)"/>
                     <Terms items={[
@@ -90,7 +90,7 @@ const DqnExtensionsPage = () => {
                     ]}/>
                     <p>
                         target network는 online network의 예전 사본이라 둘의 오차는 서로 상관이 있다. 그래서 편향이 줄어들 뿐 없어지지는
-                        않는다. Double Q-learning의 두 표는 서로 다른 표본을 보므로 이보다 독립에 가깝다.
+                        않는다. Double Q-learning의 두 표는 서로 다른 sample을 보므로 이보다 독립에 가깝다.
                     </p>
                 </>}
             />
@@ -171,26 +171,26 @@ const DqnExtensionsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        균등하게 뽑으면 신경망이 이미 잘 맞히는 전이에 갱신을 대부분 쓰게 된다. prioritized replay(Schaul et al., 2016)는
-                        전이마다 마지막으로 계산한 TD error에 비례해 뽑는다.
+                        균등하게 뽑으면 신경망이 이미 잘 맞히는 transition에 갱신을 대부분 쓰게 된다. prioritized replay(Schaul et al., 2016)는
+                        transition마다 마지막으로 계산한 TD error에 비례해 뽑는다.
                     </p>
                     <BlockMath math="P(i) = \frac{p_i^{\,\alpha}}{\sum_k p_k^{\,\alpha}}, \quad p_i = |\delta_i| + \epsilon, \qquad w_i = \frac{\big(N\, P(i)\big)^{-\beta}}{\max_j w_j}"/>
                     <Terms items={[
-                        ["P(i)", <><strong>새로 추가된 항</strong>. 전이 i를 뽑을 확률</>],
-                        ["p_i", "전이 i의 priority"],
-                        ["\\delta_i", "전이 i를 마지막으로 썼을 때의 TD error"],
-                        ["\\epsilon", "작은 상수. 다시는 뽑히지 않는 전이가 생기지 않게 한다"],
+                        ["P(i)", <><strong>새로 추가된 항</strong>. transition i를 뽑을 확률</>],
+                        ["p_i", "transition i의 priority"],
+                        ["\\delta_i", "transition i를 마지막으로 썼을 때의 TD error"],
+                        ["\\epsilon", "작은 상수. 다시는 뽑히지 않는 transition이 생기지 않게 한다"],
                         ["\\alpha", "priority를 반영하는 정도. 0이면 균등하게 뽑는다"],
-                        ["w_i", <><strong>새로 추가된 항</strong>. 전이 i의 손실에 곱하는 importance weight</>],
+                        ["w_i", <><strong>새로 추가된 항</strong>. transition i의 손실에 곱하는 importance weight</>],
                         ["\\beta", "보정하는 정도. 학습하는 동안 1까지 올린다"],
-                        ["N", "저장된 전이의 개수"],
+                        ["N", "저장된 transition의 개수"],
                     ]}/>
                     <p>
-                        손실은 표본을 뽑는 분포에 따라 달라지므로 가중치로 보정해야 한다. 보상이나 전이에 무작위성이 있을 때 뜻밖의 결과를 더
+                        손실은 sample을 뽑는 분포에 따라 달라지므로 가중치로 보정해야 한다. 보상이나 transition에 무작위성이 있을 때 뜻밖의 결과를 더
                         자주 뽑으면 target의 평균이 한쪽으로 치우친다. <InlineMath math="\beta = 1"/>이고 최댓값으로 나누기 전이면 기울기{" "}
                         <InlineMath math="g_i"/>에 대해{" "}
                         <InlineMath math="\sum_i P(i) \cdot \tfrac{1}{N P(i)}\, g_i = \tfrac1N \sum_i g_i"/>이므로 기댓값이 균등하게 뽑을
-                        때와 같아진다. 최댓값으로 나누는 것은 step을 줄이기만 한다. 표본 추출과 priority 갱신은 sum tree로 한다. 자식의
+                        때와 같아진다. 최댓값으로 나누는 것은 step을 줄이기만 한다. sampling과 priority 갱신은 sum tree로 한다. 자식의
                         합을 노드에 적어 둔 이진 트리이고, 두 연산 모두 <InlineMath math="O(\log N)"/>에 끝난다.
                     </p>
                 </>}
@@ -226,7 +226,7 @@ const DqnExtensionsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        One-step target에서는 target network를 복사할 때마다 정보가 전이 하나만큼만 앞으로 전해진다.{" "}
+                        One-step target에서는 target network를 복사할 때마다 정보가 transition 하나만큼만 앞으로 전해진다.{" "}
                         <InlineMath math="n"/>-step target은 관측한 보상을 먼저 더하고 나중에 bootstrap한다.
                     </p>
                     <BlockMath math="y^{(n)} = \sum_{k=0}^{n-1} \gamma^k r_{t+k} + \gamma^n \max_{a'} Q(s_{t+n}, a'; \theta^-)"/>
@@ -267,10 +267,10 @@ const DqnExtensionsPage = () => {
                 ko={<ul>
                     <li><strong>새로 생기는 보장은 없다.</strong> 무엇을 켜도 function approximation, bootstrap, off-policy 데이터를 함께
                         쓰는 것은 그대로다. 발산할 가능성도 그대로 남는다.</li>
-                    <li><strong>Double DQN</strong>은 다음 상태에 대한 online network의 순전파가 한 번 더 든다.</li>
-                    <li><strong>Dueling</strong>은 두 stream이 원래 층의 폭을 나눠 쓰면 추가 비용이 거의 없다. 우리 구현이 그렇다.</li>
+                    <li><strong>Double DQN</strong>은 다음 상태에 대한 online network의 forward pass가 한 번 더 든다.</li>
+                    <li><strong>Dueling</strong>은 두 stream이 원래 layer의 폭을 나눠 쓰면 추가 비용이 거의 없다. 우리 구현이 그렇다.</li>
                     <li><strong>Prioritized replay</strong>는 크기 <InlineMath math="B"/>인 minibatch마다{" "}
-                        <InlineMath math="O(B \log N)"/>이 더 들고, 맞춰야 할 지수가 두 개 생긴다. 전이의 오차는 뽑혔을 때만 다시
+                        <InlineMath math="O(B \log N)"/>이 더 들고, 맞춰야 할 지수가 두 개 생긴다. transition의 오차는 뽑혔을 때만 다시
                         계산하므로 priority는 늘 조금 낡은 값이다.</li>
                     <li><strong>N-step return</strong>은 비용이 거의 없지만 <InlineMath math="n"/>이 크면 off-policy 편향이 심해진다.</li>
                 </ul>}
@@ -302,13 +302,13 @@ const DqnExtensionsPage = () => {
                         sum is available directly.</li>
                 </ol>}
                 ko={<ol>
-                    <li>공유하는 은닉층 뒤에 stream이 둘 있다. 논문은 공유하는 층으로 들어가는 기울기의 크기도 조절하는데 여기서는 뺐다.</li>
+                    <li>공유하는 hidden layer 뒤에 stream이 둘 있다. 논문은 공유하는 layer로 들어가는 기울기의 크기도 조절하는데 여기서는 뺐다.</li>
                     <li>episode 끝에서는 n보다 짧은 합도 저장한다. 버리면 넘어지기 직전의 상태 <InlineMath math="n - 1"/>개를 배우지 못한다.
-                        discount의 지수가 표본마다 다르므로 함께 저장해 둔다.</li>
-                    <li>전체 priority를 똑같은 크기의 <InlineMath math="B"/>개 구간으로 나누고 구간마다 하나씩 뽑는다. 새 전이는 아직 오차를
+                        discount의 지수가 sample마다 다르므로 함께 저장해 둔다.</li>
+                    <li>전체 priority를 똑같은 크기의 <InlineMath math="B"/>개 구간으로 나누고 구간마다 하나씩 뽑는다. 새 transition은 아직 오차를
                         모르므로 지금까지 나온 가장 큰 priority로 넣는다.</li>
                     <li>가중치는 손실에 곱한다. Huber 손실 안의 오차에 곱하면 안 된다.</li>
-                    <li><InlineMath math="\theta"/>로 고르고 <InlineMath math="\theta^-"/>로 채점한다. 둘을 바꿔도 프로그램은 돌아가서 놓치기
+                    <li><InlineMath math="\theta"/>로 선택하고 <InlineMath math="\theta^-"/>로 평가한다. 둘을 바꿔도 프로그램은 돌아가서 놓치기
                         쉬운 실수다.</li>
                     <li>새 오차를 같은 자리에 다시 적는다. 트리에는 <InlineMath math="p_i^\alpha"/>를 저장하므로 합을 바로 읽을 수 있다.</li>
                 </ol>}
@@ -461,7 +461,7 @@ const DqnExtensionsPage = () => {
                     <p>
                         작은 과제 하나를 seed 다섯 개로 돌린 결과라 큰 차이만 믿을 수 있다. Double DQN과 prioritized replay의 순서는 다른
                         seed에서 바뀔 수 있고, 더 어려운 문제에서의 순위도 알 수 없다. 스위치는 서로 독립이므로 <code>seed</code> 버튼과
-                        함께 다른 조합도 시험해 보기 바란다.
+                        함께 다른 조합도 실행할 수 있다.
                     </p>
                 </>}
             />

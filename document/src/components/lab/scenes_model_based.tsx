@@ -82,7 +82,7 @@ interface TreeProps {
     onPath: number[]
 }
 
-// 많이 방문한 노드만 그린 탐색 트리. 원의 크기는 방문 횟수, 색은 그 수를 둔 쪽의 평균 점수다.
+// 많이 방문한 노드만 그린 search tree. 원의 크기는 방문 횟수, 색은 그 수를 둔 쪽의 평균 점수다.
 const Tree = ({parent, action, visits, mean, onPath}: TreeProps) => {
     const {x, depth, width} = useMemo(() => {
         const children: number[][] = parent.map(() => [])
@@ -230,7 +230,7 @@ export const PlayMcts = () => {
                 <div>
                     <p className="text-sm text-center !my-1 text-muted">
                         {match.thought
-                            ? `${t("what MCTS thought, expected score", "MCTS의 직전 탐색, 예상 점수")} ${match.thought.score.toFixed(2)}`
+                            ? `${t("last MCTS search, expected score", "MCTS의 직전 search, 예상 점수")} ${match.thought.score.toFixed(2)}`
                             : t("MCTS has not moved yet", "MCTS가 아직 두지 않았다")}
                     </p>
                     <Board game={game} cells={match.thought?.cells ?? game.start()} shade={match.thought?.share}
@@ -277,7 +277,7 @@ export const PlayNetwork = ({weights, hidden, cPuct}: {weights: number[]; hidden
                 <Choice active={human === 1} onClick={() => restart(1)}>{t("you start", "내가 먼저")}</Choice>
                 <Choice active={human === -1} onClick={() => restart(-1)}>{t("network starts", "신경망이 먼저")}</Choice>
                 <Choice active={!withSearch} onClick={() => setWithSearch(false)}>{t("network only", "신경망만")}</Choice>
-                <Choice active={withSearch} onClick={() => setWithSearch(true)}>{t("network + search", "신경망 + 탐색")}</Choice>
+                <Choice active={withSearch} onClick={() => setWithSearch(true)}>{t("network + search", "신경망 + search")}</Choice>
             </div>
             <Board game={game} cells={cells} shade={shade} notes={shade.map((q) => (q === null ? null : percent(q)))}
                    onPlay={result === null ? (a) => setCells(reply(game.play(cells, a))) : undefined}/>
@@ -289,7 +289,7 @@ export const PlayNetwork = ({weights, hidden, cPuct}: {weights: number[]; hidden
     )
 }
 
-// --- 학습한 동역학 -------------------------------------------------------------------
+// --- 학습한 dynamics -------------------------------------------------------------------
 
 const FAN = 20                    // 엔진이 내보내는 open-loop 예측 하나의 길이
 const STEP = 0.1                  // 결정 하나의 시간(s). 기본 repeat = 2일 때
@@ -369,7 +369,7 @@ export const DreamScene = ({arrays}: {arrays: Record<string, number[]>}) => {
         <svg viewBox="0 0 400 214" className="w-full h-auto block" role="img" aria-label="real and imagined images">
             <text x="115" y="16" textAnchor="middle" fontSize="12" fill="var(--text)">{t("real", "실제")}</text>
             <text x="285" y="16" textAnchor="middle" fontSize="12" fill="var(--text)">
-                {index < CONTEXT ? t("model, sees the image", "모델, 화면을 봄") : t("model, blind", "모델, 화면 없이 예측")}
+                {index < CONTEXT ? t("model, posterior", "모델, posterior") : t("model, open-loop prediction", "모델, open-loop prediction")}
             </text>
             <Screen pixels={at(current.real)} x={50} color="var(--accent)"/>
             <Screen pixels={at(current.dream)} x={220} color="#f59e0b"/>

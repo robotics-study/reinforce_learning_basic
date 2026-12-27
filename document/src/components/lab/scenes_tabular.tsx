@@ -42,7 +42,7 @@ export interface ValueLine {
     dashed?: boolean
 }
 
-// 일렬로 놓인 상태의 value. values의 양 끝은 종료 상태라 그리지 않는다. trace는 아래쪽 막대다.
+// 일렬로 놓인 상태의 value. values의 양 끝은 terminal state라 그리지 않는다. trace는 아래쪽 막대다.
 export const WalkScene = ({lines, trace, traceLabel}: {
     lines: ValueLine[]; trace?: number[]; traceLabel?: string
 }) => {
@@ -118,7 +118,7 @@ export const EstimatesScene = ({rows, truth, range, truthLabel}: {
     )
 }
 
-// 갱신 한 번이 쓰는 표본의 범위(backup diagram). 빈 원은 상태, 작은 점은 행동, 사각형은 종료 상태다.
+// 갱신 한 번이 쓰는 sample의 범위(backup diagram). 빈 원은 상태, 작은 점은 행동, 사각형은 terminal state다.
 export const BackupFigure = ({labels}: {labels: {dp: string; td: string; nstep: string; mc: string; bootstrap: string; end: string}}) => {
     const STEP = 44
     const column = (x: number, steps: number, title: string, terminal: boolean) => (

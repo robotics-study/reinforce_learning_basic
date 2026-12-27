@@ -11,7 +11,7 @@ export class Adam {
         this.v = params.map((p) => new Float64Array(p.data.length))
     }
 
-    // 역전파하고 한 스텝 움직인다. 제한하기 전의 기울기 norm을 돌려준다.
+    // backward pass하고 한 스텝 움직인다. 제한하기 전의 기울기 norm을 돌려준다.
     step(loss: Tensor): number {
         for (const p of this.params) p.grad = null
         loss.backward()

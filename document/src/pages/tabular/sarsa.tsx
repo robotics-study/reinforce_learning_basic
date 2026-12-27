@@ -65,14 +65,14 @@ const SarsaPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        정책의 action value도 Bellman 방정식을 만족한다. 이때 다음 행동은 같은 정책에서 나온다. transition과 다음 행동을 모두
-                        표본으로 바꾸면 Sarsa의 갱신식이 된다.
+                        정책의 action value도 Bellman equation을 만족한다. 이때 다음 행동은 같은 정책에서 나온다. transition과 다음 행동을 모두
+                        sample로 바꾸면 Sarsa의 갱신식이 된다.
                     </p>
                     <BlockMath math="Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha\big[\,R_{t+1} + \gamma\, Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\,\big]"/>
                     <Terms items={[
                         ["Q(S_t, A_t)", "시각 t에 한 행동의 표 값"],
                         ["R_{t+1}, S_{t+1}", "관측한 보상과 다음 상태"],
-                        ["Q(S_{t+1}, A_{t+1})", <><strong>새로 추가된 항</strong>. agent가 실제로 다음에 할 행동의 value. 다음 상태가 종료 상태이면 0이다</>],
+                        ["Q(S_{t+1}, A_{t+1})", <><strong>새로 추가된 항</strong>. agent가 실제로 다음에 할 행동의 value. 다음 상태가 terminal state이면 0이다</>],
                         ["\\alpha", "step size"],
                         ["\\gamma", "discount factor"],
                     ]}/>
@@ -111,7 +111,7 @@ const SarsaPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        <InlineMath math="A_{t+1}"/>을 뽑으면서 생기는 잡음은 피할 수 있다. 우리 정책의 확률은 우리가 알기 때문이다.
+                        <InlineMath math="A_{t+1}"/>을 뽑으면서 생기는 noise는 피할 수 있다. 우리 정책의 확률은 우리가 알기 때문이다.
                         Expected Sarsa(van Seijen et al., 2009)는 평균을 쓴다.
                     </p>
                     <BlockMath math="Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha\Big[R_{t+1} + \gamma \sum_{a} \pi(a \mid S_{t+1})\, Q(S_{t+1}, a) - Q(S_t, A_t)\Big]"/>
@@ -123,8 +123,8 @@ const SarsaPage = () => {
                         ["\\alpha, \\gamma", "step size와 discount factor"],
                     ]}/>
                     <p>
-                        target의 평균은 Sarsa와 같고 분산은 더 크지 않다(아래 증명). 환경이 결정적이면 target에 무작위성이 남지 않으므로{" "}
-                        <InlineMath math="\alpha = 1"/>도 쓸 수 있다. Sarsa는 자기 exploration이 만든 잡음을 평균 내야 해서 step size가 작아야
+                        target의 평균은 Sarsa와 같고 분산은 더 크지 않다(아래 증명). 환경이 deterministic하면 target에 무작위성이 남지 않으므로{" "}
+                        <InlineMath math="\alpha = 1"/>도 쓸 수 있다. Sarsa는 자기 exploration이 만든 noise를 평균 내야 해서 step size가 작아야
                         한다.
                     </p>
                     <p>
@@ -242,7 +242,7 @@ const SarsaPage = () => {
                 </ol>}
                 ko={<ol>
                     <li>갱신하기 전에 다음 행동을 고른다. Sarsa의 target에 필요하다.</li>
-                    <li>다음 상태의 값을 구한다. 종료 상태라면 0이다.</li>
+                    <li>다음 상태의 값을 구한다. terminal state라면 0이다.</li>
                     <li>표의 값을 target 쪽으로 옮긴다.</li>
                     <li>target에 쓴 바로 그 <InlineMath math="a'"/>를 실행한다. 루프 처음에서 행동을 다시 뽑는 실수가 흔하다. 그래도 코드는
                         돌아가지만, target에 들어간 행동과 실제로 한 행동이 달라진다.</li>
@@ -306,7 +306,7 @@ const SarsaPage = () => {
                         <p>
                             따라서 <InlineMath math="\mathbb{E}[X] = \mathbb{E}[Y]"/>이고 편향도 같다.
                         </p>
-                        <p><strong>2단계.</strong> 전체 분산의 법칙으로 <InlineMath math="X"/>의 분산을 나눈다.</p>
+                        <p><strong>2단계.</strong> law of total variance로 <InlineMath math="X"/>의 분산을 나눈다.</p>
                         <BlockMath math="\operatorname{Var}(X) = \operatorname{Var}(Y) + \gamma^2\, \mathbb{E}\big[\operatorname{Var}\big(Q(S', A') \mid S'\big)\big] \;\ge\; \operatorname{Var}(Y)"/>
                         <Terms items={[
                             ["\\operatorname{Var}(Y)", "환경 때문에 생기는 분산"],

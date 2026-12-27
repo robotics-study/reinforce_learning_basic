@@ -39,8 +39,8 @@ const DiffusionPolicyPage = () => {
                     action sequence by removing noise in small steps, as image generators do.
                 </p>}
                 ko={<p>
-                    여러 사람에게 기둥을 피해 운전해 달라고 하면 왼쪽으로 가는 사람도 있고 오른쪽으로 가는 사람도 있다. 제곱 오차로 학습한 정책은
-                    둘을 평균 내어 기둥을 향해 간다. Diffusion Policy(Chi et al., 2023)는 시범에 나온 행동의 분포 전체를 배운다. 난수로
+                    여러 사람에게 기둥을 피해 조종해 달라고 하면 왼쪽으로 가는 사람도 있고 오른쪽으로 가는 사람도 있다. 제곱 오차로 학습한 정책은
+                    둘을 평균 내어 기둥을 향해 간다. Diffusion Policy(Chi et al., 2023)는 demonstration에 나온 행동의 분포 전체를 배운다. 난수로
                     시작해서 조금씩 noise를 걷어 내며 행동 시퀀스를 만드는데, 이미지 생성 모델과 같은 방식이다.
                 </p>}
             />
@@ -73,7 +73,7 @@ const DiffusionPolicyPage = () => {
                     <p>
                         expert의 절반이 위로, 절반이 아래로 꺾는다면 평균은 똑바로 앞을 향한다. 아무도 하지 않은 행동이다. 차원이 낮으면 행동을
                         이산화하거나 Gaussian mixture를 쓸 수 있다. 하지만 구간의 수는 시퀀스 길이에 따라 지수적으로 늘고, mixture는 맞추기가
-                        까다롭다. diffusion 모델은 봉우리의 개수를 미리 정하지 않고도 이런 분포를 나타낸다.
+                        까다롭다. diffusion model은 mode의 개수를 미리 정하지 않고도 이런 분포를 나타낸다.
                     </p>
                 </>}
             />
@@ -140,7 +140,7 @@ const DiffusionPolicyPage = () => {
                         ["\\alpha_k", <><strong>새로 추가된 항</strong>. k번째 단계에서 남기는 신호 분산의 비율</>],
                         ["\\bar\\alpha_k", "α₁, …, αₖ를 모두 곱한 값. cosine schedule로 정한다(Nichol & Dhariwal, 2021)"],
                         ["\\varepsilon", "chunk와 크기가 같은 표준 Gaussian noise"],
-                        ["I", "단위행렬"],
+                        ["I", "identity matrix"],
                     ]}/>
                     <p>
                         거꾸로 가려면 섞인 noise를 알아야 한다. 신경망이 noise가 섞인 chunk와 observation, noise level을 보고 noise를 예측한다(Ho et
@@ -153,7 +153,7 @@ const DiffusionPolicyPage = () => {
                         ["o", "observation. 여기에는 noise를 섞지 않는다"],
                         ["k", "1과 K 사이에서 균등하게 뽑은 noise level"],
                         ["\\bar\\alpha_k", "k단계에 남아 있는 신호의 비율"],
-                        ["D", "시범을 chunk로 자른 데이터"],
+                        ["D", "demonstration을 chunk로 자른 데이터"],
                     ]}/>
                     <p>
                         이것도 제곱 오차지만 여기서는 평균을 내도 문제가 없다. noise가 많을 때 양쪽의 평균은 작은 보정일 뿐이고, noise가 줄어들면
@@ -192,7 +192,7 @@ const DiffusionPolicyPage = () => {
                 ko={<ul>
                     <li><strong>학습이 안정적이다.</strong> 정답을 아는 회귀이기 때문이다. energy-based 정책은 normalizing constant를 추정해야
                         하지만 여기서는 그 항이 사라진다.</li>
-                    <li><strong>여전히 imitation이다.</strong> 보상이 없다. 나쁜 시범도 그대로 재현하고, behavior cloning처럼 distribution shift의
+                    <li><strong>여전히 imitation이다.</strong> 보상이 없다. 나쁜 demonstration도 그대로 재현하고, behavior cloning처럼 distribution shift의
                         영향을 받는다.</li>
                     <li><strong>실행이 느리다.</strong> chunk 하나에 신경망을 <InlineMath math="K"/>번 계산한다. chunk마다 행동을 여러 개
                         실행하면 부담이 나뉘고, 단계 수를 줄인 sampler도 있다.</li>
@@ -215,7 +215,7 @@ const DiffusionPolicyPage = () => {
             <Pseudocode code={PSEUDOCODE}/>
             <T
                 en={<ol>
-                    <li>Cut the drives into overlapping chunks and pad the end with zeros. Actions must be scaled to{" "}
+                    <li>Cut the trajectories into overlapping chunks and pad the end with zeros. Actions must be scaled to{" "}
                         <InlineMath math="[-1, 1]"/>. Otherwise the noise schedule does not fit the data.</li>
                     <li>Jump directly to level <InlineMath math="k"/>.</li>
                     <li>Predict the noise. The step size decays, and sampling uses a running average of the weights, because
@@ -225,10 +225,10 @@ const DiffusionPolicyPage = () => {
                     <li>Execute only the first part of the chunk, then observe again.</li>
                 </ol>}
                 ko={<ol>
-                    <li>주행을 서로 겹치는 chunk로 자르고 끝은 0으로 채운다. 행동의 범위는 <InlineMath math="[-1, 1]"/>로 맞춰야 한다. 그러지
+                    <li>trajectory를 서로 겹치는 chunk로 자르고 끝은 0으로 채운다. 행동의 범위는 <InlineMath math="[-1, 1]"/>로 맞춰야 한다. 그러지
                         않으면 noise schedule이 데이터와 맞지 않는다.</li>
                     <li><InlineMath math="k"/>단계로 한 번에 건너뛴다.</li>
-                    <li>noise를 예측한다. step size는 차츰 줄인다. 가중치는 갱신할 때마다 흔들려서 표본도 눈에 띄게 달라지므로, 행동을 만들
+                    <li>noise를 예측한다. step size는 차츰 줄인다. 가중치는 갱신할 때마다 흔들려서 sample도 눈에 띄게 달라지므로, 행동을 만들
                         때는 가중치의 이동 평균을 쓴다.</li>
                     <li>noise를 한 단계씩 걷어 낸다. 학습할 때와 행동을 만들 때 schedule의 첨자가 한 칸 어긋나는 실수가 흔하다. 손실은
                         멀쩡한데 결과는 noise로 나온다.</li>
@@ -318,7 +318,7 @@ const DiffusionPolicyPage = () => {
                         ]}/>
                         <p>
                             <strong>4단계.</strong> 앞에 곱해진 계수를 빼면 학습에 쓰는 손실이 된다. 신경망이 답을 나타낼 수 있다면 어느 level이든
-                            최소가 되는 지점은 그대로지만, 손실이 더는 bound 자체와 같지 않다. Ho et al.은 이쪽이 더 좋은 표본을 만들어서
+                            최소가 되는 지점은 그대로지만, 손실이 더는 bound 자체와 같지 않다. Ho et al.은 이쪽이 더 좋은 sample을 만들어서
                             골랐다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -330,7 +330,7 @@ const DiffusionPolicyPage = () => {
                 en={<>
                     <p>
                         A robot has to get past a pillar and reach the green circle. The 60 demonstrations, drawn faintly, use both
-                        sides, chosen by a coin. The upper picture shows 20 test drives after each evaluation. The lower one shows
+                        sides, chosen by a coin. The upper picture shows 20 evaluation rollouts after each evaluation. The lower one shows
                         12 action chunks for the start position while the noise is removed.
                     </p>
                     <p>
@@ -342,8 +342,8 @@ const DiffusionPolicyPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        로봇이 기둥을 지나 초록색 원까지 가야 한다. 흐리게 그린 시범 60개는 동전을 던져 고른 쪽으로 지나간다. 위 그림은 평가할
-                        때마다 20번씩 달린 시험 주행이고, 아래 그림은 출발 위치에서 뽑은 chunk 12개에서 noise를 걷어 내는 과정이다.
+                        로봇이 기둥을 지나 초록색 원까지 가야 한다. 흐리게 그린 demonstration 60개는 동전을 던져 고른 쪽으로 지나간다. 위 그림은 평가할
+                        때마다 20번씩 달린 evaluation rollout이고, 아래 그림은 출발 위치에서 뽑은 chunk 12개에서 noise를 걷어 내는 과정이다.
                     </p>
                     <p>
                         diffusion policy는 양쪽 길을 모두 배운다. <code>policy</code>를 <code>mse</code>로 바꾸면 같은 신경망이 chunk를 바로
@@ -364,13 +364,13 @@ const DiffusionPolicyPage = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "Success rate over 20 drives", ko: "주행 20번의 성공률"}, yRange: [0, 1.05],
+                        title: {en: "Success rate over 20 rollouts", ko: "rollout 20번의 성공률"}, yRange: [0, 1.05],
                         series: [{metric: "success", label: {en: "success", ko: "성공률"}}],
                     },
                     {
-                        title: {en: "Successful drives that pass above", ko: "성공한 주행 중 위로 지나간 비율"}, yRange: [0, 1.05],
+                        title: {en: "Successful rollouts that pass above", ko: "성공한 rollout 중 위로 지나간 비율"}, yRange: [0, 1.05],
                         series: [{metric: "above", label: {en: "share above", ko: "위쪽 비율"}}],
-                        marks: [{y: 0.5, label: {en: "expected in the demonstrations", ko: "시범에서 기대되는 비율"}}],
+                        marks: [{y: 0.5, label: {en: "expected in the demonstrations", ko: "demonstration에서 기대되는 비율"}}],
                     },
                 ]}
                 scene={(props) => <DenoisingScene {...props}/>}

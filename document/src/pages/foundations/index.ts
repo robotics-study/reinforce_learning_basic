@@ -43,12 +43,12 @@ const section: ISection = {
         },
         {
             slug: "mdp",
-            title: {en: "MDPs and Bellman Equations", ko: "MDP와 Bellman 방정식"},
+            title: {en: "MDPs and Bellman Equations", ko: "MDP와 Bellman equation"},
             section: "foundations",
             blurb: {
                 en: "States, returns, and value functions, with the notation used on every page. Evaluates a policy on a " +
                     "grid world by sweeps and compares the result with the exact linear system.",
-                ko: "상태, return, value function과 사이트 전체에서 쓰는 기호를 정의한다. 격자 세계에서 정책을 sweep으로 " +
+                ko: "상태, return, value function과 사이트 전체에서 쓰는 기호를 정의한다. grid world에서 정책을 sweep으로 " +
                     "평가하고 연립방정식의 정확한 해와 비교한다.",
             },
             contents: lazy(() => import("./mdp")),

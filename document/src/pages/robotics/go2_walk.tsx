@@ -36,7 +36,7 @@ const Go2WalkPage = () => {
                     Unitree Go2는 모터 열두 개로 움직이는 사족보행 로봇이다. 이 페이지의 Go2는 가만히 선 상태에서 출발해, 요청받은
                     속도로 앞으로 걷는 법을 배운다. 시뮬레이터는 WebAssembly로 빌드한 MuJoCo다. 로봇이 배우는 동안 발의 접촉과 관절
                     토크, 넘어지는 과정까지 모두 브라우저가 계산한다. 학습 방법은 Augmented Random Search(ARS, Mania, Guy &amp;
-                    Recht, 2018)다. value function도 역전파도 쓰지 않고, rollout 전체의 return만 있으면 된다.
+                    Recht, 2018)다. value function도 backpropagation도 쓰지 않고, rollout 전체의 return만 있으면 된다.
                 </p>}
             />
 
@@ -50,11 +50,11 @@ const Go2WalkPage = () => {
                     <BlockMath math="\begin{gathered} q^{\mathrm{target}}_t = q^{\mathrm{ref}}(\phi_t) + 0.4\, \mathrm{clip}(a_t, -1, 1) \\[4pt] a^{\mathrm{left}}_t = M\, \frac{s_t - \mu}{\sigma_s}, \qquad a^{\mathrm{right}}_t = F M\, \frac{\bar{s}_t - \mu}{\sigma_s} \end{gathered}"/>
                     <Terms items={[
                         ["q^{\\mathrm{target}}_t", "target angles of the 12 joints at step t (rad)"],
-                        ["q^{\\mathrm{ref}}(\\phi_t)", "reference motion: a standing pose, or a rhythm that lifts and swings diagonal legs together"],
-                        ["\\phi_t", "phase of the gait clock, two strides per second"],
+                        ["q^{\\mathrm{ref}}(\\phi_t)", "reference motion: a standing pose, or a trot that lifts and swings diagonal legs together"],
+                        ["\\phi_t", "gait phase, two strides per second"],
                         ["a_t", "action, one number per joint; the left legs and the right legs have six each"],
                         ["M", <><strong>new term</strong>: the policy, a matrix with 6 rows</>],
-                        ["s_t", "inputs: tilt, height, turning rates, velocity, heading, sideways drift, gait clock, constant"],
+                        ["s_t", "inputs: tilt, height, turning rates, velocity, heading, sideways drift, gait phase, constant"],
                         ["\\bar{s}_t", <><strong>new term</strong>: the same inputs with left and right exchanged</>],
                         ["F", <><strong>new term</strong>: flips the sign of the hip joints, which open to opposite sides</>],
                         ["\\mu, \\sigma_s", "mean and standard deviation of every input so far"],
@@ -65,7 +65,7 @@ const Go2WalkPage = () => {
                         one hind foot never left the ground. Sharing also halves the matrix, to 78 numbers.
                     </p>
                     <p>
-                        The reference rhythm bends the diagonal legs in turn and swings them a little. The swing is just large enough
+                        The reference motion bends the diagonal legs in turn and swings them a little. The swing is just large enough
                         that a policy of zeros treads on the spot. Bending alone would push the robot backward. The reward of one step is
                     </p>
                     <BlockMath math="\begin{gathered} r_t = 1.7 - 1.5\, \frac{|v_x - v^{*}|}{v^{*}} - 0.5\,|v_y| - \psi^2 - y^2 \\[4pt] {}- (g_x^2 + g_y^2) - 0.01\, \|a_t\|^2 - 0.05\, \|a_t - a_{t-1}\|^2 - 0.3 \sum_{i=1}^{4} c_i\, \|u_i\| \end{gathered}"/>
@@ -96,7 +96,7 @@ const Go2WalkPage = () => {
                     <BlockMath math="\begin{gathered} q^{\mathrm{target}}_t = q^{\mathrm{ref}}(\phi_t) + 0.4\, \mathrm{clip}(a_t, -1, 1) \\[4pt] a^{\mathrm{left}}_t = M\, \frac{s_t - \mu}{\sigma_s}, \qquad a^{\mathrm{right}}_t = F M\, \frac{\bar{s}_t - \mu}{\sigma_s} \end{gathered}"/>
                     <Terms items={[
                         ["q^{\\mathrm{target}}_t", "시각 t에 관절 12개의 목표 각도(rad)"],
-                        ["q^{\\mathrm{ref}}(\\phi_t)", "기준 동작. 서 있는 자세이거나, 대각선 다리를 함께 들어 앞뒤로 젓는 리듬"],
+                        ["q^{\\mathrm{ref}}(\\phi_t)", "reference motion. 서 있는 자세이거나, 대각선 다리를 함께 들어 앞뒤로 젓는 trot"],
                         ["\\phi_t", "걸음 시계의 위상. 1초에 두 걸음"],
                         ["a_t", "행동. 관절마다 숫자 하나이고, 왼쪽 다리와 오른쪽 다리가 여섯 개씩이다"],
                         ["M", <><strong>새로 추가된 항</strong>. 정책. 행이 6개인 행렬이다</>],
@@ -106,12 +106,12 @@ const Go2WalkPage = () => {
                         ["\\mu, \\sigma_s", "지금까지 본 입력마다의 평균과 표준편차"],
                     ]}/>
                     <p>
-                        행렬 하나를 양쪽이 함께 쓴다. 오른쪽 다리는 거울에 비친 상황을 보고, 왼쪽 다리가 그 상황에서 할 행동을 한다.
+                        행렬 하나를 양쪽이 함께 쓴다. 오른쪽 다리는 좌우를 바꾼 입력을 받고, 왼쪽 다리가 그 상황에서 할 행동을 한다.
                         다리마다 가중치를 따로 두면 절뚝거리는 걸음에 머물 수 있다. 이 페이지의 예전 버전에서는 뒷발 하나가 땅에서 한 번도
                         떨어지지 않았다. 함께 쓰면 행렬도 절반으로 줄어 숫자가 78개다.
                     </p>
                     <p>
-                        기준 리듬은 대각선 다리를 번갈아 굽히면서 앞뒤로 조금 젓는다. 젓는 폭은 값이 모두 0인 정책이 제자리걸음을 할
+                        reference motion은 대각선 다리를 번갈아 굽히면서 앞뒤로 조금 젓는다. 젓는 폭은 값이 모두 0인 정책이 제자리걸음을 할
                         만큼만 준다. 다리를 굽히기만 하면 로봇이 뒤로 밀린다. 한 스텝의 보상은 다음과 같다.
                     </p>
                     <BlockMath math="\begin{gathered} r_t = 1.7 - 1.5\, \frac{|v_x - v^{*}|}{v^{*}} - 0.5\,|v_y| - \psi^2 - y^2 \\[4pt] {}- (g_x^2 + g_y^2) - 0.01\, \|a_t\|^2 - 0.05\, \|a_t - a_{t-1}\|^2 - 0.3 \sum_{i=1}^{4} c_i\, \|u_i\| \end{gathered}"/>
@@ -126,15 +126,15 @@ const Go2WalkPage = () => {
                     ]}/>
                     <p>
                         마지막 항은 발에 대한 것이다. 이 항이 없으면 보상은 몸통만 본다. 몸통만 보면 발을 끌며 가는 것도 발을 떼어 걷는 것과
-                        점수가 같다. 바닥에서 미끄러지는 발에 벌점을 주면 정책은 발을 들어서 앞으로 옮기는 법을 배운다.
+                        점수가 같다. 바닥에서 미끄러지는 발에 penalty를 주면 정책은 발을 들어서 앞으로 옮기는 법을 배운다.
                     </p>
                     <p>
-                        rollout은 4초이고, 넘어지면 일찍 끝난다. 넘어졌다고 벌점을 주지는 않는다. 그 뒤로 보상을 받지 못할 뿐이다.
+                        rollout은 4초이고, 넘어지면 일찍 끝난다. 넘어졌다고 penalty를 주지는 않는다. 그 뒤로 보상을 받지 못할 뿐이다.
                     </p>
                 </>}
             />
 
-            <h2>{t("Searching in the Space of Weights", "가중치 공간에서 탐색하기")}</h2>
+            <h2>{t("Random Search in Parameter Space", "Parameter space에서의 random search")}</h2>
             <T
                 en={<>
                     <p>
@@ -155,7 +155,7 @@ const Go2WalkPage = () => {
                         The simulator is never differentiated. This matters for walking, because a foot touching the ground changes
                         the forces abruptly and the return is a rough function of the weights. Averaging over perturbations smooths
                         it. ARS adds two changes that make this plain estimate practical. It keeps only the best directions, and it
-                        divides the step by the spread of their returns:
+                        divides the step by the standard deviation of their returns:
                     </p>
                     <BlockMath math="M \leftarrow M + \frac{\alpha}{b\, \sigma_R} \sum_{k \in \mathrm{top}(b)} \big[J(M + \nu D_k) - J(M - \nu D_k)\big]\, D_k"/>
                     <Terms items={[
@@ -172,7 +172,7 @@ const Go2WalkPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        policy gradient 방법은 행동마다 잡음을 더한다. ARS는 가중치에 한 번만 잡음을 더하고, 그렇게 고정한 정책으로
+                        policy gradient 방법은 행동마다 noise를 더한다. ARS는 가중치에 한 번만 noise를 더하고, 그렇게 고정한 정책으로
                         rollout을 끝까지 돌린다. 한 방향과 그 반대 방향의 return을 비교하면 그 방향으로 return이 얼마나 가파른지 알 수
                         있다.
                     </p>
@@ -188,7 +188,7 @@ const Go2WalkPage = () => {
                     <p>
                         시뮬레이터를 미분하지 않는다는 점이 보행에서는 중요하다. 발이 땅에 닿는 순간 힘이 갑자기 바뀌어서 return은
                         가중치에 대해 울퉁불퉁한 함수가 된다. 흔든 정책들로 평균을 내면 이 함수가 부드러워진다. ARS는 이 단순한 추정에 두
-                        가지를 더한다. 성적이 좋은 방향만 남기고, 남긴 return들이 흩어진 정도로 step을 나눈다.
+                        가지를 더한다. 성적이 좋은 방향만 남기고, 남긴 return들의 표준편차로 step을 나눈다.
                     </p>
                     <BlockMath math="M \leftarrow M + \frac{\alpha}{b\, \sigma_R} \sum_{k \in \mathrm{top}(b)} \big[J(M + \nu D_k) - J(M - \nu D_k)\big]\, D_k"/>
                     <Terms items={[
@@ -221,9 +221,9 @@ const Go2WalkPage = () => {
                         robot must estimate. The floor is flat, the motors have no delay, and nothing was randomized.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>근처만 찾는 탐색이다.</strong> 부드럽게 만든 return의 기울기를 따라가므로 local optimum에서 멈출 수 있다.
+                    <li><strong>local search다.</strong> 부드럽게 만든 return의 기울기를 따라가므로 local optimum에서 멈출 수 있다.
                         방향을 골라 버리는 것도 추정에 편향을 준다. 가장 좋은 걸음에 도달한다는 보장은 없다.</li>
-                    <li><strong>가중치가 많을수록 잡음이 커진다.</strong> 갱신마다 78차원 공간에서 방향 <InlineMath math="N"/>개만
+                    <li><strong>가중치가 많을수록 noise가 커진다.</strong> 갱신마다 78차원 공간에서 방향 <InlineMath math="N"/>개만
                         본다. 여기서 입력이 적을 때 더 빨리 배우는 이유이고, 큰 신경망을 보통 policy gradient로 학습하는 이유다.</li>
                     <li><strong>갱신 한 번의 비용</strong>은 rollout <InlineMath math="2N"/>번이고 그 밖의 계산은 거의 없다. rollout은 서로
                         독립이라 병렬로 돌리기 쉽다. 메모리는 방향마다 행렬 하나다.</li>
@@ -248,7 +248,7 @@ const Go2WalkPage = () => {
                     <li>The weights stay fixed for the whole rollout. Both signs are tried, so the average return cancels in the
                         difference.</li>
                     <li>A direction counts as good if either side did well. The worse side still tells which way to go.</li>
-                    <li>Use the returns of the kept directions only. The others can include early falls that inflate the spread.</li>
+                    <li>Use the returns of the kept directions only. The others can include early falls that inflate the standard deviation.</li>
                     <li>A frequent bug is dividing by the perturbation size here as well. It is already absorbed by the step
                         size.</li>
                 </ol>}
@@ -257,7 +257,7 @@ const Go2WalkPage = () => {
                         없다. 통계는 갱신 한 번이 끝날 때까지 고정한다. 도중에 바뀌면 짝을 이룬 두 rollout을 비교할 수 없다.</li>
                     <li>rollout이 끝날 때까지 가중치는 그대로다. 양쪽을 모두 시험하면 차이를 구할 때 평균적인 return이 지워진다.</li>
                     <li>둘 중 한쪽이라도 잘했으면 좋은 방향이다. 나쁜 쪽의 return도 어느 쪽으로 가야 할지 알려 준다.</li>
-                    <li>남긴 방향의 return만 쓴다. 나머지에는 일찍 넘어진 rollout이 섞여 있어 표준편차가 부풀 수 있다.</li>
+                    <li>남긴 방향의 return만 쓴다. 나머지에는 일찍 넘어진 rollout이 섞여 있어 표준편차가 커질 수 있다.</li>
                     <li>여기서 흔드는 크기로 한 번 더 나누는 실수가 흔하다. 그 값은 이미 step size에 들어 있다.</li>
                 </ol>}
             />
@@ -374,10 +374,9 @@ const Go2WalkPage = () => {
                         each:
                     </p>
                     <ul>
-                        <li><code>gait</code> off removes the rhythm. The robot starts from a plain standing pose and finds its own way
+                        <li><code>gait</code> off removes the trot from the reference motion. The robot starts from a plain standing pose and finds its own way
                             of moving its legs. It walked 2.1 to 2.4 m at the end, but learned later: after a third of the training four of
-                            the five seeds had covered 0.4 m or less. The return ends at 207 to 254, against 262 to 284 with the
-                            rhythm.</li>
+                            the five seeds had covered 0.4 m or less. The return ends at 207 to 254, against 262 to 284 with it.</li>
                         <li><code>reward</code> = <code>exp</code> uses an exponential of the squared speed error, a common choice for
                             legged robots. At 0.6 m/s of error it is nearly flat, so standing still is almost as good as creeping
                             forward. Three seeds walked as well as with the default reward, one started much later, and one was still
@@ -389,7 +388,7 @@ const Go2WalkPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        학습을 누르고 로봇을 지켜보자. 바닥의 청록색 선은 요청한 속도로 움직이고, 바닥 눈금은 0.5 m 간격이다. 끌면 다른
+                        학습을 누르면 로봇이 배우는 과정이 보인다. 바닥의 청록색 선은 요청한 속도로 움직이고, 바닥 눈금은 0.5 m 간격이다. 끌면 다른
                         방향에서 볼 수 있다. 그림 아래의 슬라이더로 예전 정책의 걸음을 다시 볼 수 있어서, 처음의 시도와 지금을 비교할 수 있다.
                         한 번 학습하는 동안 제어 스텝 45만 번, 로봇의 시간으로 두 시간 반을 시뮬레이션한다. 최근 노트북에서는 1분이 걸리지 않는다.
                     </p>
@@ -398,9 +397,9 @@ const Go2WalkPage = () => {
                         땅에서 떨어지고, 대각선 다리끼리 함께 움직인다. 다른 설정의 결과는 다음과 같다. 각각 seed 다섯 개로 쟀다.
                     </p>
                     <ul>
-                        <li><code>gait</code>를 끄면 리듬이 없어진다. 로봇은 서 있는 자세에서 출발해 다리를 움직이는 법을 스스로 찾는다. 끝에는
+                        <li><code>gait</code>를 끄면 reference motion에서 trot이 빠진다. 로봇은 서 있는 자세에서 출발해 다리를 움직이는 법을 스스로 찾는다. 끝에는
                             2.1~2.4 m를 걸었지만 배우는 것이 늦다. 학습을 3분의 1쯤 했을 때 다섯 seed 중 넷이 0.4 m도 넘지
-                            못했다. 마지막 return은 207~254로, 리듬이 있을 때의 262~284보다 낮다.</li>
+                            못했다. 마지막 return은 207~254로, trot이 있을 때의 262~284보다 낮다.</li>
                         <li><code>reward</code>를 <code>exp</code>로 바꾸면 속도 오차 제곱의 지수함수를 쓴다. 다리 로봇에 흔히 쓰는 꼴이다.
                             오차가 0.6 m/s이면 이 함수는 거의 평평해서, 가만히 서 있어도 조금씩 나아가는 것과 점수가 비슷하다. seed 셋은
                             기본 보상만큼 잘 걸었고, 하나는 훨씬 늦게 걷기 시작했고, 하나는 끝까지 서 있기만 했다.</li>

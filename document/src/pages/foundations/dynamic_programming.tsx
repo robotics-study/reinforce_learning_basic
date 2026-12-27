@@ -55,7 +55,7 @@ const DynamicProgrammingPage = () => {
                     evaluating a policy and making it greedy, reappear in almost every learning algorithm on this site.
                 </p>}
                 ko={<p>
-                    지도를 알고 바퀴가 미끄러질 확률도 안다고 하자. 그러면 시행착오로 배울 것이 없다. Bellman 방정식에서 가장 좋은 정책을
+                    지도를 알고 바퀴가 미끄러질 확률도 안다고 하자. 그러면 시행착오로 배울 것이 없다. Bellman equation에서 가장 좋은 정책을
                     계산하면 된다. dynamic programming은 모든 상태의 value를 저장해 두고 sweep을 되풀이하며 한꺼번에 고친다. 이렇게 완전한
                     모델을 가진 로봇은 드물다. 그래도 정책을 평가하는 단계와 정책을 greedy하게 바꾸는 단계는 이 사이트의 학습 알고리즘
                     대부분에 다시 나온다.
@@ -516,7 +516,7 @@ const DynamicProgrammingPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        계획을 세울 때는 value가 정확해지기 전에 멈추고, 학습하는 agent는 정확한 value를 가져 본 적이 없다. 근사값{" "}
+                        planning에서는 value가 정확해지기 전에 멈추고, 학습하는 agent는 정확한 value를 가져 본 적이 없다. 근사값{" "}
                         <InlineMath math="v"/>에 대해 greedy하게 행동하는 정책은 얼마나 나쁠 수 있을까? <InlineMath math="\gamma < 1"/>이면
                         다음이 성립한다(Singh &amp; Yee, 1994).
                     </p>
@@ -724,17 +724,17 @@ const DynamicProgrammingPage = () => {
                             −6으로 떨어진다.</li>
                         <li><code>modified</code>는 <code>value_iteration</code>보다 sweep은 많지만 backup은 적다. 여기서{" "}
                             <code>eval_sweeps</code> 20은 너무 많다.</li>
-                        <li>open 지도에서 <code>slip</code>을 0으로, <code>method</code>를 <code>gauss_seidel</code>로 바꿔 보자. 기본 순서로는
+                        <li>open 지도에서 <code>slip</code>을 0으로, <code>method</code>를 <code>gauss_seidel</code>로 바꾼 경우다. 기본 순서로는
                             sweep이 13번 필요하다. <code>reverse</code>를 켜면 목표 쪽 상태를 먼저 방문하므로 2번이면 된다. 한 번은 value를
                             계산하고 한 번은 더 바뀌지 않는다는 것을 확인한다.</li>
-                        <li>cliff 지도에서 <code>slip</code> 0과 0.2를 비교해 보자. 미끄러지지 않으면 절벽을 따라가고, 미끄러지면 절벽 옆의
+                        <li>cliff 지도에서 <code>slip</code> 0과 0.2를 비교한 경우다. 미끄러지지 않으면 절벽을 따라가고, 미끄러지면 절벽 옆의
                             화살표가 절벽 반대쪽을 가리킨다.</li>
                     </ul>
                 </>}
             />
             <TrainingLab
                 slug="dynamic_programming" fps={10} editableGrid
-                label={t("Planning on a grid world", "격자 세계에서 계획하기")}
+                label={t("Planning on a grid world", "grid world에서의 planning")}
                 xLabel={{en: "backups", ko: "backup"}}
                 controls={[
                     {name: "grid", values: ["maze", "classic", "open", "cliff"]},

@@ -29,7 +29,7 @@ repeat for the available time:
         W += z seen by the player who moved into the node
 play the move whose child has the most visits                     # 5`
 
-// edges 자리에서 O의 수마다 무작위 대국의 결과를 정확히 평균한 값 (이기면 1, 비기면 1/2).
+// edges 자리에서 O의 수마다 random rollout의 결과를 정확히 평균한 값 (이기면 1, 비기면 1/2).
 const RANDOM_SCORES: Record<number, string> = {0: "0.48", 2: "0.37", 4: "0.37", 6: "0.50", 7: "0.28", 8: "0.33"}
 
 const MctsPage = () => {
@@ -43,17 +43,17 @@ const MctsPage = () => {
                     Monte Carlo tree search (Coulom, 2006; Kocsis &amp; Szepesvári, 2006) grows only a small part of that tree. It
                     plays many quick games from the current position, keeps statistics at the positions they pass through, and uses
                     those statistics to decide where to look next. It needs no evaluation function and can be stopped at any moment.
-                    AlphaZero uses the same tree search with a neural network in place of the random games.
+                    AlphaZero uses the same tree search with a neural network in place of the random rollouts.
                 </p>}
                 ko={<p>
                     보드게임에는 규칙이라는 완벽한 모델이 있다. 하지만 이어질 수 있는 모든 수의 트리는 너무 커서 다 뒤질 수 없다. Monte Carlo
                     tree search(Coulom, 2006; Kocsis &amp; Szepesvári, 2006)는 그 트리의 작은 일부만 키운다. 현재 자리에서 빠른 대국을 많이
                     두고, 지나간 자리마다 통계를 남기고, 그 통계로 다음에 볼 곳을 정한다. 평가 함수가 필요 없고 언제 멈춰도 답을 낼 수 있다.
-                    AlphaZero도 이 트리 탐색을 쓴다. 다만 무작위 대국 자리에 신경망을 넣는다.
+                    AlphaZero도 이 tree search를 쓴다. 다만 random rollout 자리에 신경망을 넣는다.
                 </p>}
             />
 
-            <h2>{t("Scoring Moves with Random Games", "무작위 대국으로 수 평가하기")}</h2>
+            <h2>{t("Evaluating Moves with Random Rollouts", "Random rollout으로 수 평가하기")}</h2>
             <T
                 en={<>
                     <p>
@@ -63,7 +63,7 @@ const MctsPage = () => {
                         play at random from then on. We want to know how good it is against a strong opponent.
                     </p>
                     <p>
-                        In this position O is to move. The numbers are the exact averages over random games.
+                        In this position O is to move. The numbers are the exact averages over random rollouts.
                     </p>
                 </>}
                 ko={<>
@@ -74,7 +74,7 @@ const MctsPage = () => {
                         상대가 잘 둘 때의 결과다.
                     </p>
                     <p>
-                        아래는 O가 둘 차례다. 숫자는 무작위 대국의 결과를 정확히 평균한 값이다.
+                        아래는 O가 둘 차례다. 숫자는 random rollout의 결과를 정확히 평균한 값이다.
                     </p>
                 </>}
             />
@@ -83,20 +83,19 @@ const MctsPage = () => {
                        maxWidth={200}/>
                 <figcaption className="text-xs text-muted text-center mt-2">
                     {t("Score of each move for O under random play. Only the two framed moves avoid a loss.",
-                        "무작위 대국으로 매긴 O의 점수. 테두리가 있는 두 수만 지지 않는다.")}
+                        "random rollout으로 매긴 O의 점수. 테두리가 있는 두 수만 지지 않는다.")}
                 </figcaption>
             </figure>
             <T
                 en={<p>
                     Random play prefers the lower left corner. That move loses, because X answers in the upper right corner and threatens
-                    the top row and the right column at once. Random opponents rarely find that reply, so the average hides it. More random
-                    games only measure the wrong quantity more accurately. The opponent inside the simulation has to become better as the
+                    the top row and the right column at once. Random opponents rarely find that reply, so the average hides it. More random rollouts only measure the wrong quantity more accurately. The opponent inside the simulation has to become better as the
                     search goes on, and the tree provides this.
                 </p>}
                 ko={<p>
-                    무작위 대국은 왼쪽 아래 구석을 가장 좋게 본다. 그런데 거기 두면 진다. X가 오른쪽 위 구석에 두면 윗줄과 오른쪽 줄을 동시에
+                    random rollout은 왼쪽 아래 구석을 가장 좋게 본다. 그런데 거기 두면 진다. X가 오른쪽 위 구석에 두면 윗줄과 오른쪽 줄을 동시에
                     위협하기 때문이다. 무작위로 두는 상대는 이 수를 잘 찾지 못하므로 평균에는 잘 드러나지 않는다. 대국 수를 늘려도 엉뚱한 값을 더
-                    정확하게 잴 뿐이다. 탐색이 진행될수록 시뮬레이션 속의 상대도 잘 두어야 하는데, 트리가 그 일을 한다.
+                    정확하게 잴 뿐이다. search가 진행될수록 시뮬레이션 속의 상대도 잘 두어야 하는데, 트리가 그 일을 한다.
                 </p>}
             />
 
@@ -136,9 +135,9 @@ const MctsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        시뮬레이션 한 번은 네 단계로 이루어진다. <strong>선택</strong>은 이미 있는 트리를 따라 내려간다.{" "}
-                        <strong>확장</strong>은 새 노드 하나를 붙인다. <strong>rollout</strong>은 무작위로 두어 게임을 끝낸다.{" "}
-                        <strong>backup</strong>은 결과를 지나온 모든 노드에 적는다. 선택 단계에서는 각 노드를 수가 팔인 multi-armed bandit으로
+                        시뮬레이션 한 번은 네 단계로 이루어진다. <strong>selection</strong>은 이미 있는 트리를 따라 내려간다.{" "}
+                        <strong>expansion</strong>은 새 노드 하나를 붙인다. <strong>rollout</strong>은 무작위로 두어 게임을 끝낸다.{" "}
+                        <strong>backup</strong>은 결과를 지나온 모든 노드에 적는다. selection 단계에서는 각 노드를 수를 arm으로 하는 multi-armed bandit으로
                         보고 UCB1(Auer et al., 2002)로 고른다.
                     </p>
                     <BlockMath math={UCT}/>
@@ -162,7 +161,7 @@ const MctsPage = () => {
                     ]}/>
                     <p>
                         두 사람은 각자 자기 결과를 최대화한다. X가 이기면 X가 둔 수들의 평균은 올라가고 O가 둔 수들의 평균은 내려간다. 어떤
-                        노드의 방문이 가장 좋은 응수에 몰리면, 그 노드의 평균은 그 응수의 값에 가까워진다. 탐색은 평균만 계산하지만 이렇게 해서
+                        노드의 방문이 가장 좋은 응수에 몰리면, 그 노드의 평균은 그 응수의 값에 가까워진다. search는 평균만 계산하지만 이렇게 해서
                         minimax에 점점 다가간다.
                     </p>
                 </>}
@@ -190,8 +189,8 @@ const MctsPage = () => {
                 ko={<ul>
                     <li><strong>Consistency.</strong> Kocsis &amp; Szepesvári(2006)는 horizon이 유한하고 보상이 유계이면, 시뮬레이션을 늘릴 때 root에서
                         틀린 수를 고를 확률이 0으로 간다고 했다. Shah et al.(2020)은 그 증명이 완전하지 않다고 지적한다. 트리 안의 regret이
-                        지수적으로 집중되어야 하는데, 로그 보너스에 대해서는 이것이 확인되지 않았다. 이들은 transition이 결정적이고 깊이가 고정된
-                        경우에 <InlineMath math="N(s)^{1/4} / \sqrt{N(s,a)}"/> 같은 다항식 보너스를 쓰면 root의 value가 수렴함을 증명했다.
+                        지수적으로 집중되어야 하는데, 로그 bonus에 대해서는 이것이 확인되지 않았다. 이들은 transition이 deterministic하고 깊이가 고정된
+                        경우에 <InlineMath math="N(s)^{1/4} / \sqrt{N(s,a)}"/> 같은 다항식 bonus를 쓰면 root의 value가 수렴함을 증명했다.
                         시뮬레이션이 <InlineMath math="n"/>번일 때 오차는 <InlineMath math="O(n^{-1/2})"/>에 잎을 평가할 때의 오차 항을 더한
                         크기다.</li>
                     <li><strong>최악의 경우에는 매우 느리다.</strong> Coquelin &amp; Munos(2007)는 UCT의 regret이 트리의 깊이에 대해 이중 지수로
@@ -224,7 +223,7 @@ const MctsPage = () => {
                 ko={<ol>
                     <li>모든 수를 한 번씩 둔 노드에서만 내려간다. 아직 안 둔 수는 점수가 무한대인 셈이므로, 식을 쓰기 전에 모든 수를 한 번씩
                         둔다.</li>
-                    <li>노드를 하나만 붙인다. 무작위 대국 전체를 저장하면 다시 찾지 않을 자리에 메모리를 쓰게 된다.</li>
+                    <li>노드를 하나만 붙인다. random rollout 전체를 저장하면 다시 찾지 않을 자리에 메모리를 쓰게 된다.</li>
                     <li>무작위로 끝까지 둔다. rollout에서 지나간 자리는 저장하지 않는다.</li>
                     <li>지나온 길을 고친다. 부호를 틀리는 버그가 가장 흔하다. 노드에 적는 값은 그 노드를 <em>고르는</em> 쪽의 결과여야 한다. 그
                         노드에서 둘 차례인 쪽의 상대다.</li>
@@ -301,10 +300,10 @@ const MctsPage = () => {
                             따라 0으로 간다. 따라서 평균은 <InlineMath math="\max_a q_a"/>로 수렴한다.
                         </p>
                         <p>
-                            게임이 끝난 자리에서 시작해 한 층씩 올라가며 적용하면 평균이 minimax 값이 된다. 문제는 가정 (iii)이다. 팔의 결과가
+                            게임이 끝난 자리에서 시작해 한 층씩 올라가며 적용하면 평균이 minimax 값이 된다. 문제는 가정 (iii)이다. arm의 결과가
                             독립이고 평균이 고정되어 있으면 UCB1이 이를 보장한다. 트리 안에서는 아래쪽 부분 트리가 아직 배우는 중이라 팔의
                             평균이 계속 변한다. 이 변화를 다루는 것이 위에서 인용한 정리들의 어려운 부분이다. flat Monte Carlo에는 첫 수 아래에
-                            트리가 없다. 그래서 (i)의 <InlineMath math="q_a"/>가 무작위 대국의 값이 되고, 틀린 수로 수렴할 수 있다.{" "}
+                            트리가 없다. 그래서 (i)의 <InlineMath math="q_a"/>가 random rollout의 값이 되고, 틀린 수로 수렴할 수 있다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -335,7 +334,7 @@ const MctsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        첫 실험대는 위에서 본 자리를 프레임마다 시뮬레이션 한 번씩 탐색한다. 게임판에는 수마다 방문 비율과 평균 점수가 나온다. 그
+                        첫 실험대는 위에서 본 자리를 프레임마다 시뮬레이션 한 번씩 search한다. 게임판에는 수마다 방문 비율과 평균 점수가 나온다. 그
                         아래는 많이 방문한 노드만 그린 트리다. 원이 크면 방문이 많은 것이고, 청록은 그 수를 둔 쪽에 유리한 자리, 주황은 불리한
                         자리다. 굵은 선이 방금 지나간 길이다. <em>최대 속도</em>를 누르면 2,000번을 금방 끝낸다.
                     </p>
@@ -344,9 +343,9 @@ const MctsPage = () => {
                             그때도 점수 추정은 완벽한 대국의 0.5보다 낮다. 나쁜 수에 쓴 시뮬레이션이 평균에 모두 들어 있기 때문이다.</li>
                         <li><code>c = 0.5</code>면 더 빨리 바뀌고 0.9 근처에서 끝난다. <code>c = 5</code>면 방문을 계속 고르게 나누어 0.3 근처에
                             머문다.</li>
-                        <li><code>c = 0</code>은 탐색을 하지 않는다. seed에 따라 맞는 수에 굳기도 하고 틀린 수에 굳기도 한다.</li>
+                        <li><code>c = 0</code>은 exploration을 하지 않는다. seed에 따라 맞는 수에 굳기도 하고 틀린 수에 굳기도 한다.</li>
                         <li><code>grow = off</code>는 flat Monte Carlo다. 올바른 수의 비율이 200번째보다 2,000번째에 더 낮다.</li>
-                        <li><code>position = corners</code>는 더 쉬운 경우다. 여기서도 무작위 대국은 지는 수를 가장 좋게 보지만, 트리는 수백 번
+                        <li><code>position = corners</code>는 더 쉬운 경우다. 여기서도 random rollout은 지는 수를 가장 좋게 보지만, 트리는 수백 번
                             안에 방문 대부분을 올바른 수에 준다.</li>
                     </ul>
                 </>}
@@ -382,7 +381,7 @@ const MctsPage = () => {
                     right board shows how it distributed its visits before its last move. Compare 10 simulations with 1,000.
                 </p>}
                 ko={<p>
-                    아래에서 탐색과 직접 둘 수 있다. 상대는 매번 처음부터 탐색하고 규칙 말고는 아는 것이 없다. 오른쪽 판은 상대가 마지막 수를 두기
+                    아래에서 MCTS와 직접 둘 수 있다. MCTS는 매번 처음부터 search하고 규칙 말고는 아는 것이 없다. 오른쪽 판은 상대가 마지막 수를 두기
                     전에 방문을 어떻게 나누었는지 보여 준다. 시뮬레이션 10번과 1,000번을 비교해 보면 차이가 보인다.
                 </p>}
             />
