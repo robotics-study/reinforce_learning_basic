@@ -413,13 +413,13 @@ const DpoPage = () => {
                 en={<>
                     <p>
                         The toy language, the annotator, and the number of comparisons (2,000) are those of the RLHF page, with a best
-                        true score of 2.5. In eight seeds the true score of the samples started between 0.1 and 0.7 and ended between 1.5
+                        gold score of 2.5. In eight seeds the gold score of the samples started between 0.1 and 0.7 and ended between 1.5
                         and 2.2. The right chart shows the log-ratios on the training pairs. The preferred answers became{" "}
                         <em>less</em> likely in every seed, by about 0.9 to 1.5 nats, while the rejected ones fell by 1.7 to 3.3. The policy
                         improved all the same, because it writes better strings than either column of the data.
                     </p>
                     <ul>
-                        <li><InlineMath math="\beta = 0.1"/>: the preferred answers fall by 15 nats or more. The true score reaches about
+                        <li><InlineMath math="\beta = 0.1"/>: the preferred answers fall by 15 nats or more. The gold score reaches about
                             1.6 to 1.8 early and then usually declines. Five seeds ended between −2.9 and 1.8.</li>
                         <li><InlineMath math="\beta = 2"/>: the policy hardly leaves the reference, and the score stays below 1.</li>
                         <li><code>loss</code> = <code>ipo</code> with <InlineMath math="\beta = 0.1"/>: the target gap is finite, and three
@@ -430,13 +430,13 @@ const DpoPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        toy language와 평가자, 비교 데이터의 수(2,000개)는 RLHF 페이지와 같고 true score의 최댓값은 2.5다. seed 여덟 개에서 생성한
-                        문장의 true score가 0.1~0.7로 시작해 1.5~2.2로 끝났다. 오른쪽 그래프는 학습에 쓴 쌍의 log-ratio다. Preferred 답의 확률은 모든
+                        toy language와 평가자, 비교 데이터의 수(2,000개)는 RLHF 페이지와 같고 gold score의 최댓값은 2.5다. seed 여덟 개에서 생성한
+                        문장의 gold score가 0.1~0.7로 시작해 1.5~2.2로 끝났다. 오른쪽 그래프는 학습에 쓴 쌍의 log-ratio다. Preferred 답의 확률은 모든
                         seed에서 <em>줄었다</em>. 0.9~1.5 nat 정도다. Rejected 답은 1.7~3.3 nat 줄었다. 그래도 정책은 좋아졌다. 데이터의 어느 쪽
                         답보다도 나은 문장을 쓰기 때문이다.
                     </p>
                     <ul>
-                        <li><InlineMath math="\beta = 0.1"/>: preferred 답이 15 nat 넘게 떨어진다. true score는 초반에 1.6~1.8까지 올랐다가 대개
+                        <li><InlineMath math="\beta = 0.1"/>: preferred 답이 15 nat 넘게 떨어진다. gold score는 초반에 1.6~1.8까지 올랐다가 대개
                             내려간다. 다섯 seed가 −2.9~1.8로 끝났다.</li>
                         <li><InlineMath math="\beta = 2"/>: 정책이 reference를 거의 떠나지 않고 점수는 1을 넘지 못한다.</li>
                         <li><code>loss</code>를 <code>ipo</code>로, <InlineMath math="\beta"/>를 0.1로 두면 target이 유한하다. 세 seed가 1.3~1.8로
@@ -456,21 +456,21 @@ const DpoPage = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "True score of sampled strings", ko: "생성한 문장의 true score"},
-                        series: [{metric: "true", label: {en: "true score", ko: "true score"}}],
-                        marks: [{y: 2.5, label: {en: "best true score", ko: "최댓값"}}],
+                        title: {en: "Gold score of sampled strings", ko: "생성한 문장의 gold score"},
+                        series: [{metric: "gold", label: {en: "gold score", ko: "gold score"}}],
+                        marks: [{y: 2.5, label: {en: "best gold score", ko: "최댓값"}}],
                     },
                     {
                         title: {en: "Mean log π / π_ref on the training pairs", ko: "학습 쌍의 평균 log π / π_ref"},
                         series: [
-                            {metric: "good", label: {en: "preferred", ko: "preferred"}},
-                            {metric: "bad", label: {en: "rejected", ko: "rejected"}},
+                            {metric: "preferred", label: {en: "preferred", ko: "preferred"}},
+                            {metric: "rejected", label: {en: "rejected", ko: "rejected"}},
                         ],
                     },
                 ]}
                 scene={({frame}) => (
                     <StringsScene strings={frame.arrays.strings} words={WORDS} colors={WORD_COLORS}
-                                  columns={[{title: "true", values: frame.arrays.true_scores}]}/>
+                                  columns={[{title: "gold", values: frame.arrays.gold_scores}]}/>
                 )}
             />
 

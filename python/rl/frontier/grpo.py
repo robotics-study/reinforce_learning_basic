@@ -102,7 +102,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             metrics={
                 "train": float(rate[train].mean()),
                 "held_out": float(rate[held_out].mean()) if held_out else 0.0,
-                "informative": sum(0 < w < group for w in wins) / n_questions,
+                "mixed_groups": sum(0 < w < group for w in wins) / n_questions,
                 "kl": float((old - ref).sum()) / len(outs),
             },
             arrays={

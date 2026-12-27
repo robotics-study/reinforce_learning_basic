@@ -417,7 +417,7 @@ const QrDqnPage = () => {
                             and one for the falls. A mean-only network would report a value between them that hardly any episode has.</li>
                         <li><strong>risk = 0.25</strong> maximizes the mean of the lowest quarter of the quantiles. It first
                             takes the gap too, and after 8000 to 14 000 steps moves to the detour. Falls ended at 2% on average, the
-                            mean return at −14.8, and the worst quarter of the episodes improved, −17.6 against −18.8.</li>
+                            mean return at −14.8, and the CVaR at level 0.25, the mean of the lowest quarter of the returns, improved to −17.6 from −18.8.</li>
                         <li><strong>The prediction is not exact.</strong> With <code>risk</code> = 1 both groups are found, but the learned
                             distribution stays more pessimistic than the real one: its mean ended near −13.7 and the measured one
                             at −11.6. A low quantile moves up slowly, because a target above it counts only with weight{" "}
@@ -439,7 +439,7 @@ const QrDqnPage = () => {
                             나뉜다. 평균만 배우는 신경망이라면 실제로는 거의 나오지 않는 중간값 하나를 내놓는다.</li>
                         <li><strong>risk = 0.25</strong>는 가장 낮은 1/4 quantile의 평균을 최대로 한다. 처음에는
                             역시 틈으로 가다가 8,000~14,000스텝쯤에 우회로로 바꾼다. 빠지는 비율은 평균 2%로 끝났고 평균 return은
-                            −14.8로 낮아졌다. 나쁜 쪽 1/4의 평균은 −18.8에서 −17.6으로 좋아졌다.</li>
+                            −14.8로 낮아졌다. 가장 낮은 1/4 return의 평균인 CVaR(수준 0.25)는 −18.8에서 −17.6으로 좋아졌다.</li>
                         <li><strong>예측이 정확하지는 않다.</strong> <code>risk</code>가 1일 때 두 무리를 모두 찾아내지만 실제보다 비관적이다.
                             예측한 평균은 −13.7, 실제 평균은 −11.6 근처에서 끝났다. 낮은 quantile은 자기보다 큰 target을 가중치{" "}
                             <InlineMath math="\hat\tau_i"/>만큼만 반영하므로 천천히 올라간다. 학습 초기의 비관적인 값이 그래서
@@ -464,7 +464,7 @@ const QrDqnPage = () => {
                         series: [
                             {metric: "return", label: {en: "measured mean", ko: "실제 평균"}},
                             {metric: "predicted", label: {en: "predicted mean", ko: "예측한 평균"}, dashed: true},
-                            {metric: "worst_quarter", label: {en: "worst quarter", ko: "나쁜 쪽 1/4의 평균"}},
+                            {metric: "cvar_25", label: {en: "CVaR at level 0.25", ko: "CVaR (수준 0.25)"}},
                         ],
                     },
                     {

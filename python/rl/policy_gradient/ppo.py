@@ -82,7 +82,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
                 t=update * per_update,
                 metrics={
                     "return": mean(collector.returns), "kl": kl,
-                    "outside": float((np.abs(ratios - 1.0) > clip).mean()),
+                    "clip_fraction": float((np.abs(ratios - 1.0) > clip).mean()),
                     "entropy": old.entropy().mean().item(), "value": value,
                 },
                 arrays={"poses": collector.poses},

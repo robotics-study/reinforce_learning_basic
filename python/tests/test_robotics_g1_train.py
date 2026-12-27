@@ -12,9 +12,9 @@ from rl.robotics.g1_train import (
     EPISODE,
     HORIZON,
     STATE_DIM,
-    Crew,
     Learner,
-    Trainee,
+    TrainingEnv,
+    VectorEnv,
     main,
     mirror_action,
     mirror_state,
@@ -22,8 +22,8 @@ from rl.robotics.g1_train import (
 )
 
 
-def trainee(command: list[float], phase: float = 0.0) -> Trainee:
-    out = Trainee(G1(), np.random.default_rng(0))
+def training_env(command: list[float], phase: float = 0.0) -> TrainingEnv:
+    out = TrainingEnv(G1(), np.random.default_rng(0))
     out.robot.reset()
     out.robot.command = command
     out.robot.phase = phase
@@ -41,7 +41,7 @@ def test_mirroring_twice_changes_nothing() -> None:
 
 def test_simulator_is_symmetric() -> None:
     # A robot that receives mirrored commands and actions must move as the mirror image.
-    left, right = trainee([0.5, 0.1, 0.2], 0.1), trainee([0.5, -0.1, -0.2], 0.6)
+    left, right = training_env([0.5, 0.1, 0.2], 0.1), training_env([0.5, -0.1, -0.2], 0.6)
     rng = np.random.default_rng(1)
     for _ in range(5):
         action = 0.5 * rng.normal(size=(1, N_LEG))
@@ -53,7 +53,7 @@ def test_simulator_is_symmetric() -> None:
 
 def test_reward_prefers_the_requested_speed() -> None:
     def reward(speed: float) -> float:
-        t = trainee([0.6, 0.0, 0.0])
+        t = training_env([0.6, 0.0, 0.0])
         t.robot.data.qvel[0] = speed
         return t.step(np.zeros(N_LEG))[0]
 
@@ -61,7 +61,7 @@ def test_reward_prefers_the_requested_speed() -> None:
 
 
 def test_commands_change_and_grow_with_the_level() -> None:
-    t = trainee([0.0, 0.0, 0.0])
+    t = training_env([0.0, 0.0, 0.0])
     t.level, t.age = 1.0, 249
     before = list(t.robot.command)
     t.step(np.zeros(N_LEG))
@@ -79,13 +79,13 @@ def test_time_limit_keeps_the_value_and_a_fall_does_not(monkeypatch: pytest.Monk
         w.data[:] = 0.0
 
     def advantage(fell: bool) -> float:
-        crew = Crew(1, 0)
-        crew.members[0].age = EPISODE - HORIZON
-        def step(self: Trainee, _: np.ndarray) -> tuple[float, bool]:
+        envs = VectorEnv(1, 0)
+        envs.members[0].age = EPISODE - HORIZON
+        def step(self: TrainingEnv, _: np.ndarray) -> tuple[float, bool]:
             self.age += 1
             return 0.0, fell and self.age >= EPISODE
-        monkeypatch.setattr(Trainee, "step", step)
-        batch = crew.collect(learner.weights(0.0))
+        monkeypatch.setattr(TrainingEnv, "step", step)
+        batch = envs.collect(learner.weights(0.0))
         assert batch.lengths == [EPISODE]
         return float(batch.advantage[-1, 0])
 
@@ -94,8 +94,8 @@ def test_time_limit_keeps_the_value_and_a_fall_does_not(monkeypatch: pytest.Monk
 
 
 def test_update_makes_good_actions_more_likely() -> None:
-    learner, crew = Learner(0), Crew(4, 0)
-    batch = crew.collect(learner.weights(0.0))
+    learner, envs = Learner(0), VectorEnv(4, 0)
+    batch = envs.collect(learner.weights(0.0))
     batch.advantage = batch.action[:, :1].copy()  # pretend a large first action is good
     batch.action[:, 6] = batch.action[:, 0]  # and agree with the mirror image
     before = learner.actor.predict(batch.state[:, :OBS_DIM])[:, 0].mean()
@@ -106,7 +106,7 @@ def test_update_makes_good_actions_more_likely() -> None:
 
 def test_step_size_follows_the_kl(monkeypatch: pytest.MonkeyPatch) -> None:
     learner = Learner(0)
-    batch = Crew(2, 0).collect(learner.weights(0.0))
+    batch = VectorEnv(2, 0).collect(learner.weights(0.0))
     monkeypatch.setattr(g1_train, "TARGET_KL", 1e9)  # every change is too small
     learner.update([batch], epochs=1)
     assert learner.actor_opt.lr == pytest.approx(1.5e-3)

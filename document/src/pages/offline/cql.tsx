@@ -5,7 +5,7 @@ import Proof from "../../components/Proof";
 import Pseudocode from "../../components/Pseudocode";
 import Source from "../../components/Source";
 import TrainingLab from "../../components/lab/TrainingLab";
-import {LoggedDrivesScene} from "../../components/lab/scenes_offline";
+import {LoggedTrajectoriesScene} from "../../components/lab/scenes_offline";
 import python from "../../../../python/rl/offline/cql.py?raw";
 import typescript from "../../libs/rl/algorithms/offline/cql.ts?raw";
 
@@ -396,7 +396,7 @@ const CqlPage = () => {
                         ],
                     },
                 ]}
-                scene={(props) => <LoggedDrivesScene {...props}/>}
+                scene={(props) => <LoggedTrajectoriesScene {...props}/>}
             />
 
             <h2>Implementation</h2>

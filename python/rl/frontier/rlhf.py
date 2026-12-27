@@ -22,9 +22,9 @@ from rl.frontier.common import (
     corpus_sentence,
     fit_corpus,
     generate,
+    gold_score,
     padded,
     preference_pairs,
-    true_score,
 )
 from rl.nn.layers import MLP
 from rl.nn.objectives import clipped_objective, standardized
@@ -95,14 +95,14 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             t=it,
             metrics={
                 "proxy": sum(scores) / n,
-                "true": sum(true_score(s) for s in outs) / n,
+                "gold": sum(gold_score(s) for s in outs) / n,
                 "kl": float(log_ratio.sum()) / n,
                 "rm_accuracy": accuracy,
             },
             arrays={
                 "strings": padded(outs[:SHOWN], max_new),
                 "proxy_scores": scores[:SHOWN],
-                "true_scores": [true_score(s) for s in outs[:SHOWN]],
+                "gold_scores": [gold_score(s) for s in outs[:SHOWN]],
             },
         )
 

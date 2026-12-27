@@ -62,7 +62,7 @@ def test_nearest_heading() -> None:
     assert nearest_heading((-0.1, 1.0)) == 2
 
 
-def test_logged_drives_become_transitions_with_a_sparse_reward() -> None:
+def test_logged_trajectories_become_transitions_with_a_sparse_reward() -> None:
     data = wander(Rng(1), 0.1, 30)
     successes = sum(ep.success for ep in data)
     assert 0 < successes < 30

@@ -2,7 +2,7 @@ import {Frame, RunContext} from "../../core/frame"
 import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
 import {
-    clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, sum, TinyLM, TokenBatch, Tokens, trueScore,
+    clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, sum, TinyLM, TokenBatch, Tokens, goldScore,
     WORDS,
 } from "./common"
 
@@ -52,22 +52,22 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
     const opt = new Adam(policy.params, p.n("lr"), 1)
 
     // A fixed subset is enough to follow how likely the data itself becomes.
-    const goodProbe = pairs.slice(0, nEval).map((c) => c[0])
-    const badProbe = pairs.slice(0, nEval).map((c) => c[1])
+    const preferredProbe = pairs.slice(0, nEval).map((c) => c[0])
+    const rejectedProbe = pairs.slice(0, nEval).map((c) => c[1])
     for (let step = 0; step <= p.n("steps"); step++) {
         if (step % p.n("report_every") === 0) {
             const outs = generate(policy, Array.from({length: nEval}, () => []), maxNew, rng)
             yield {
                 t: step,
                 metrics: {
-                    true: sum(outs.map(trueScore)) / nEval,
+                    gold: sum(outs.map(goldScore)) / nEval,
                     kl: meanLogRatio(policy, reference, outs),
-                    good: meanLogRatio(policy, reference, goodProbe),
-                    bad: meanLogRatio(policy, reference, badProbe),
+                    preferred: meanLogRatio(policy, reference, preferredProbe),
+                    rejected: meanLogRatio(policy, reference, rejectedProbe),
                 },
                 arrays: {
                     strings: padded(outs.slice(0, SHOWN), maxNew),
-                    true_scores: outs.slice(0, SHOWN).map(trueScore),
+                    gold_scores: outs.slice(0, SHOWN).map(goldScore),
                 },
             }
         }

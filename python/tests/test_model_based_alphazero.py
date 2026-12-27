@@ -70,7 +70,7 @@ def test_self_play_improves_the_network(train: Train) -> None:
     assert last["vs_random"] > first["vs_random"] + 0.2
     assert last["vs_perfect"] > first["vs_perfect"] + 0.1
     tail = frames[1:]
-    assert np.mean([f.metrics["search_hits"] - f.metrics["prior_hits"] for f in tail]) > 0.02
+    assert np.mean([f.metrics["search_optimal"] - f.metrics["prior_optimal"] for f in tail]) > 0.02
 
 
 def test_move_targets_ablation_runs(train: Train) -> None:

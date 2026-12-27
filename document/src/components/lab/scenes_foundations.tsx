@@ -96,7 +96,7 @@ export const BanditScene = ({frame}: {frame: Frame}) => {
             </p>
             <p className="text-xs text-center tabular-nums !my-1">
                 {t("average regret", "평균 regret")} {frame.metrics[`regret_${info.metric}`].toFixed(1)}
-                <span className="text-muted"> · {t("Lai–Robbins rate", "Lai–Robbins rate")} C ln t = {frame.metrics.lai_robbins.toFixed(1)}</span>
+                <span className="text-muted"> · {t("Lai–Robbins lower bound", "Lai–Robbins lower bound")} C ln t = {frame.metrics.lai_robbins.toFixed(1)}</span>
             </p>
         </div>
     )

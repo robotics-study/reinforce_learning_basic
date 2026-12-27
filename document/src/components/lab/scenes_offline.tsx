@@ -53,7 +53,7 @@ export const ImitationScene = ({frame}: SceneProps) => {
 }
 
 // CQL: 고정된 기록과 배운 정책의 evaluation rollout.
-export const LoggedDrivesScene = ({frame}: SceneProps) => {
+export const LoggedTrajectoriesScene = ({frame}: SceneProps) => {
     const t = useTr()
     const logged = unpack(frame.arrays.logged, frame.arrays.logged_lengths)
         .slice(0, 40).map((points): Trail => ({points, color: "var(--muted)", opacity: 0.22}))

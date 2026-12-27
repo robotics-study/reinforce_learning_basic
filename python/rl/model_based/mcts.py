@@ -107,7 +107,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             metrics={
                 "value": chosen.mean(),
                 "exact": 0.5 * (1 + best),
-                "good_share": sum(visits[a] for a in exact if exact[a] == best) / sim,
+                "optimal_visit_fraction": sum(visits[a] for a in exact if exact[a] == best) / sim,
                 "nodes": n_nodes,
                 "depth": deepest,
             },

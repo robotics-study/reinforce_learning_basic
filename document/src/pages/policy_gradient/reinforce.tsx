@@ -458,12 +458,12 @@ const ReinforcePage = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "Mean return of the batch", ko: "묶음의 평균 return"}, smooth: 5, yRange: [0, 210],
+                        title: {en: "Mean return of the batch", ko: "batch의 평균 return"}, smooth: 5, yRange: [0, 210],
                         series: [{metric: "return", label: {en: "return", ko: "return"}}],
                     },
                     {
                         title: {en: "Standard deviation of the per-episode gradient", ko: "episode별 기울기의 표준편차"}, smooth: 5,
-                        series: [{metric: "grad_noise", label: {en: "standard deviation", ko: "표준편차"}}],
+                        series: [{metric: "grad_std", label: {en: "standard deviation", ko: "표준편차"}}],
                     },
                 ]}
                 scene={({frame}) => <CartPoleScene poses={frame.arrays.poses}/>}

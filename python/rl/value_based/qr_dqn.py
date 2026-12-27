@@ -94,7 +94,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             metrics={
                 "return": sum(returns) / m,
                 "predicted": float(learned.mean()),
-                "worst_quarter": sum(worst) / len(worst),
+                "cvar_25": sum(worst) / len(worst),
                 "falls": falls / m,
                 "w1": float(sum(gaps)) / m,
             },

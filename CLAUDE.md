@@ -69,7 +69,7 @@ document/src/pages/<section>/     intro.tsx(대분류 소개)와 <slug>.tsx(알�
   - 제목은 다루는 대상을 그대로 적는다: "Approximating Q with a Neural Network" / "신경망으로 Q 근사하기"
 - 한국어 문장에 em-dash 삽입구와 세미콜론 연결을 쓰지 않는다. 문장을 나눈다.
 - 조사는 앞의 영어나 수식에 붙인다: "DQN은", "`<InlineMath/>`를".
-- **용어는 원 논문을 따른다.** 개념, 방법, 지표, 단계의 이름은 인용한 논문이나 교과서의 용어를 쓰고 새로 만들지 않는다. 정해진 용어가 없으면 이름을 붙이지 않고 문장으로 설명한다. 비유를 용어처럼 쓰지 않는다.
+- **용어는 원 논문을 따른다.** 개념, 방법, 지표, 단계의 이름은 인용한 논문이나 교과서의 용어를 쓰고 새로 만들지 않는다. 정해진 용어가 없으면 이름을 붙이지 않고 문장으로 설명한다. 이 사이트가 직접 재는 값의 이름과 그에 맞는 코드 식별자(metric key, 함수, scene 이름)에도 적용한다. 비유를 용어처럼 쓰지 않는다.
 - **RL 용어는 번역하지 않고 영어 그대로 쓴다.** 직역한 용어는 어색하고 논문과 대조하기도 어렵다. 제목에도 적용한다. Demo, Implementation, References 제목도 영어로 둔다.
   - 영어로 쓰는 말: discount factor(할인율 ✗), step size / learning rate(학습률 ✗), value function, state value, action value, Q-value(행동 가치 ✗), optimal policy, optimal value, behaviour policy, target, bootstrap, baseline, advantage, return, episode, rollout, trajectory, replay buffer, target network, function approximation(함수 근사 ✗), overestimation(과대평가 ✗), maximization bias(최대화 편향 ✗), importance sampling(중요도 표집 ✗), TD error(TD 오차 ✗), eligibility trace(적격 흔적 ✗), policy gradient(정책 경사 ✗), exploration / exploitation, contraction(축약 사상 ✗), fixed point(고정점 ✗), stochastic approximation(확률적 근사 ✗), tabular(표 기반 ✗), model-based, on-policy, off-policy, offline RL, reward model, preference
   - 수학과 머신러닝 용어도 영어로 쓴다: sample(표본 ✗), noise(잡음 ✗), feature(특징 ✗), transition(전이 ✗), dynamics(동역학 ✗), terminal state(종료 상태 ✗), objective(목적함수 ✗), operator(연산자 ✗), projection(투영 ✗), deterministic / stochastic, planning, replanning, search, layer, forward pass / backward pass(순전파 / 역전파 ✗), gradient descent, supervised learning, convex / concave, local optimum, chain rule, Lagrange multiplier, token

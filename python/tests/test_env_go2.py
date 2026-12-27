@@ -57,7 +57,7 @@ def test_fall_ends_the_rollout() -> None:
     assert env.step([0.0] * N_JOINTS)[2]
 
 
-def test_bare_rhythm_goes_nowhere() -> None:
+def test_reference_motion_alone_goes_nowhere() -> None:
     env = Go2(0.6, True, "linear", False)
     env.reset(Rng(1))
     for _ in range(200):

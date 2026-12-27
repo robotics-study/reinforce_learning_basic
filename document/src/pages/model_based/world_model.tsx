@@ -5,7 +5,7 @@ import Proof from "../../components/Proof";
 import Pseudocode from "../../components/Pseudocode";
 import Source from "../../components/Source";
 import TrainingLab from "../../components/lab/TrainingLab";
-import {DreamScene} from "../../components/lab/scenes_model_based";
+import {OpenLoopScene} from "../../components/lab/scenes_model_based";
 import python from "../../../../python/rl/model_based/world_model.py?raw";
 import typescript from "../../libs/rl/algorithms/model_based/world_model.ts?raw";
 
@@ -436,11 +436,11 @@ const WorldModelPage = () => {
                         series: [{metric: "caught", label: {en: "caught", ko: "받은 비율"}}],
                     },
                     {
-                        title: {en: "Prediction error on the first ball", ko: "첫 번째 공에 대한 prediction error"}, smooth: 15,
-                        series: [{metric: "dream_error", label: {en: "sum of pixel errors", ko: "픽셀 오차의 합"}}],
+                        title: {en: "Open-loop prediction error on the first ball", ko: "첫 번째 공에 대한 open-loop prediction error"}, smooth: 15,
+                        series: [{metric: "open_loop_error", label: {en: "sum of absolute pixel errors", ko: "픽셀 절대 오차의 합"}}],
                     },
                 ]}
-                scene={({frame}) => <DreamScene arrays={frame.arrays}/>}
+                scene={({frame}) => <OpenLoopScene arrays={frame.arrays}/>}
             />
 
             <h2>Implementation</h2>

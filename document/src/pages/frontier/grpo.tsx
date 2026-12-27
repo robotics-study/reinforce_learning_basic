@@ -121,7 +121,7 @@ const GrpoPage = () => {
                     </p>
                     <p>
                         A group in which all answers are right, or all are wrong, has <InlineMath math="r_i = \bar r"/> and
-                        contributes nothing. The share of <em>informative</em> groups is highest for questions of medium difficulty and
+                        contributes nothing. The share of groups with both right and wrong answers is highest for questions of medium difficulty and
                         grows with <InlineMath math="G"/>.
                     </p>
                 </>}
@@ -206,7 +206,7 @@ const GrpoPage = () => {
                         학습에는 쓰지 않았다. 이 연구는 2025년 Nature에 실렸다. 이후의 논문들은 objective의 각 부분을 따져 본다.
                     </p>
                     <ul>
-                        <li><strong>DAPO</strong>(Yu et al., 2025)는 확률이 낮은 token도 커질 수 있게 clip의 위쪽 한계만 높인다. 배울 것이 없는 group은
+                        <li><strong>DAPO</strong>(Yu et al., 2025)는 확률이 낮은 token도 커질 수 있게 clip의 위쪽 한계만 높인다. 답이 모두 맞거나 모두 틀린 group은
                             다른 문제로 바꾸고, 답이 아니라 token에 대해 평균을 내고, KL penalty를 없앤다. 32B 모델로 AIME 2024에서 50%를 기록했다.</li>
                         <li><strong>Dr. GRPO</strong>(Liu et al., 2025)에 따르면 답의 길이로 나눌 때는 길게 틀린 답이 유리해지고, 표준편차로 나눌
                             때는 아주 쉽거나 아주 어려운 문제의 비중이 지나치게 커진다. 그래서 둘 다 뺐다.</li>
@@ -395,7 +395,7 @@ const GrpoPage = () => {
                         GRPO가 한 번도 묻지 않는 문제 20개다. seed 여섯 개에서 학습 문제의 정답률이 82~96%로 올랐다.
                     </p>
                     <p>
-                        묻지 않은 문제의 정답률은 오르지 않고 17~28%로 끝난다. 모델은 답을 외울 뿐, 예제 80개로 덧셈의 규칙을 발견하지는 못한다. 큰 모델은
+                        held-out 문제의 정답률은 오르지 않고 17~28%로 끝난다. 모델은 답을 외울 뿐, 예제 80개로 덧셈의 규칙을 발견하지는 못한다. 큰 모델은
                         다를 수 있다. 어느 경우든 학습에 쓰지 않은 문제로 평가해야 한다.
                     </p>
                     <ul>
@@ -421,13 +421,13 @@ const GrpoPage = () => {
                         title: {en: "Probability of the right answer", ko: "정답을 낼 확률"}, yRange: [0, 1],
                         series: [
                             {metric: "train", label: {en: "training questions", ko: "학습 문제"}},
-                            {metric: "held_out", label: {en: "held-out questions", ko: "묻지 않은 문제"}},
+                            {metric: "held_out", label: {en: "held-out questions", ko: "held-out 문제"}},
                         ],
                     },
                     {
                         title: {en: "Share of groups with both right and wrong answers", ko: "맞은 답과 틀린 답이 섞인 group의 비율"},
                         yRange: [0, 1], smooth: 10,
-                        series: [{metric: "informative", label: {en: "informative groups", ko: "배울 것이 있는 group"}}],
+                        series: [{metric: "mixed_groups", label: {en: "share", ko: "비율"}}],
                     },
                 ]}
                 scene={({frame}) => (

@@ -125,7 +125,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         yield {
             t: sim,
             metrics: {
-                value: chosen.mean(), exact: 0.5 * (1 + best), good_share: good / sim, nodes: nNodes, depth: deepest,
+                value: chosen.mean(), exact: 0.5 * (1 + best), optimal_visit_fraction: good / sim, nodes: nNodes, depth: deepest,
             },
             arrays: {
                 cells, visits, means,

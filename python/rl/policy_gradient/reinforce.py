@@ -83,7 +83,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         yield Frame(
             t=steps,
             metrics={
-                "return": mean(returns), "grad_noise": noise, "grad_norm": norm,
+                "return": mean(returns), "grad_std": noise, "grad_norm": norm,
                 "entropy": entropy,
             },
             arrays={"poses": poses},

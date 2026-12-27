@@ -130,7 +130,7 @@ const PolicyGradientIntro = () => {
                             <InlineMath math="D_{\mathrm{KL}}(p \,\|\, q) = \sum_a p(a) \log \tfrac{p(a)}{q(a)}"/>: how different two
                             distributions are. It is 0 only if they are equal, and it is not symmetric.</li>
                         <li><strong>Terminated and truncated</strong>: an episode terminates when the task really ends, such as a
-                            falling pole. It is truncated when the clock runs out. Bootstrapping continues in the second case.</li>
+                            falling pole. It is truncated when the time limit is reached. Bootstrapping continues in the second case.</li>
                     </ul>
                     <p>
                         Helpful background: TD learning and TD(λ) for the actor-critic page, DQN for training networks on moving

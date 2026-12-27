@@ -452,11 +452,11 @@ const AlphaZeroPage = () => {
                         marks: [{y: 0.5, label: {en: "best possible vs perfect", ko: "완벽한 상대로 낼 수 있는 최고점"}}],
                     },
                     {
-                        title: {en: "Correct moves", ko: "정답 비율"}, smooth: 5, yRange: [0.4, 1],
+                        title: {en: "Share of positions with an optimal move", ko: "optimal move를 고른 비율"}, smooth: 5, yRange: [0.4, 1],
                         series: [
                             {metric: "optimal", label: {en: "network, all positions", ko: "신경망, 전체 자리"}},
-                            {metric: "prior_hits", label: {en: "network, self-play", ko: "신경망, self-play"}},
-                            {metric: "search_hits", label: {en: "search, self-play", ko: "search, self-play"}},
+                            {metric: "prior_optimal", label: {en: "network, self-play", ko: "신경망, self-play"}},
+                            {metric: "search_optimal", label: {en: "search, self-play", ko: "search, self-play"}},
                         ],
                     },
                 ]}

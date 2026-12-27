@@ -251,7 +251,7 @@ function collect(model: WorldModel, behaviour: Behaviour, rng: Rng, explore: boo
 }
 
 // Decoded images when the model sees CONTEXT images and afterwards only the actions.
-function dream(model: WorldModel, ep: Episode, rng: Rng): Float64Array[] {
+function openLoopPrediction(model: WorldModel, ep: Episode, rng: Rng): Float64Array[] {
     return noGrad(() => {
         let [h, z] = model.initial(1)
         return ep.obs.map((image, t) => {
@@ -284,7 +284,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         const warming = k <= p.n("warmup")
         const episode = collect(model, behaviour, rng, warming)
         episodes.push(episode)
-        const imagined = dream(model, episode, rng)
+        const imagined = openLoopPrediction(model, episode, rng)
         // Only the first ball counts: two images determine its path.
         let error = 0
         for (let t = CONTEXT; t < Catch.ROWS; t++) {
@@ -294,7 +294,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         }
         const landed = episode.rew.filter((r) => r !== 0)
         const metrics: Record<string, number> = {
-            caught: landed.filter((r) => r > 0).length / landed.length, dream_error: error,
+            caught: landed.filter((r) => r > 0).length / landed.length, open_loop_error: error,
         }
 
         if (!warming) {
@@ -314,7 +314,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         yield {
             t: k, metrics,
             arrays: {
-                real: episode.obs.flat(), dream: imagined.flatMap((image) => Array.from(image)), reward: episode.rew,
+                real: episode.obs.flat(), predicted: imagined.flatMap((image) => Array.from(image)), reward: episode.rew,
             },
         }
     }

@@ -91,7 +91,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
             metrics: {
                 train: meanRate(train),
                 held_out: heldOut.length ? meanRate(heldOut) : 0,
-                informative: wins.filter((w) => w > 0 && w < group).length / nQuestions,
+                mixed_groups: wins.filter((w) => w > 0 && w < group).length / nQuestions,
                 kl: sum(old.sub(ref).data) / outs.length,
             },
             arrays: {

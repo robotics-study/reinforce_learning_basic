@@ -225,7 +225,7 @@ def collect(model: WorldModel, behaviour: Behaviour, rng: Rng, explore: bool) ->
     return Episode(np.array(images), np.array(acts), np.array(rews))
 
 
-def dream(model: WorldModel, episode: Episode, rng: Rng) -> np.ndarray:
+def open_loop_prediction(model: WorldModel, episode: Episode, rng: Rng) -> np.ndarray:
     """Decoded images when the model sees CONTEXT images and afterwards only the actions."""
     h, z = model.initial(1)
     frames = []
@@ -258,13 +258,13 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         warming = k <= p.i("warmup")
         episode = collect(model, behaviour, rng, explore=warming)
         episodes.append(episode)
-        imagined = dream(model, episode, rng)
+        predicted = open_loop_prediction(model, episode, rng)
         landed = Catch.ROWS  # images of the first ball, whose path two images determine
-        error = np.abs(imagined[CONTEXT:landed] - episode.obs[CONTEXT:landed]).sum(axis=1)
+        error = np.abs(predicted[CONTEXT:landed] - episode.obs[CONTEXT:landed]).sum(axis=1)
         caught = float((episode.rew > 0.0).sum())
         metrics = {
             "caught": caught / (caught + float((episode.rew < 0.0).sum())),
-            "dream_error": float(error.mean()),
+            "open_loop_error": float(error.mean()),
         }
 
         if not warming:
@@ -283,7 +283,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             metrics=metrics,
             arrays={
                 "real": [float(x) for x in episode.obs.ravel()],
-                "dream": [float(x) for x in imagined.ravel()],
+                "predicted": [float(x) for x in predicted.ravel()],
                 "reward": [float(x) for x in episode.rew.ravel()],
             },
         )

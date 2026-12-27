@@ -362,14 +362,14 @@ const MctsPage = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "Visits of correct moves", ko: "올바른 수의 방문 비율"}, yRange: [0, 1],
-                        series: [{metric: "good_share", label: {en: "share", ko: "비율"}}],
+                        title: {en: "Share of visits to optimal moves", ko: "optimal move의 방문 비율"}, yRange: [0, 1],
+                        series: [{metric: "optimal_visit_fraction", label: {en: "share", ko: "비율"}}],
                     },
                     {
-                        title: {en: "Score of the preferred move", ko: "가장 많이 방문한 수의 점수"}, yRange: [0, 1],
+                        title: {en: "Mean score of the most visited move", ko: "가장 많이 방문한 수의 평균 점수"}, yRange: [0, 1],
                         series: [
                             {metric: "value", label: {en: "estimate", ko: "추정"}},
-                            {metric: "exact", label: {en: "perfect play", ko: "완벽한 대국"}, dashed: true},
+                            {metric: "exact", label: {en: "minimax value", ko: "minimax 값"}, dashed: true},
                         ],
                     },
                 ]}

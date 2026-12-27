@@ -65,7 +65,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
                 t: update * perUpdate,
                 metrics: {
                     return: mean(collector.returns), kl,
-                    outside: mean(ratios.map((r) => (Math.abs(r - 1) > clip ? 1 : 0))),
+                    clip_fraction: mean(ratios.map((r) => (Math.abs(r - 1) > clip ? 1 : 0))),
                     entropy: old.entropy().mean().item(), value,
                 },
                 arrays: {poses: collector.poses},

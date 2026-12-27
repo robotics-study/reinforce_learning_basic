@@ -44,8 +44,8 @@ def test_tree_overturns_the_verdict_of_random_play(train: Train) -> None:
     for seed in range(3):
         grown = train("mcts", seed, position="edges", c=0.5, simulations=3000, tree_nodes=1)
         flat = train("mcts", seed, position="edges", grow=False, simulations=3000, tree_nodes=1)
-        assert grown[-1].metrics["good_share"] > 0.8
-        assert flat[-1].metrics["good_share"] < 0.4
+        assert grown[-1].metrics["optimal_visit_fraction"] > 0.8
+        assert flat[-1].metrics["optimal_visit_fraction"] < 0.4
         assert flat[-1].metrics["depth"] == 1
         assert grown[-1].metrics["value"] == pytest.approx(0.5, abs=0.06)
 

@@ -59,7 +59,7 @@ def test_learns_to_balance(train: Train) -> None:
 def test_baseline_reduces_the_gradient_noise(train: Train) -> None:
     on = train("reinforce", seed=2, updates=60)
     off = train("reinforce", seed=2, updates=60, baseline=False)
-    late = [np.mean([f.metrics["grad_noise"] for f in run[-15:]]) for run in (on, off)]
+    late = [np.mean([f.metrics["grad_std"] for f in run[-15:]]) for run in (on, off)]
     assert late[0] < 0.7 * late[1]
 
 

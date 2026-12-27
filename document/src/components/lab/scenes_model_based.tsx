@@ -358,10 +358,10 @@ const Screen = ({pixels, x, color}: {pixels: number[]; x: number; color: string}
 )
 
 // 실제 episode와, 처음 두 장만 보고 행동만 받으며 이어 간 모델의 예측을 나란히 재생한다.
-export const DreamScene = ({arrays}: {arrays: Record<string, number[]>}) => {
+export const OpenLoopScene = ({arrays}: {arrays: Record<string, number[]>}) => {
     const t = useTr()
     // 두 기록이 같은 episode의 것이도록 한 배열로 묶어 재생한다.
-    const record = useMemo(() => ({real: arrays.real, dream: arrays.dream, reward: arrays.reward}), [arrays])
+    const record = useMemo(() => ({real: arrays.real, predicted: arrays.predicted, reward: arrays.reward}), [arrays])
     const {current, index} = usePlayback(record, (r) => images(r.real), 4)
     const at = (r: number[]) => r.slice(index * PIXELS, (index + 1) * PIXELS)
     const reward = current.reward[index]
@@ -372,7 +372,7 @@ export const DreamScene = ({arrays}: {arrays: Record<string, number[]>}) => {
                 {index < CONTEXT ? t("model, posterior", "모델, posterior") : t("model, open-loop prediction", "모델, open-loop prediction")}
             </text>
             <Screen pixels={at(current.real)} x={50} color="var(--accent)"/>
-            <Screen pixels={at(current.dream)} x={220} color="#f59e0b"/>
+            <Screen pixels={at(current.predicted)} x={220} color="#f59e0b"/>
             <text x="200" y="204" textAnchor="middle" fontSize="12"
                   fill={reward > 0 ? "#22c55e" : reward < 0 ? "#f43f5e" : "var(--muted)"}>
                 {reward > 0 ? t("caught", "받음") : reward < 0 ? t("missed", "놓침") : `${index} / ${images(current.real) - 1}`}

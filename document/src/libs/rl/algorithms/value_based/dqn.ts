@@ -23,7 +23,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
 
     // Value of a policy that never falls, the reference for the learned values.
     const fallOnly = p.s("reward") === "fall"
-    const perfectQ = fallOnly || gamma === 1 ? 0 : 1 / (1 - gamma)
+    const noFailureValue = fallOnly || gamma === 1 ? 0 : 1 / (1 - gamma)
 
     let obs = scaled(env.reset(rng))
     let ret = 0
@@ -61,7 +61,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         }
 
         if (out.over) {
-            yield {t: step, metrics: {return: ret, epsilon, loss, mean_q: meanQ, perfect_q: perfectQ}, arrays: {poses}}
+            yield {t: step, metrics: {return: ret, epsilon, loss, mean_q: meanQ, no_failure_value: noFailureValue}, arrays: {poses}}
             obs = scaled(env.reset(rng))
             ret = 0
             poses = env.pose()

@@ -87,7 +87,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
                 p.n("critic_epochs"), p.n("batch"), rng)
         }
         yield {
-            t: steps, metrics: {return: mean(returns), grad_noise: noise, grad_norm: norm, entropy}, arrays: {poses},
+            t: steps, metrics: {return: mean(returns), grad_std: noise, grad_norm: norm, entropy}, arrays: {poses},
         }
     }
 }

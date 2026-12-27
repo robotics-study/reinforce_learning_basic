@@ -341,8 +341,7 @@ const BehaviorCloningPage = () => {
                     <p>
                         A robot leaves the dock in the lower left corner and has to reach the green circle. The expert is a script
                         that heads for the goal and slides along the tangent of any obstacle in its way, leaving a gap of 12 cm.
-                        After each episode the policy drives from 40 fixed starting points, 12 of which are drawn. The right-hand chart shows the
-                        imitation error on two sets of states: those the expert visits and those the policy visits itself.
+                        After each episode the policy starts from 40 fixed starting points, 12 of which are drawn. The right-hand chart shows the squared error to the expert's action on two sets of states: those the expert visits and those the policy visits itself.
                     </p>
                     <p>
                         With behavior cloning the second error is several times higher than the first for most of the run. This is the
@@ -356,7 +355,7 @@ const BehaviorCloningPage = () => {
                     <p>
                         로봇이 왼쪽 아래 구석을 떠나 초록색 원까지 가야 한다. expert는 목표를 향해 가다가 장애물이 막으면 접선을 따라
                         비켜 가는 스크립트이고, 장애물과 12 cm만 떨어져 지나간다. episode가 끝날 때마다 정책은 정해진 출발점 40곳에서
-                        달린다. 그림에는 그중 12개를 그렸다. 오른쪽 그래프는 imitation error를 두 종류의 상태에서 잰 것이다. 하나는
+                        달린다. 그림에는 그중 12개를 그렸다. 오른쪽 그래프는 expert의 행동과의 제곱 오차를 두 종류의 상태에서 잰 것이다. 하나는
                         expert가 들르는 상태이고 다른 하나는 정책이 스스로 들르는 상태다.
                     </p>
                     <p>
@@ -384,8 +383,8 @@ const BehaviorCloningPage = () => {
                     {
                         title: {en: "Squared error to the expert", ko: "expert와의 제곱 오차"}, yRange: [0, 0.2],
                         series: [
-                            {metric: "own_error", label: {en: "own states", ko: "정책이 들른 상태"}},
-                            {metric: "expert_error", label: {en: "expert's states", ko: "expert가 들른 상태"}},
+                            {metric: "learner_state_error", label: {en: "states visited by the policy", ko: "정책이 들른 상태"}},
+                            {metric: "expert_state_error", label: {en: "states visited by the expert", ko: "expert가 들른 상태"}},
                         ],
                     },
                 ]}

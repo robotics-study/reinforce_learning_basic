@@ -43,11 +43,11 @@ def test_minimum_is_the_closed_form_optimum() -> None:
 def test_learns_the_preference_while_the_data_becomes_less_likely(train: Train) -> None:
     frames = train("dpo", steps=600, report_every=50)
     first, last = frames[0].metrics, frames[-1].metrics
-    assert last["true"] > first["true"] + 0.8
-    assert last["bad"] < last["good"] < 0.0
+    assert last["gold"] > first["gold"] + 0.8
+    assert last["rejected"] < last["preferred"] < 0.0
 
 
 def test_other_losses_run(train: Train) -> None:
     for loss in ("ipo", "simpo"):
         frames = train("dpo", steps=100, report_every=100, loss=loss, beta=0.2)
-        assert frames[-1].metrics["true"] > frames[0].metrics["true"]
+        assert frames[-1].metrics["gold"] > frames[0].metrics["gold"]

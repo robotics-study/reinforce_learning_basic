@@ -5,7 +5,7 @@ import {MLP} from "../../nn/layers"
 import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
 import {
-    clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, sum, TinyLM, TokenBatch, Tokens, trueScore, WORDS,
+    clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, sum, TinyLM, TokenBatch, Tokens, goldScore, WORDS,
 } from "./common"
 import {clippedObjective, standardized} from "../../nn/objectives"
 
@@ -79,13 +79,13 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         yield {
             t: it,
             metrics: {
-                proxy: sum(scores) / n, true: sum(outs.map(trueScore)) / n,
+                proxy: sum(scores) / n, gold: sum(outs.map(goldScore)) / n,
                 kl: sum(logRatio) / n, rm_accuracy: accuracy,
             },
             arrays: {
                 strings: padded(outs.slice(0, SHOWN), maxNew),
                 proxy_scores: scores.slice(0, SHOWN),
-                true_scores: outs.slice(0, SHOWN).map(trueScore),
+                gold_scores: outs.slice(0, SHOWN).map(goldScore),
             },
         }
 

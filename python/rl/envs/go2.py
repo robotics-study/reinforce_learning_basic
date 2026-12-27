@@ -1,7 +1,7 @@
 """Unitree Go2 on flat ground, simulated by MuJoCo.
 
 The action moves the targets of the 12 joint position controllers around a nominal motion:
-a standing pose, or a trotting rhythm in which diagonal legs lift together.
+a standing pose, or a trotting reference motion in which diagonal legs lift together.
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ LEG_PHASE = (0.0, math.pi, math.pi, 0.0)  # FL, FR, RL, RR
 SUBSTEPS = 5  # simulation steps of 4 ms per control step
 STEP_HZ = 2.0
 ACTION_SCALE = 0.4  # radians
-LIFT = 0.2  # radians the thigh turns in the rhythm; the knee bends twice as far
+LIFT = 0.2  # radians the thigh turns in the reference motion; the knee bends twice as far
 # Radians the thigh swings a lifted foot forward and a planted one back. Lifting alone pushes the
-# robot backward; this much makes the untrained rhythm march on the spot.
+# robot backward; this much makes the reference motion alone march on the spot.
 SWEEP = 0.15
 N_JOINTS = 12
 FEET = ("FL_foot", "FR_foot", "RL_foot", "RR_foot")

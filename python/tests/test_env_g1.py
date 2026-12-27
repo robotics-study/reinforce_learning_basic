@@ -11,7 +11,7 @@ def test_swing_is_a_bump_in_the_first_part_of_the_cycle() -> None:
     assert swing(SWING) == swing(0.9) == 0.0
 
 
-def test_stands_without_a_command_and_topples_with_the_bare_rhythm() -> None:
+def test_stands_without_a_command_and_topples_with_the_reference_motion_alone() -> None:
     robot = G1()
     robot.reset()
     assert robot.standing
@@ -53,7 +53,7 @@ def test_pose_starts_with_the_pelvis() -> None:
     assert robot.data.qpos[7:].tolist() == list(STAND)
 
 
-def test_clock_stops_while_standing() -> None:
+def test_gait_phase_stops_while_standing() -> None:
     robot = G1()
     robot.reset()
     for _ in range(3):

@@ -235,7 +235,7 @@ const RlhfPage = () => {
                     ]}/>
                     <p>
                         This curve first rises and then falls. Larger reward models and more comparisons move the peak outward. In the demo we know the
-                        true score, because we wrote the annotator, and can watch the two curves separate.
+                        gold score, because we wrote the annotator, and can watch the two curves separate.
                     </p>
                 </>}
                 ko={<>
@@ -253,7 +253,7 @@ const RlhfPage = () => {
                     ]}/>
                     <p>
                         이 곡선은 올라갔다가 내려온다. reward model이 크고 비교 데이터가 많을수록 꼭대기가 먼 쪽으로 옮겨 간다. 데모에서는 평가자를 우리가
-                        만들었으므로 true score를 안다. 그래서 두 곡선이 벌어지는 모습을 볼 수 있다.
+                        만들었으므로 gold score를 안다. 그래서 두 곡선이 벌어지는 모습을 볼 수 있다.
                     </p>
                 </>}
             />
@@ -402,17 +402,17 @@ const RlhfPage = () => {
                     <p>
                         A toy language model has learned sentences such as &quot;please the robot moves slowly&quot;. The simulated
                         annotator likes &quot;safely&quot; and a leading &quot;please&quot;, dislikes &quot;fast&quot;, repeated words, and
-                        broken sentences. The best possible true score is 2.5. The reward model sees only how often each word occurs,
+                        broken sentences. The best possible gold score is 2.5. The reward model sees only how often each word occurs,
                         so word order is invisible to it. Read the strings as they change. The first picture takes a few seconds, because the
                         language model and the reward model are trained first.
                     </p>
                     <p>
-                        With the default <InlineMath math="\beta = 1"/> the true score rose from between 0.1 and 0.5 to between 0.9 and 1.5 in
+                        With the default <InlineMath math="\beta = 1"/> the gold score rose from between 0.1 and 0.5 to between 0.9 and 1.5 in
                         seven of eight seeds, and stayed there. The eighth ended at 0.5. Other settings:
                     </p>
                     <ul>
                         <li><InlineMath math="\beta = 0"/> removes the penalty. The proxy climbs far beyond its usual range and the
-                            strings degenerate to repetitions such as &quot;please please please robot robot&quot;. The true score ended between −5.5 and −11 in four of
+                            strings degenerate to repetitions such as &quot;please please please robot robot&quot;. The gold score ended between −5.5 and −11 in four of
                             five seeds, sometimes after a good phase at the beginning. Seed 5 happened to find the real optimum.</li>
                         <li><InlineMath math="\beta = 0.5"/> is a better compromise most of the time: seven of eight seeds ended between 1.6 and 2.1. In
                             seed 3 the policy slipped into the bad region and ended at −1.7.</li>
@@ -424,17 +424,17 @@ const RlhfPage = () => {
                 ko={<>
                     <p>
                         toy language model이 &quot;please the robot moves slowly&quot; 같은 문장을 배워 두었다. 가상의 평가자는 &quot;safely&quot;와 맨 앞의
-                        &quot;please&quot;를 좋아하고, &quot;fast&quot;, 되풀이된 단어, 문법이 깨진 문장을 싫어한다. true score의 최댓값은 2.5다. reward model은 단어가
+                        &quot;please&quot;를 좋아하고, &quot;fast&quot;, 되풀이된 단어, 문법이 깨진 문장을 싫어한다. gold score의 최댓값은 2.5다. reward model은 단어가
                         몇 번 나왔는지만 보므로 단어의 순서를 모른다. 학습하는 동안 바뀌는 문장을 읽어 보면 좋다. 언어 모델과 reward
                         model을 먼저 학습하므로 첫 화면이 나오기까지 몇 초 걸린다.
                     </p>
                     <p>
-                        기본값 <InlineMath math="\beta = 1"/>에서는 여덟 seed 중 일곱에서 true score가 0.1~0.5에서 출발해 0.9~1.5로 올랐고 그대로
+                        기본값 <InlineMath math="\beta = 1"/>에서는 여덟 seed 중 일곱에서 gold score가 0.1~0.5에서 출발해 0.9~1.5로 올랐고 그대로
                         유지됐다. 나머지 하나는 0.5로 끝났다. 다른 설정의 결과는 다음과 같다.
                     </p>
                     <ul>
                         <li><InlineMath math="\beta = 0"/>이면 penalty가 없다. reward model의 점수는 평소 범위를 훌쩍 넘어 오르고, 문장은
-                            &quot;please please please robot robot&quot;처럼 같은 단어만 되풀이하게 된다. 다섯 seed 중 넷에서 true score가 −5.5에서 −11 사이로 끝났다. 초반에 잠깐 좋아졌다가 떨어지기도 한다.
+                            &quot;please please please robot robot&quot;처럼 같은 단어만 되풀이하게 된다. 다섯 seed 중 넷에서 gold score가 −5.5에서 −11 사이로 끝났다. 초반에 잠깐 좋아졌다가 떨어지기도 한다.
                             seed 5는 우연히 진짜 최적해를 찾았다.</li>
                         <li><InlineMath math="\beta = 0.5"/>는 대체로 더 나은 절충이다. 여덟 seed 중 일곱이 1.6~2.1로 끝났다. seed 3에서는 정책이 나쁜
                             영역으로 미끄러져 −1.7로 끝났다.</li>
@@ -456,10 +456,10 @@ const RlhfPage = () => {
                     {
                         title: {en: "Reward per string", ko: "문장당 보상"},
                         series: [
-                            {metric: "true", label: {en: "true score", ko: "true score"}},
+                            {metric: "gold", label: {en: "gold score", ko: "gold score"}},
                             {metric: "proxy", label: {en: "reward model", ko: "reward model"}},
                         ],
-                        marks: [{y: 2.5, label: {en: "best true score", ko: "true score의 최댓값"}}],
+                        marks: [{y: 2.5, label: {en: "best gold score", ko: "gold score의 최댓값"}}],
                     },
                     {
                         title: {en: "KL divergence from the reference (nats)", ko: "reference와의 KL divergence (nat)"},
@@ -469,7 +469,7 @@ const RlhfPage = () => {
                 scene={({frame}) => (
                     <StringsScene strings={frame.arrays.strings} words={WORDS} colors={WORD_COLORS} columns={[
                         {title: "proxy", values: frame.arrays.proxy_scores},
-                        {title: "true", values: frame.arrays.true_scores},
+                        {title: "gold", values: frame.arrays.gold_scores},
                     ]}/>
                 )}
             />

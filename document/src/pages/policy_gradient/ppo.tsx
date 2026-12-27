@@ -159,7 +159,7 @@ const PpoPage = () => {
                     <ul>
                         <li><strong>Advantage normalization.</strong> Each minibatch is shifted to mean 0 and scaled to standard
                             deviation 1. The step size then does not depend on the size of the rewards.</li>
-                        <li><strong>Time limits.</strong> An episode cut off by the clock is not a failure. Its last TD error keeps the
+                        <li><strong>Time limits.</strong> An episode cut off by the time limit is not a failure. Its last TD error keeps the
                             value of the state that was reached. Only a true termination sets that value to 0.</li>
                         <li><strong>Gradient clipping.</strong> The norm of the actor's gradient is limited to 0.5.</li>
                         <li><strong>Small last layer.</strong> The output weights of the policy start 100 times smaller than usual, so
@@ -332,9 +332,9 @@ const PpoPage = () => {
                         used: the return climbs later and keeps swinging between about 120 and 200.
                     </p>
                     <p>
-                        The value chart shows the effect of the time limit. The network cannot see the clock, so the consistent value
+                        The value chart shows the effect of the time limit. The network cannot see the remaining time, so the consistent value
                         of a pole that never falls is <InlineMath math="1 / (1 - \gamma) = 100"/>, and the critic settles there. With{" "}
-                        <code>bootstrap_timeout</code> off, the end of the clock counts as a fall. Upright states then receive
+                        <code>bootstrap_timeout</code> off, the time limit counts as a fall. Upright states then receive
                         contradictory targets, and the mean value stays at roughly 60 to 85. The return hardly suffers on this
                         easy task.
                     </p>
@@ -380,7 +380,7 @@ const PpoPage = () => {
                     },
                     {
                         title: {en: "Share of ratios outside the clip range", ko: "clip 범위를 벗어난 probability ratio의 비율"},
-                        series: [{metric: "outside", label: {en: "share", ko: "비율"}}],
+                        series: [{metric: "clip_fraction", label: {en: "clip fraction", ko: "clip fraction"}}],
                     },
                 ]}
                 scene={({frame}) => <CartPoleScene poses={frame.arrays.poses}/>}
@@ -391,7 +391,7 @@ const PpoPage = () => {
                     lift it directly. The orange arc is the torque. An episode of 200 steps costs about 120 with the first policy.
                     After 40,000 to 50,000 steps the return of all five seeds was above −30, which means that the pendulum swings up
                     and stays upright. Without the limit (<code>none</code>) none of the seeds learned the task. The
-                    time limit matters more here, because every episode ends by the clock. With <code>bootstrap_timeout</code> off
+                    time limit matters more here, because every episode ends by the time limit. With <code>bootstrap_timeout</code> off
                     all five seeds still learned, but later: between 40,000 and 50,000 steps four of them were still around −70.
                 </p>}
                 ko={<p>
