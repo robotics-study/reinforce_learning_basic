@@ -80,7 +80,7 @@ const DpoPage = () => {
                         intractable term cancels:</p>
                     <BlockMath math={DIFF}/>
                     <Terms items={[
-                        ["y_w, y_l", "preferred and rejected answer to the same prompt x"],
+                        ["y_w, y_l", "preferred and dispreferred answer to the same prompt x"],
                         ["r", "reward"],
                         ["\\pi^*, \\pi_{\\mathrm{ref}}, \\beta", "optimal policy, reference model, KL weight"],
                     ]}/>
@@ -97,7 +97,7 @@ const DpoPage = () => {
                         ["\\mathbb{E}", "average over the collected comparisons (x, y_w, y_l)"],
                     ]}/>
                     <p>
-                        The policy is its own reward model. The gradient shows what the loss does to each pair:
+                        The policy itself serves as the reward model. The gradient shows what the loss does to each pair:
                     </p>
                     <BlockMath math={GRAD}/>
                     <Terms items={[
@@ -119,7 +119,7 @@ const DpoPage = () => {
                         ["\\pi_{\\mathrm{ref}}", "고정된 reference model"],
                         ["r(x, y)", "보상"],
                         ["\\beta", "KL penalty의 가중치"],
-                        ["Z(x)", "정규화 상수. 모든 답에 대한 합이다"],
+                        ["Z(x)", "normalizing constant. 모든 답에 대한 합이다"],
                     ]}/>
                     <p><strong>1단계.</strong> log를 취하고 보상에 대해 푼다.</p>
                     <BlockMath math={INV}/>
@@ -127,12 +127,12 @@ const DpoPage = () => {
                         ["r(x, y)", "보상. 이제 optimal policy로 나타낸 식이다"],
                         ["\\pi^*, \\pi_{\\mathrm{ref}}", "optimal policy와 reference model"],
                         ["\\beta", "KL penalty의 가중치"],
-                        ["Z(x)", "정규화 상수. 계산할 수는 없지만 prompt에만 의존한다"],
+                        ["Z(x)", "normalizing constant. 계산할 수는 없지만 prompt에만 의존한다"],
                     ]}/>
                     <p><strong>2단계.</strong> 비교에는 같은 prompt에 대한 두 보상의 차이만 들어간다. 차이를 구하면 계산할 수 없는 항이 지워진다.</p>
                     <BlockMath math={DIFF}/>
                     <Terms items={[
-                        ["y_w, y_l", "같은 prompt x에 대한 preferred 답과 rejected 답"],
+                        ["y_w, y_l", "같은 prompt x에 대한 preferred 답과 dispreferred 답"],
                         ["r", "보상"],
                         ["\\pi^*, \\pi_{\\mathrm{ref}}, \\beta", "optimal policy, reference model, KL 가중치"],
                     ]}/>
@@ -167,13 +167,12 @@ const DpoPage = () => {
                 en={<>
                     <p>
                         The loss depends on the gap between the two log-ratios and not on their level. It can be reduced by lowering the
-                        rejected answer a lot and the preferred one a little. In practice the probability of the preferred answers often
-                        falls during DPO training. The probability has to go somewhere, namely to answers that are in neither column of
-                        the data.
+                        dispreferred answer a lot and the preferred one a little. In practice the probability of the preferred answers often
+                        falls during DPO training. That probability moves to answers that are in neither column of the data.
                     </p>
                     <p>
                         This is not always a failure. If both answers of a pair are mediocre, the optimal policy itself makes them less
-                        likely. It becomes one when the freed probability lands on bad answers. Razin et al. (2025) call it{" "}
+                        likely. It becomes one when this probability moves to bad answers. Razin et al. (2025) call it{" "}
                         <em>likelihood displacement</em> and give an example in which training Llama-3-8B-Instruct to refuse unsafe
                         requests lowered its refusal rate from 74.4% to 33.4%. Pairs of very similar answers are the main cause in their
                         analysis. Smaug (Pal et al., 2024) adds a penalty when the preferred answer loses probability.
@@ -187,7 +186,7 @@ const DpoPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        손실은 두 log-ratio의 차이에만 의존하고 각각의 크기와는 상관이 없다. Rejected 답을 많이 낮추고 preferred 답을 조금 낮춰도
+                        손실은 두 log-ratio의 차이에만 의존하고 각각의 크기와는 상관이 없다. Dispreferred 답을 많이 낮추고 preferred 답을 조금 낮춰도
                         손실은 줄어든다. 실제로 DPO로 학습하는 동안 preferred 답의 확률이 떨어지는 일이 많다. 줄어든 만큼의 확률은 데이터의 어느
                         쪽에도 없는 답으로 옮겨 간다.
                     </p>
@@ -215,7 +214,7 @@ const DpoPage = () => {
                     <BlockMath math={IPO}/>
                     <Terms items={[
                         ["g_\\theta(x, y)", "log-ratio of the policy to the reference"],
-                        ["y_w, y_l", "preferred and rejected answer"],
+                        ["y_w, y_l", "preferred and dispreferred answer"],
                         ["\\tau", <><strong>new term</strong>: regularization weight; the gap of a unanimous pair settles at 1/(2τ)</>],
                         ["\\mathbb{E}", "average over the comparisons"],
                     ]}/>
@@ -226,7 +225,7 @@ const DpoPage = () => {
                     <BlockMath math={SIMPO}/>
                     <Terms items={[
                         ["\\pi_\\theta", "policy being trained"],
-                        ["y_w, y_l", "preferred and rejected answer to the prompt x"],
+                        ["y_w, y_l", "preferred and dispreferred answer to the prompt x"],
                         ["|y|", "number of tokens of an answer. Dividing by it removes the advantage of short answers"],
                         ["\\beta'", "scale of the implicit reward (1/β in our implementation)"],
                         ["m", <><strong>new term</strong>: margin by which the preferred answer has to win</>],
@@ -247,25 +246,25 @@ const DpoPage = () => {
                     <BlockMath math={IPO}/>
                     <Terms items={[
                         ["g_\\theta(x, y)", "reference에 대한 정책의 log-ratio"],
-                        ["y_w, y_l", "preferred 답과 rejected 답"],
+                        ["y_w, y_l", "preferred 답과 dispreferred 답"],
                         ["\\tau", <><strong>새로 추가된 항</strong>. regularization 가중치. 판단이 만장일치인 쌍의 차이는 1/(2τ)에 머문다</>],
                         ["\\mathbb{E}", "비교 데이터에 대한 평균"],
                     ]}/>
                     <p>
-                        <strong>SimPO</strong>(Meng et al., 2024)는 reference model을 쓰지 않는다. 토큰당 평균 log 확률을 비교하고 일정한 margin을
+                        <strong>SimPO</strong>(Meng et al., 2024)는 reference model을 쓰지 않는다. Token당 평균 log 확률을 비교하고 일정한 margin을
                         요구한다.
                     </p>
                     <BlockMath math={SIMPO}/>
                     <Terms items={[
                         ["\\pi_\\theta", "학습하는 정책"],
-                        ["y_w, y_l", "prompt x에 대한 preferred 답과 rejected 답"],
-                        ["|y|", "답의 토큰 수. 이것으로 나누면 짧은 답이 유리해지지 않는다"],
+                        ["y_w, y_l", "prompt x에 대한 preferred 답과 dispreferred 답"],
+                        ["|y|", "답의 token 수. 이것으로 나누면 짧은 답이 유리해지지 않는다"],
                         ["\\beta'", "암묵적 보상의 크기(이 구현에서는 1/β)"],
                         ["m", <><strong>새로 추가된 항</strong>. preferred 답이 이겨야 하는 margin</>],
                         ["\\sigma, \\mathbb{E}", "logistic 함수, 비교 데이터에 대한 평균"],
                     ]}/>
                     <p>
-                        reference가 없으므로 출발 모델과의 거리를 재는 항도 없다. learning rate를 작게 잡고 일찍 멈춰야 근처에 머문다.{" "}
+                        Reference가 없으므로 출발 모델과의 거리를 재는 항도 없다. Learning rate를 작게 잡고 일찍 멈춰야 근처에 머문다.{" "}
                         <strong>KTO</strong>(Ethayarajh et al., 2024)는 쌍이 필요 없다. 답마다 바람직한지 아닌지만 표시하면 되고, 서비스에 달린
                         좋아요 버튼에서 얻는 데이터가 이런 모양이다. 데모에는 DPO, IPO, SimPO를 구현했다.
                     </p>
@@ -289,18 +288,18 @@ const DpoPage = () => {
                     <li><strong>조건이 맞으면 RLHF와 최적해가 같다.</strong> preference가 Bradley-Terry를 따르고, 모든 답을 이어 주는 데이터가 한없이
                         많고, 신경망이 그 정책을 표현할 수 있으면 최소점은 <InlineMath math="\pi^*"/>다(아래 증명). 데이터가 유한하면 두 방법은
                         다르게 일반화한다.</li>
-                    <li><strong>offline 방법이다.</strong> 쌍의 집합이 고정되어 있다. 학습된 정책이 새로 저지르기 시작한 실수는 고쳐지지 않는다.</li>
-                    <li><strong>비용</strong>: 쌍마다 정책을 두 번, reference를 두 번 계산한다. reference 쪽 값은 바뀌지 않으므로 저장해 두면
+                    <li><strong>Offline 방법이다.</strong> 쌍의 집합이 고정되어 있다. 학습된 정책이 새로 저지르기 시작한 실수는 고쳐지지 않는다.</li>
+                    <li><strong>비용</strong>: 쌍마다 정책을 두 번, reference를 두 번 계산한다. Reference 쪽 값은 바뀌지 않으므로 저장해 두면
                         된다. 문장을 생성할 필요가 없다.</li>
-                    <li><strong>조정할 것이 적다.</strong> critic도, clip 범위도, 보상 정규화도 없다.</li>
-                    <li><strong>reward model이 남지 않는다.</strong> 나중에 새 답을 채점하거나 데이터를 거를 때 쓸 것이 없다.</li>
+                    <li><strong>조정할 것이 적다.</strong> Critic도, clip 범위도, 보상 정규화도 없다.</li>
+                    <li><strong>Reward model이 남지 않는다.</strong> 나중에 새 답을 평가하거나 데이터를 거를 때 쓸 것이 없다.</li>
                 </ul>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>The loop is ordinary supervised learning on pairs. Most mistakes happen in the computation of the log-probabilities.</p>}
-                ko={<p>쌍에 대한 평범한 지도학습이다. 실수는 대부분 log 확률을 계산하는 곳에서 생긴다.</p>}
+                ko={<p>쌍에 대한 평범한 supervised learning이다. 실수는 대부분 log 확률을 계산하는 곳에서 생긴다.</p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
             <T
@@ -315,11 +314,11 @@ const DpoPage = () => {
                         and evaluate generated text.</li>
                 </ol>}
                 ko={<ol>
-                    <li>답의 토큰에 대해 더한다. 종료 토큰은 넣고 prompt는 뺀다. DPO는 합을 쓴다. 평균을 쓰면 objective가 달라진다.</li>
-                    <li>reference는 기울기 없이 계산한다. 답을 만든 바로 그 모델이거나, 적어도 그 답들이 나올 만한 모델이어야 한다.</li>
+                    <li>답의 token에 대해 더한다. EOS token은 넣고 prompt는 뺀다. DPO는 합을 쓴다. 평균을 쓰면 objective가 달라진다.</li>
+                    <li>Reference는 기울기 없이 계산한다. 답을 만든 바로 그 모델이거나, 적어도 그 답들이 나올 만한 모델이어야 한다.</li>
                     <li>차이의 부호를 바꿔 수치적으로 안정한 <code>softplus</code>에 넣는다. <InlineMath math="\beta"/>가 작으면 regularization이
                         약하다. 방향을 거꾸로 기억하기 쉽다.</li>
-                    <li>over-optimization이 일어나는 동안에도 손실과 쌍의 순서를 맞히는 정확도는 계속 좋아진다. 두 log-ratio를 따로 보고, 생성한
+                    <li>Over-optimization이 일어나는 동안에도 손실과 쌍의 순서를 맞히는 정확도는 계속 좋아진다. 두 log-ratio를 따로 보고, 생성한
                         글을 평가해야 한다.</li>
                 </ol>}
             />
@@ -368,7 +367,7 @@ const DpoPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            prompt 하나를 고정한다. 답은 유한 개이고 모두 <InlineMath math="\pi_{\mathrm{ref}}(y) > 0"/>이며, preference는 보상{" "}
+                            Prompt 하나를 고정한다. 답은 유한 개이고 모두 <InlineMath math="\pi_{\mathrm{ref}}(y) > 0"/>이며, preference는 보상{" "}
                             <InlineMath math="r"/>의 Bradley-Terry 모델을 따르고, 모든 답의 쌍이 양의 확률로 비교된다고 가정한다. 정책은 어떤
                             분포든 될 수 있다. <InlineMath math="g(y) = \log \pi(y) - \log \pi_{\mathrm{ref}}(y)"/>로 쓰자.
                         </p>
@@ -413,35 +412,35 @@ const DpoPage = () => {
                 en={<>
                     <p>
                         The toy language, the annotator, and the number of comparisons (2,000) are those of the RLHF page, with a best
-                        true score of 2.5. In eight seeds the true score of the samples started between 0.1 and 0.7 and ended between 1.5
+                        gold score of 2.5. In eight seeds the gold score of the samples started between 0.1 and 0.7 and ended between 1.5
                         and 2.2. The right chart shows the log-ratios on the training pairs. The preferred answers became{" "}
-                        <em>less</em> likely in every seed, by about 0.9 to 1.5 nats, while the rejected ones fell by 1.7 to 3.3. The policy
+                        <em>less</em> likely in every seed, by about 0.9 to 1.5 nats, while the dispreferred ones fell by 1.7 to 3.3. The policy
                         improved all the same, because it writes better strings than either column of the data.
                     </p>
                     <ul>
-                        <li><InlineMath math="\beta = 0.1"/>: the preferred answers fall by 15 nats or more. The true score reaches about
+                        <li><InlineMath math="\beta = 0.1"/>: the preferred answers fall by 15 nats or more. The gold score reaches about
                             1.6 to 1.8 early and then usually declines. Five seeds ended between −2.9 and 1.8.</li>
                         <li><InlineMath math="\beta = 2"/>: the policy hardly leaves the reference, and the score stays below 1.</li>
                         <li><code>loss</code> = <code>ipo</code> with <InlineMath math="\beta = 0.1"/>: the target gap is finite, and three
                             seeds ended between 1.3 and 1.8 without the collapse that DPO shows at this value.</li>
-                        <li><code>loss</code> = <code>simpo</code>: with nothing tying it to the reference it is less stable here. Three
+                        <li><code>loss</code> = <code>simpo</code>: with no term that keeps it near the reference it is less stable here. Three
                             seeds ended at 1.9, 1.1, and −1.5.</li>
                     </ul>
                 </>}
                 ko={<>
                     <p>
-                        toy language와 평가자, 비교 데이터의 수(2,000개)는 RLHF 페이지와 같고 true score의 최댓값은 2.5다. seed 여덟 개에서 생성한
-                        문장의 true score가 0.1~0.7로 시작해 1.5~2.2로 끝났다. 오른쪽 그래프는 학습에 쓴 쌍의 log-ratio다. Preferred 답의 확률은 모든
-                        seed에서 <em>줄었다</em>. 0.9~1.5 nat 정도다. Rejected 답은 1.7~3.3 nat 줄었다. 그래도 정책은 좋아졌다. 데이터의 어느 쪽
+                        Toy language와 평가자, 비교 데이터의 수(2,000개)는 RLHF 페이지와 같고 gold score의 최댓값은 2.5다. Seed 여덟 개에서 생성한
+                        문장의 gold score가 0.1~0.7로 시작해 1.5~2.2로 끝났다. 오른쪽 그래프는 학습에 쓴 쌍의 log-ratio다. Preferred 답의 확률은 모든
+                        seed에서 <em>줄었다</em>. 0.9~1.5 nat 정도다. Dispreferred 답은 1.7~3.3 nat 줄었다. 그래도 정책은 좋아졌다. 데이터의 어느 쪽
                         답보다도 나은 문장을 쓰기 때문이다.
                     </p>
                     <ul>
-                        <li><InlineMath math="\beta = 0.1"/>: preferred 답이 15 nat 넘게 떨어진다. true score는 초반에 1.6~1.8까지 올랐다가 대개
+                        <li><InlineMath math="\beta = 0.1"/>: preferred 답이 15 nat 넘게 떨어진다. Gold score는 초반에 1.6~1.8까지 올랐다가 대개
                             내려간다. 다섯 seed가 −2.9~1.8로 끝났다.</li>
                         <li><InlineMath math="\beta = 2"/>: 정책이 reference를 거의 떠나지 않고 점수는 1을 넘지 못한다.</li>
                         <li><code>loss</code>를 <code>ipo</code>로, <InlineMath math="\beta"/>를 0.1로 두면 target이 유한하다. 세 seed가 1.3~1.8로
                             끝났고, 같은 값에서 DPO가 보인 붕괴는 없었다.</li>
-                        <li><code>loss</code>를 <code>simpo</code>로 두면 reference에 묶어 두는 것이 없어 여기서는 덜 안정적이다. 세 seed가 1.9, 1.1,
+                        <li><code>loss</code>를 <code>simpo</code>로 두면 reference와의 거리를 제한하는 항이 없어 여기서는 덜 안정적이다. 세 seed가 1.9, 1.1,
                             −1.5로 끝났다.</li>
                     </ul>
                 </>}
@@ -456,21 +455,21 @@ const DpoPage = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "True score of sampled strings", ko: "생성한 문장의 true score"},
-                        series: [{metric: "true", label: {en: "true score", ko: "true score"}}],
-                        marks: [{y: 2.5, label: {en: "best true score", ko: "최댓값"}}],
+                        title: {en: "Gold score of sampled strings", ko: "생성한 문장의 gold score"},
+                        series: [{metric: "gold", label: {en: "gold score", ko: "gold score"}}],
+                        marks: [{y: 2.5, label: {en: "best gold score", ko: "최댓값"}}],
                     },
                     {
                         title: {en: "Mean log π / π_ref on the training pairs", ko: "학습 쌍의 평균 log π / π_ref"},
                         series: [
-                            {metric: "good", label: {en: "preferred", ko: "preferred"}},
-                            {metric: "bad", label: {en: "rejected", ko: "rejected"}},
+                            {metric: "preferred", label: {en: "preferred", ko: "preferred"}},
+                            {metric: "dispreferred", label: {en: "dispreferred", ko: "dispreferred"}},
                         ],
                     },
                 ]}
                 scene={({frame}) => (
                     <StringsScene strings={frame.arrays.strings} words={WORDS} colors={WORD_COLORS}
-                                  columns={[{title: "true", values: frame.arrays.true_scores}]}/>
+                                  columns={[{title: "gold", values: frame.arrays.gold_scores}]}/>
                 )}
             />
 
@@ -482,7 +481,7 @@ const DpoPage = () => {
                     <InlineMath math="\beta'"/> for SimPO, so that a smaller value means a larger change for all three.
                 </p>}
                 ko={<p>
-                    비교할 답을 reference model에서 직접 뽑았으므로 DPO에 유리한 조건이다. prompt가 없고 KTO는 구현하지 않았다. 코드의{" "}
+                    비교할 답을 reference model에서 직접 뽑았으므로 DPO에 유리한 조건이다. Prompt가 없고 KTO는 구현하지 않았다. 코드의{" "}
                     <code>beta</code>는 IPO에서는 <InlineMath math="\tau"/>, SimPO에서는 <InlineMath math="\beta'"/>의 역수다. 세 손실 모두
                     값이 작을수록 정책이 많이 바뀐다.
                 </p>}

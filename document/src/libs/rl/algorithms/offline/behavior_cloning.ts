@@ -11,7 +11,7 @@ function expertLabels(ep: Episode, clearance: number): Point[] {
 }
 
 // Mean squared distance to the expert's action over the states of these episodes.
-function imitationError(policy: MLP, episodes: Episode[], clearance: number): number {
+function squaredActionError(policy: MLP, episodes: Episode[], clearance: number): number {
     const got = policy.predict(Tensor.fromRows(episodes.flatMap((ep) => ep.obs.slice(0, -1))))
     const want = episodes.flatMap((ep) => expertLabels(ep, clearance))
     return mean(want.map((a, i) => (got.row(i)[0] - a[0]) ** 2 + (got.row(i)[1] - a[1]) ** 2))
@@ -35,8 +35,8 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
     const labels: Point[] = []
     for (let episode = 1; episode <= p.n("episodes"); episode++) {
         // The first episode is always the expert's; an untrained learner visits nothing useful.
-        const learnerDrives = p.b("dagger") && episode > 1
-        const demo = rollout(env, drawNear(DOCK, rng), learnerDrives ? learner : expert)
+        const learnerActs = p.b("dagger") && episode > 1
+        const demo = rollout(env, drawNear(DOCK, rng), learnerActs ? learner : expert)
         states.push(...demo.obs.slice(0, -1))
         labels.push(...expertLabels(demo, clearance))
 
@@ -57,8 +57,8 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
             t: episode,
             metrics: {
                 success: mean(success),
-                expert_error: imitationError(policy, reference, clearance),
-                own_error: imitationError(policy, tests, clearance),
+                expert_state_error: squaredActionError(policy, reference, clearance),
+                learner_state_error: squaredActionError(policy, tests, clearance),
                 labels: states.length,
                 loss,
             },

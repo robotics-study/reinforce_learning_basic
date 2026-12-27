@@ -31,13 +31,13 @@ const IqlPage = () => {
         <>
             <T
                 en={<p>
-                    CQL lets the network evaluate unseen actions and then pushes their values down. Implicit Q-Learning (IQL;
+                    CQL lets the network evaluate unseen actions and then lowers their values. Implicit Q-Learning (IQL;
                     Kostrikov, Nair &amp; Levine, 2022) never evaluates them. It learns only from actions in the log, and still
                     finds the value of the best logged action by changing the shape of a regression loss. In the
                     demo it finds a route that no logged walk contains.
                 </p>}
                 ko={<p>
-                    CQL은 데이터에 없는 행동도 일단 평가한 다음 그 값을 누른다. Implicit Q-Learning(IQL, Kostrikov, Nair &amp; Levine, 2022)은
+                    CQL은 데이터에 없는 행동도 일단 평가한 다음 그 값을 낮춘다. Implicit Q-Learning(IQL, Kostrikov, Nair &amp; Levine, 2022)은
                     그런 행동을 아예 평가하지 않는다. 기록에 있는 행동만 보고 배우면서, 회귀 손실의 모양을 바꿔 기록된 행동 가운데 가장 좋은
                     것의 value를 알아낸다. 데모에서는 어떤 기록에도 통째로 들어 있지 않은 길을 찾아낸다.
                 </p>}
@@ -62,10 +62,9 @@ const IqlPage = () => {
                         ["D", "fixed dataset"],
                     ]}/>
                     <p>
-                        For <InlineMath math="\tau = 0.9"/>, a sample above <InlineMath math="V"/> pulls nine times as hard as one
-                        below. The solution moves toward the largest sample. Take a state where a share{" "}
+                        For <InlineMath math="\tau = 0.9"/>, a sample above <InlineMath math="V"/> has nine times the weight of one below. The solution moves toward the largest sample. Take a state where a share{" "}
                         <InlineMath math="p"/> of the logs chooses an action worth <InlineMath math="q"/> and the rest an action
-                        worth 0. Balancing the two pulls gives
+                        worth 0. Balancing the two sides gives
                     </p>
                     <BlockMath math="V = \frac{\tau p}{\tau p + (1 - \tau)(1 - p)}\; q"/>
                     <Terms items={[
@@ -83,7 +82,7 @@ const IqlPage = () => {
                     <p>
                         Sarsa는 target에 기록된 다음 행동을 쓰므로 데이터에 없는 행동을 묻는 일이 없다. 하지만 그렇게 배운 값은 behaviour
                         policy의 value이고, 우리는 그보다 나은 것을 원한다. 한 상태에서 기록된 행동들의 값은 서로 다르다. 그 평균은 behaviour
-                        policy의 value이고, 최댓값은 데이터로 얻을 수 있는 가장 좋은 정책의 value다. expectile은 이 둘 사이의 값이다.
+                        policy의 value이고, 최댓값은 데이터로 얻을 수 있는 가장 좋은 정책의 value다. Expectile은 이 둘 사이의 값이다.
                     </p>
                     <BlockMath math={LOSS_V}/>
                     <Terms items={[
@@ -91,14 +90,13 @@ const IqlPage = () => {
                         ["\\bar Q(s, a)", "action value의 target network. 기록된 행동에서만 읽는다"],
                         ["L_2^\\tau", <><strong>새로 추가된 항</strong>. 좌우가 다른 제곱 오차</>],
                         ["\\tau", <><strong>새로 추가된 항</strong>. 0과 1 사이의 expectile. 0.5면 보통의 평균이다</>],
-                        ["\\mathbb{1}(u < 0)", "V가 표본보다 크면 1, 아니면 0"],
+                        ["\\mathbb{1}(u < 0)", "V가 sample보다 크면 1, 아니면 0"],
                         ["D", "고정된 데이터"],
                     ]}/>
                     <p>
-                        <InlineMath math="\tau = 0.9"/>이면 <InlineMath math="V"/>보다 큰 표본이 작은 표본보다 아홉 배 세게 끌어당긴다. 그래서
-                        답이 가장 큰 표본 쪽으로 옮겨 간다. 어떤 상태에서 기록의 <InlineMath math="p"/>만큼은 값이{" "}
-                        <InlineMath math="q"/>인 행동을 하고 나머지는 값이 0인 행동을 했다고 하자. 양쪽에서 끄는 힘이 같아지는 값은 다음과
-                        같다.
+                        <InlineMath math="\tau = 0.9"/>이면 <InlineMath math="V"/>보다 큰 sample의 오차에 작은 sample의 아홉 배 가중치가 붙는다. 그래서
+                        답이 가장 큰 sample 쪽으로 옮겨 간다. 어떤 상태에서 기록의 <InlineMath math="p"/>만큼은 값이{" "}
+                        <InlineMath math="q"/>인 행동을 하고 나머지는 값이 0인 행동을 했다고 하자. 양쪽의 가중 오차가 같아지는 값은 다음과 같다.
                     </p>
                     <BlockMath math="V = \frac{\tau p}{\tau p + (1 - \tau)(1 - p)}\; q"/>
                     <Terms items={[
@@ -127,7 +125,7 @@ const IqlPage = () => {
                         ["D", "fixed dataset"],
                     ]}/>
                     <p>
-                        Why two networks? The expectile should prefer good <em>actions</em>, not lucky{" "}
+                        Why two networks? The expectile should prefer good <em>actions</em>, not favourable{" "}
                         <em>transitions</em>. If one applied it directly to <InlineMath math="r + \gamma V(s')"/>, an action that
                         pays off once in a hundred tries would count as good. The plain mean in{" "}
                         <InlineMath math="L_Q"/> averages over the randomness of the environment first.
@@ -149,7 +147,7 @@ const IqlPage = () => {
                         are the same whatever <InlineMath math="\beta"/> is.</p>
                 </>}
                 ko={<>
-                    <p>action value는 <InlineMath math="V"/>로 bootstrap하는 평범한 회귀로 배운다.</p>
+                    <p>Action value는 <InlineMath math="V"/>로 bootstrap하는 평범한 회귀로 배운다.</p>
                     <BlockMath math={LOSS_Q}/>
                     <Terms items={[
                         ["Q_\\theta(s, a)", "action value를 내는 신경망. 기록된 쌍에서만 학습한다"],
@@ -159,7 +157,7 @@ const IqlPage = () => {
                         ["D", "고정된 데이터"],
                     ]}/>
                     <p>
-                        신경망을 둘로 나눈 데는 이유가 있다. expectile은 좋은 <em>행동</em>을 골라야지 운 좋은 <em>transition</em>을 골라서는 안
+                        신경망을 둘로 나눈 데는 이유가 있다. Expectile은 좋은 <em>행동</em>을 골라야지 우연히 결과가 좋았던 <em>transition</em>을 골라서는 안
                         된다. <InlineMath math="r + \gamma V(s')"/>에 expectile을 바로 적용하면, 백 번에 한 번 성공하는 행동도 좋은 행동으로
                         친다. <InlineMath math="L_Q"/>의 보통 평균이 환경의 무작위성을 먼저 평균 내 준다.
                     </p>
@@ -194,11 +192,11 @@ const IqlPage = () => {
                         be trained afterwards.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>stitching이 된다.</strong> 한 trajectory의 좋은 결말이 bootstrap을 타고 다른 trajectory의 앞부분까지 전해진다.
-                        trajectory를 통째로 흉내 내는 방법은 이렇게 하지 못한다.</li>
+                    <li><strong>Stitching이 된다.</strong> 한 trajectory의 좋은 결말이 bootstrap을 타고 다른 trajectory의 앞부분까지 전해진다.
+                        Trajectory를 통째로 흉내 내는 방법은 이렇게 하지 못한다.</li>
                     <li><strong><InlineMath math="\tau \to 1"/>인 극한에서</strong>, tabular이고 기댓값이 정확하면 기록된 행동만 쓰는 정책 가운데
-                        최적인 정책의 value로 다가간다. 실제로 1에 가까운 값을 쓰면 불안정하다. 가장 큰 표본 몇 개가 답을 정하는데,
-                        신경망의 오차도 큰 표본으로 둔갑하기 때문이다.</li>
+                        최적인 정책의 value로 다가간다. 실제로 1에 가까운 값을 쓰면 불안정하다. 가장 큰 sample 몇 개가 답을 정하는데,
+                        신경망의 오차도 큰 sample로 취급되기 때문이다.</li>
                     <li><strong>데이터를 벗어나지 못한다.</strong> 한 번도 기록되지 않은 행동은 가중치를 받지 못한다. 좋은 행동이 데이터에 없으면 IQL도
                         만들어 내지 못한다.</li>
                     <li><strong>비용</strong>은 스텝마다 작은 회귀 세 번이다. 정책은 value에 영향을 주지 않으므로 나중에 따로 학습해도
@@ -229,11 +227,11 @@ const IqlPage = () => {
                     <li>Weighted maximum likelihood. The weight is a constant for the gradient.</li>
                 </ol>}
                 ko={<ol>
-                    <li>target network를 기록된 행동에서 읽는다. 아래 어디에도 최댓값이나 다른 행동은 나오지 않는다.</li>
+                    <li>Target network를 기록된 행동에서 읽는다. 아래 어디에도 최댓값이나 다른 행동은 나오지 않는다.</li>
                     <li>차이의 부호에 따라 제곱 오차에 다른 가중치를 준다. 두 가중치를 서로 바꿔 쓰기 쉬운데, 그러면 기록된 행동 중 가장 나쁜
                         것의 value가 나온다.</li>
                     <li><InlineMath math="V"/>로 bootstrap한다. 정말로 종료된 상태에서는 하지 않는다.</li>
-                    <li>advantage를 가중치로 바꾼다. 100을 넘지 않게 해서 표본 하나가 minibatch를 좌우하지 못하게 한다.</li>
+                    <li>Advantage를 가중치로 바꾼다. 100을 넘지 않게 해서 sample 하나가 minibatch를 좌우하지 못하게 한다.</li>
                     <li>가중치를 준 maximum likelihood다. 기울기를 구할 때 가중치는 상수로 둔다.</li>
                 </ol>}
             />
@@ -358,7 +356,7 @@ const IqlPage = () => {
                         marks: [{y: 0.9 ** 12, label: {en: "best possible at S", ko: "S에서 가능한 최대"}}],
                     },
                     {
-                        title: {en: "Return of the greedy walk", ko: "greedy 정책의 return"}, yRange: [0, 0.35],
+                        title: {en: "Return of the greedy policy", ko: "greedy 정책의 return"}, yRange: [0, 0.35],
                         series: [{metric: "return", label: {en: "return", ko: "return"}}],
                         marks: [
                             {y: 0.9 ** 12, label: {en: "13 moves", ko: "13번 이동"}},

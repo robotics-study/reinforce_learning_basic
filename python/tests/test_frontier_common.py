@@ -12,10 +12,10 @@ from rl.frontier.common import (
     corpus_sentence,
     fit_corpus,
     generate,
+    gold_score,
     is_grammatical,
     log_softmax,
     padded,
-    true_score,
 )
 from rl.nn.objectives import clipped_objective, standardized
 from rl.nn.tensor import Tensor
@@ -72,12 +72,12 @@ def test_clone_is_equal_and_independent() -> None:
     assert not np.allclose(lm.predict([[1, 2, 3]]), twin.predict([[1, 2, 3]]))
 
 
-def test_true_score_by_hand() -> None:
-    assert true_score([THE, ROBOT, MOVES, END]) == 0.0
-    assert true_score([PLEASE, THE, ROBOT, MOVES, SAFELY, END]) == 2.5
-    assert true_score([THE, ROBOT, MOVES, FAST, END]) == -1.5
-    assert true_score([THE, ROBOT, MOVES, SAFELY, SAFELY, END]) == 0.5
-    assert true_score([SAFELY, END]) == -0.5  # not a sentence
+def test_gold_score_by_hand() -> None:
+    assert gold_score([THE, ROBOT, MOVES, END]) == 0.0
+    assert gold_score([PLEASE, THE, ROBOT, MOVES, SAFELY, END]) == 2.5
+    assert gold_score([THE, ROBOT, MOVES, FAST, END]) == -1.5
+    assert gold_score([THE, ROBOT, MOVES, SAFELY, SAFELY, END]) == 0.5
+    assert gold_score([SAFELY, END]) == -0.5  # not a sentence
 
 
 def test_annotator_follows_bradley_terry() -> None:

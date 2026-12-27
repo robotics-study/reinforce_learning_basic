@@ -6,20 +6,20 @@ import numpy as np
 from conftest import Train
 
 from rl.nn.tensor import Tensor
-from rl.offline.cql import conservative_gap, softmax
+from rl.offline.cql import cql_regularizer, softmax
 
 
 def test_gap_by_hand_and_as_cross_entropy() -> None:
     q, temperature = np.array([[1.0, 2.0, 0.5]]), 0.5
     soft_max = temperature * math.log(sum(math.exp(v / temperature) for v in q[0]))
-    gap = conservative_gap(Tensor(q), [0], temperature).item()
-    np.testing.assert_allclose(gap, soft_max - 1.0)
-    np.testing.assert_allclose(gap, -temperature * math.log(softmax(q, temperature)[0, 0]))
+    regularizer = cql_regularizer(Tensor(q), [0], temperature).item()
+    np.testing.assert_allclose(regularizer, soft_max - 1.0)
+    np.testing.assert_allclose(regularizer, -temperature * math.log(softmax(q, temperature)[0, 0]))
 
 
 def test_gradient_pushes_policy_actions_down_and_the_logged_one_up() -> None:
     q = Tensor(np.array([[1.0, 1.2, 0.5]]), requires_grad=True)
-    conservative_gap(q, [0], 0.5).backward()
+    cql_regularizer(q, [0], 0.5).backward()
     want = softmax(q.data, 0.5) - np.array([[1.0, 0.0, 0.0]])
     assert q.grad is not None
     np.testing.assert_allclose(q.grad, want)

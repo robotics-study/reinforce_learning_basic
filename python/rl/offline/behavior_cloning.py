@@ -30,7 +30,7 @@ def expert_labels(ep: Episode, clearance: float) -> list[Point]:
     return [steer(x, y, PointNav.GOAL, clearance) for x, y in zip(xs, ys, strict=True)]
 
 
-def imitation_error(policy: MLP, episodes: list[Episode], clearance: float) -> float:
+def squared_action_error(policy: MLP, episodes: list[Episode], clearance: float) -> float:
     """Mean squared distance to the expert's action over the states of these episodes."""
     obs = stack([o for ep in episodes for o in ep.obs[:-1]])
     want = stack([a for ep in episodes for a in expert_labels(ep, clearance)])
@@ -56,9 +56,9 @@ def run(ctx: RunContext) -> Iterator[Frame]:
     labels: list[Point] = []
     for episode in range(1, p.i("episodes") + 1):
         # The first episode is always the expert's; an untrained learner visits nothing useful.
-        learner_drives = p.b("dagger") and episode > 1
-        driver = learner if learner_drives else expert
-        demo = rollout(env, draw_near(DOCK, rng), driver)
+        learner_acts = p.b("dagger") and episode > 1
+        acting = learner if learner_acts else expert
+        demo = rollout(env, draw_near(DOCK, rng), acting)
         states += demo.obs[:-1]
         labels += expert_labels(demo, clearance)
 
@@ -77,8 +77,8 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             t=episode,
             metrics={
                 "success": float(np.mean([ep.success for ep in tests])),
-                "expert_error": imitation_error(policy, reference, clearance),
-                "own_error": imitation_error(policy, tests, clearance),
+                "expert_state_error": squared_action_error(policy, reference, clearance),
+                "learner_state_error": squared_action_error(policy, tests, clearance),
                 "labels": float(len(states)),
                 "loss": loss,
             },

@@ -33,7 +33,7 @@ const DomainRandomizationPage = () => {
         <>
             <T
                 en={<p>
-                    Reinforcement learning needs more trial and error than a real robot can survive, so robots are trained in
+                    Reinforcement learning needs more trial and error than a real robot can withstand, so robots are trained in
                     simulation. The simulator is never exactly right. Masses, friction, motor strength, and delays differ, and a
                     policy that was tuned to one set of constants can fail on another. Domain randomization trains on many sets at
                     once, so that the real system looks like one more sample.
@@ -89,7 +89,7 @@ const DomainRandomizationPage = () => {
                     ]}/>
                     <p>
                         해 볼 가치가 있지만 한계도 있다. 마찰은 바닥에 따라 바뀌고 배터리는 닳는다. 시뮬레이터에 해당하는 상수가 아예 없는 현상도 있다.
-                        Hwangbo et al.(2019)은 잴 수 있는 것은 재고, actuator는 실제 데이터로 신경망 모델을 학습하고, 남은 것은 무작위화했다.
+                        Hwangbo et al.(2019)은 잴 수 있는 것은 재고, actuator는 실제 데이터로 신경망 모델을 학습하고, 남은 것은 randomize했다.
                     </p>
                 </>}
             />
@@ -123,7 +123,7 @@ const DomainRandomizationPage = () => {
                     ]}/>
                     <p>
                         The average is easier, because every episode is an unbiased sample of it and any RL algorithm applies unchanged.
-                        The price is that it accepts a rare failure. EPOpt (Rajeswaran et al., 2017) sits between the two and trains
+                        The price is that it accepts a rare failure. EPOpt (Rajeswaran et al., 2017) lies between the two and trains
                         on the worst fraction of the sampled episodes.
                     </p>
                     <p>
@@ -148,7 +148,7 @@ const DomainRandomizationPage = () => {
                     ]}/>
                     <p>
                         이 이름은 Tobin et al.(2017)이 붙였다. 합성 영상으로 물체 검출기를 학습시키면서 무늬, 조명, 카메라 위치를 무작위로 바꿨다.
-                        Peng et al.(2017)은 물체를 미는 과제의 dynamics를 무작위화했다. 더 엄격한 대안은 최악의 경우를 최적화하는 robust control이다.
+                        Peng et al.(2017)은 물체를 미는 과제의 dynamics를 randomize했다. 더 엄격한 대안은 최악의 경우를 최적화하는 robust control이다.
                     </p>
                     <BlockMath math={ROBUST}/>
                     <Terms items={[
@@ -157,7 +157,7 @@ const DomainRandomizationPage = () => {
                         ["J_\\xi(\\pi)", "상수가 ξ인 시스템에서 π가 얻는 return의 기댓값"],
                     ]}/>
                     <p>
-                        평균 쪽이 다루기 쉽다. episode 하나하나가 평균의 편향 없는 표본이라 어떤 RL 알고리즘이든 그대로 쓸 수 있다. 대신 드물게 일어나는
+                        평균 쪽이 다루기 쉽다. Episode 하나하나가 평균의 편향 없는 sample이라 어떤 RL 알고리즘이든 그대로 쓸 수 있다. 대신 드물게 일어나는
                         실패를 눈감아 준다. EPOpt(Rajeswaran et al., 2017)는 둘의 중간이다. 뽑은 episode 가운데 성적이 가장 나쁜 일부로만
                         학습한다.
                     </p>
@@ -174,7 +174,7 @@ const DomainRandomizationPage = () => {
             <T
                 en={<>
                     <p>
-                        One reaction for all systems is a compromise. A policy with memory can do better: a few steps of motion reveal
+                        A single policy for all systems is a compromise. A recurrent or history-based policy can do better: a few steps of motion reveal
                         how the robot responds, and the policy can adjust. In simulation the constants are known, so this can be
                         turned into supervised learning. A <em>teacher</em> is trained with access to privileged information, and a{" "}
                         <em>student</em> learns to reproduce it from sensor history (Lee et al., 2020). Rapid Motor Adaptation (Kumar et
@@ -194,13 +194,13 @@ const DomainRandomizationPage = () => {
                         real data. ASAP (He et al., 2025) learns a residual action model that corrects the
                         simulator and then fine-tunes the policy in it. FADA (Xie et al., 2026) keeps the planning part of the policy
                         frozen and adapts only an inverse dynamics model, with about two minutes of data from the target system.
-                        Randomization remains the starting point of such pipelines, and the real data deals with what it left over.
+                        Randomization remains the starting point of such pipelines, and the real data corrects the remaining difference.
                     </p>
                 </>}
                 ko={<>
                     <p>
                         모든 시스템에 같은 반응을 하는 정책은 절충안이다. 기억이 있는 정책은 더 잘할 수 있다. 몇 스텝만 움직여 보면 로봇이 어떻게
-                        반응하는지 드러나므로 거기에 맞춰 행동을 바꾼다. 시뮬레이션에서는 상수를 알고 있으니 이것을 지도학습으로 만들 수 있다. privileged information을 볼 수 있는 <em>teacher</em>를 먼저 학습시키고, <em>student</em>가 센서 기록만으로 teacher를 따라 하게 한다(Lee et
+                        반응하는지 드러나므로 거기에 맞춰 행동을 바꾼다. 시뮬레이션에서는 상수를 알고 있으니 이것을 supervised learning으로 만들 수 있다. privileged information을 볼 수 있는 <em>teacher</em>를 먼저 학습시키고, <em>student</em>가 센서 기록만으로 teacher를 따라 하게 한다(Lee et
                         al., 2020). Rapid Motor Adaptation(Kumar et al., 2021)은 latent vector를 써서 이 일을 한다.
                     </p>
                     <BlockMath math={RMA}/>
@@ -215,8 +215,8 @@ const DomainRandomizationPage = () => {
                     <p>
                         사족 로봇에서 adaptation module은 10 Hz, 정책은 100 Hz로 돈다. 최근의 휴머노이드 연구들은 실제 데이터를 더한다.
                         ASAP(He et al., 2025)는 시뮬레이터를 보정하는 residual 행동 모델을 학습하고, 보정된 시뮬레이터에서 정책을 다시 다듬는다.
-                        FADA(Xie et al., 2026)는 정책의 계획 부분을 고정하고 inverse dynamics model만 바꾸는데, 대상 시스템의 데이터 2분 정도를 쓴다. 이런
-                        방법들도 출발점은 무작위화이고, 거기서 해결되지 않은 차이를 실제 데이터로 메운다.
+                        FADA(Xie et al., 2026)는 정책의 planning 부분을 고정하고 inverse dynamics model만 바꾸는데, 대상 시스템의 데이터 2분 정도를 쓴다. 이런
+                        방법들도 출발점은 domain randomization이고, 거기서 해결되지 않은 차이를 실제 데이터로 메운다.
                     </p>
                 </>}
             />
@@ -240,9 +240,9 @@ const DomainRandomizationPage = () => {
                         없다.</li>
                     <li><strong>보장은 평균에 대한 것이다.</strong> 평균 regret이 작아도 어떤 한 값에서의 regret은 그 값의 확률을 통해서만
                         제한된다(아래 증명).</li>
-                    <li><strong>모델에 있는 것만 무작위화할 수 있다.</strong> 시뮬레이터에 기어박스의 유연성이 없다면 마찰을 아무리 흔들어도 소용이
+                    <li><strong>모델에 있는 것만 randomize할 수 있다.</strong> 시뮬레이터에 기어박스의 유연성이 없다면 마찰을 아무리 흔들어도 소용이
                         없다. 대충이나마 대신하려고 무작위 외력을 더하는 일이 많다.</li>
-                    <li><strong>비용</strong>: 알고리즘은 그대로지만 문제가 어려워져 대개 표본이 더 든다. 로봇 수천 대를 병렬로 돌리는
+                    <li><strong>비용</strong>: 알고리즘은 그대로지만 문제가 어려워져 대개 sample이 더 든다. 로봇 수천 대를 병렬로 돌리는
                         시뮬레이터가 이 비용을 감당하게 해 준다.</li>
                     <li><strong>상수가 숨어 있으므로 partially observable 문제가 된다.</strong> 최선의 반응은 일반적으로 지난 기록에 따라 달라진다. 기억이 없는
                         정책은 최선에 못 미칠 수 있다.</li>
@@ -269,11 +269,11 @@ const DomainRandomizationPage = () => {
                     <li>Look at the whole curve and not at the mean return in training. The average hides a narrow region of failure.</li>
                 </ol>}
                 ko={<ol>
-                    <li>상수는 episode마다 한 번 뽑고 episode가 끝날 때까지 유지한다. 스텝마다 새로 뽑으면 평균으로 지워지는 잡음이 될 뿐이고, 어떤 정책도
+                    <li>상수는 episode마다 한 번 뽑고 episode가 끝날 때까지 유지한다. 스텝마다 새로 뽑으면 평균으로 지워지는 noise가 될 뿐이고, 어떤 정책도
                         거기에 적응할 수 없다. 길이와 힘은 절반과 두 배가 비슷한 크기의 변화이므로 log 위에서 균등하게 뽑는다.</li>
-                    <li>실제 로봇에서 얻을 수 없는 정보를 정책에 주면 안 된다. critic에는 줘도 된다. 학습이 끝나면 버리기
+                    <li>실제 로봇에서 얻을 수 없는 정보를 정책에 주면 안 된다. Critic에는 줘도 된다. 학습이 끝나면 버리기
                         때문이다(<em>asymmetric actor-critic</em>). 이 구현의 critic은 상태만 본다.</li>
-                    <li>batch 하나에 여러 시스템이 섞인다. 어려운 시스템은 episode가 짧아 표본이 적게 모이고, batch에서 차지하는 몫도 작아진다.</li>
+                    <li>Batch 하나에 여러 시스템이 섞인다. 어려운 시스템은 episode가 짧아 sample이 적게 모이고, batch에서 차지하는 몫도 작아진다.</li>
                     <li>학습 중의 평균 return 대신 곡선 전체를 본다. 평균만 보면 좁은 구간의 실패가 드러나지 않는다.</li>
                 </ol>}
             />
@@ -335,7 +335,7 @@ const DomainRandomizationPage = () => {
                         ]}/>
                         <p>
                             <strong>1단계.</strong> 실제 시스템이 다른 분포 <InlineMath math="q"/>를 따르고, 모든{" "}
-                            <InlineMath math="\xi"/>에서 <InlineMath math="q(\xi) \le \kappa\, p(\xi)"/>라고 하자. regret은 음수가 아니므로
+                            <InlineMath math="\xi"/>에서 <InlineMath math="q(\xi) \le \kappa\, p(\xi)"/>라고 하자. Regret은 음수가 아니므로
                             다음이 성립한다.
                         </p>
                         <BlockMath math={SHIFT}/>
@@ -383,27 +383,27 @@ const DomainRandomizationPage = () => {
                         <li>Set <code>axis</code> to <code>delay</code>. The gain is smaller, and with six steps of delay both policies
                             fail. No choice of training distribution makes an almost uncontrollable system easy.</li>
                         <li>Set <code>axis</code> to <code>force</code>. Both policies are good nearly everywhere. This constant hardly
-                            matters here, and randomizing it buys nothing.</li>
+                            matters here, and randomizing it brings no benefit.</li>
                         <li><code>privileged</code> tells the randomized policy the true constant. In this task it did not help and
                             learning was slower, because one reaction already suits all poles.</li>
                     </ul>
                 </>}
                 ko={<>
                     <p>
-                        두 정책이 같은 수의 표본으로 cart-pole을 200스텝 동안 세우는 법을 배운다. 하나는 항상 기준 막대로만 학습하고, 다른 하나는 episode마다
+                        두 정책이 같은 수의 sample로 cart-pole을 200스텝 동안 세우는 법을 배운다. 하나는 항상 기준 막대로만 학습하고, 다른 하나는 episode마다
                         새 막대를 받는다. 그래프는 길이의 절반이 0.1 m에서 5 m 사이인 막대들로 두 정책을 시험한 결과다. 상수를 모르는 실제 로봇을 대신하는
-                        시험이다. seed 여섯 개에서 무작위화한 정책은 전 범위에서 평균 179~197스텝을 버텼다. 고정된 막대로 배운 정책은 평균 118~138스텝이었고,
+                        시험이다. Seed 여섯 개에서 randomize한 정책은 전 범위에서 평균 179~197스텝을 버텼다. 고정된 막대로 배운 정책은 평균 118~138스텝이었고,
                         가장 긴 막대는 30스텝쯤 만에 쓰러뜨렸다.
                     </p>
                     <ul>
-                        <li><code>iters</code>를 100으로 늘려 보자. 고정 정책은 기준 막대에서는 200스텝을 유지하지만 다른 막대에서는 대개 오히려{" "}
-                            <em>나빠진다</em>. seed 다섯 개에서 평균이 86~155스텝으로 떨어졌다. 무작위화한 정책은 195~200스텝까지 올랐다.</li>
+                        <li><code>iters</code>를 100으로 늘리면 고정 정책은 기준 막대에서는 200스텝을 유지하지만 다른 막대에서는 대개 오히려{" "}
+                            <em>나빠진다</em>. Seed 다섯 개에서 평균이 86~155스텝으로 떨어졌다. Randomize한 정책은 195~200스텝까지 올랐다.</li>
                         <li><code>width</code>를 0.3으로 두면 범위가 너무 좁다. 대부분의 seed가 4~5 m 막대에서 약해지거나 실패한다.</li>
-                        <li><code>axis</code>를 <code>delay</code>로 바꾸면 이득이 줄고, 지연이 6스텝이면 둘 다 실패한다. 거의 제어할 수 없는
+                        <li><code>axis</code>를 <code>delay</code>로 바꾸면 randomization의 효과가 줄고, 지연이 6스텝이면 둘 다 실패한다. 거의 제어할 수 없는
                             시스템은 학습 분포를 어떻게 정해도 쉬워지지 않는다.</li>
                         <li><code>axis</code>를 <code>force</code>로 바꾸면 두 정책 모두 거의 모든 곳에서 잘한다. 이 과제에서는 별로 중요하지 않은
-                            상수라서 무작위화해도 얻는 것이 없다.</li>
-                        <li><code>privileged</code>는 무작위화한 정책에 실제 상수를 알려 준다. 이 과제에서는 도움이 되지 않았고 학습이 느려졌다. 한 가지
+                            상수라서 randomize해도 얻는 것이 없다.</li>
+                        <li><code>privileged</code>는 randomize한 정책에 실제 상수를 알려 준다. 이 과제에서는 도움이 되지 않았고 학습이 느려졌다. 한 가지
                             반응만으로 이미 모든 막대를 다룰 수 있기 때문이다.</li>
                     </ul>
                 </>}
@@ -422,14 +422,14 @@ const DomainRandomizationPage = () => {
                     {
                         title: {en: "Steps survived, averaged over the test range", ko: "시험 범위 전체의 평균 스텝 수"}, yRange: [0, 200],
                         series: [
-                            {metric: "random_mean", label: {en: "randomized", ko: "무작위화"}},
+                            {metric: "random_mean", label: {en: "randomized", ko: "randomized"}},
                             {metric: "fixed_mean", label: {en: "fixed", ko: "고정"}},
                         ],
                     },
                     {
                         title: {en: "Steps survived on the nominal system", ko: "기준 시스템에서 버틴 스텝 수"}, yRange: [0, 200],
                         series: [
-                            {metric: "random_nominal", label: {en: "randomized", ko: "무작위화"}},
+                            {metric: "random_nominal", label: {en: "randomized", ko: "randomized"}},
                             {metric: "fixed_nominal", label: {en: "fixed", ko: "고정"}},
                         ],
                     },
@@ -451,7 +451,7 @@ const DomainRandomizationPage = () => {
                     describes.
                 </p>}
                 ko={<p>
-                    단순화한 점은 다음과 같다. 상수를 수십 개가 아니라 한 번에 하나만 바꾼다. 센서 잡음이 없고 정책에 기억이 없다. 실제 로봇 대신 상수가 다른
+                    단순화한 점은 다음과 같다. 상수를 수십 개가 아니라 한 번에 하나만 바꾼다. 센서 noise가 없고 정책에 기억이 없다. 실제 로봇 대신 상수가 다른
                     시뮬레이터로 시험한다. 실제로 옮길 때는 어떤 상수로도 표현되지 않는 현상까지 감당해야 한다.
                 </p>}
             />

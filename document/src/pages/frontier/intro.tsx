@@ -19,7 +19,7 @@ const FrontierIntro = () => {
             <T
                 en={<p>
                     The earlier sections assume a simulator that behaves like the real system and a reward that says what we
-                    want at every step. Many problems offer neither. A maze pays only at the exit, a robot has a pole or a motor
+                    want at every step. Many problems offer neither. A maze gives a reward only at the exit, a robot has a pole or a motor
                     that nobody measured exactly, and no formula scores the quality of a paragraph. The pages here treat these
                     three situations. The learning algorithm underneath is PPO or a close relative of it.
                 </p>}
@@ -34,8 +34,7 @@ const FrontierIntro = () => {
             <T
                 en={<>
                     <p>
-                        In {page("rnd", "Curiosity and RND")} the task reward exists but is almost always zero, so the agent pays
-                        itself for reaching unfamiliar states until it finds the real reward. In{" "}
+                        In {page("rnd", "Curiosity and RND")} the task reward exists but is almost always zero, so the agent receives an intrinsic reward for unfamiliar states until it finds the task reward. In{" "}
                         {page("domain_randomization", "Domain Randomization")} the reward is ordinary and the transition
                         probabilities are wrong. Training covers a whole family of them.
                     </p>
@@ -48,7 +47,7 @@ const FrontierIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        {page("rnd", "Curiosity와 RND")}에서는 과제의 보상이 있기는 하지만 거의 항상 0이다. agent는 진짜 보상을 찾을 때까지
+                        {page("rnd", "Curiosity와 RND")}에서는 과제의 보상이 있기는 하지만 거의 항상 0이다. Agent는 진짜 보상을 찾을 때까지
                         낯선 상태에 도달한 것에 스스로 보상을 준다. {page("domain_randomization", "Domain Randomization")}에서는 보상은
                         평범하고 transition probability가 틀려 있다. 그래서 transition probability를 여러 가지로 바꿔 가며 학습한다.
                     </p>
@@ -123,18 +122,18 @@ const FrontierIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        언어 모델은 MDP로 바로 옮길 수 있다. 상태는 prompt와 지금까지 쓴 토큰이고, 행동은 토큰 하나를 덧붙이는 것이며, transition은 deterministic하다. 종료 토큰이 나오면 episode가 끝난다. 보상은 대개 완성된 답에 한 번만 주어진다. 모델이 곧 정책이고, 답 하나의
-                        확률은 토큰별 확률의 곱이다.
+                        언어 모델은 MDP로 바로 옮길 수 있다. 상태는 prompt와 지금까지 쓴 token이고, 행동은 token 하나를 덧붙이는 것이며, transition은 deterministic하다. EOS token이 나오면 episode가 끝난다. 보상은 대개 완성된 답에 한 번만 주어진다. 모델이 곧 정책이고, 답 하나의
+                        확률은 token별 확률의 곱이다.
                     </p>
                     <BlockMath math={CHAIN}/>
                     <Terms items={[
                         ["x", "prompt"],
-                        ["y = (y_1, \\ldots, y_T)", "토큰 T개로 된 답. 종료 토큰으로 끝난다"],
-                        ["\\pi(y_t \\mid \\cdot)", "모델이 다음 토큰에 주는 확률. 어휘 전체에 대한 softmax다"],
+                        ["y = (y_1, \\ldots, y_T)", "token T개로 된 답. EOS token으로 끝난다"],
+                        ["\\pi(y_t \\mid \\cdot)", "모델이 다음 token에 주는 확률. 어휘 전체에 대한 softmax다"],
                         ["\\pi(y \\mid x)", "답 전체의 확률"],
                     ]}/>
                     <p>
-                        episode가 유한하고 짧은 답이 그 자체로 좋은 것도 아니므로 discount factor는 1로 둔다. 로봇 제어와 다른 점이 두 가지 있다.
+                        Episode가 유한하고 짧은 답이 그 자체로 좋은 것도 아니므로 discount factor는 1로 둔다. 로봇 제어와 다른 점이 두 가지 있다.
                         첫째, 정책은 이미 그럴듯한 글을 쓰는 pretrained model에서 출발한다. 학습은 작은 수정이어야 하고, 원래 있던 능력을 망가뜨리면 안
                         된다. 둘째, 행동의 수가 어휘 크기와 같다. 실제 모델에서는 수만 개다.
                     </p>
@@ -150,7 +149,7 @@ const FrontierIntro = () => {
                         ["\\mathbb{E}_{y \\sim \\pi}", "정책에서 뽑은 답에 대한 평균"],
                     ]}/>
                     <p>
-                        두 모델이 같으면 0이고, 여기서는 nat 단위로 잰다. 데모의 그래프는 표본으로 구한 추정값이다.
+                        두 모델이 같으면 0이고, 여기서는 nat 단위로 잰다. 데모의 그래프는 sample로 구한 추정값이다.
                     </p>
                 </>}
             />
@@ -171,12 +170,12 @@ const FrontierIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        언어 모델을 다루는 세 페이지는 autoregressive model을 브라우저에서 정말로 학습시킨다. 다만 toy model이다. 많아야 최근 토큰 여덟 개만
-                        읽고, 은닉층은 하나이며, 어휘는 열한 개에서 열세 개다. pretraining에서 본 몇 가지 문장 틀이나 덧셈 말고는 아는 것이 없다.
-                        attention도 없고, 배운 것을 새 과제에 옮겨 쓰지도 못한다.
+                        언어 모델을 다루는 세 페이지는 autoregressive model을 브라우저에서 정말로 학습시킨다. 다만 toy model이다. 많아야 최근 token 여덟 개만
+                        읽고, hidden layer는 하나이며, 어휘는 열한 개에서 열세 개다. Pretraining에서 본 몇 가지 문장 틀이나 덧셈 말고는 아는 것이 없다.
+                        Attention도 없고, 배운 것을 새 과제에 옮겨 쓰지도 못한다.
                     </p>
                     <p>
-                        학습 알고리즘은 모델 구조와 무관하다. 표본 생성, log 확률, KL divergence, 기울기를 계산하는 방법은 transformer에서도
+                        학습 알고리즘은 모델 구조와 무관하다. Sampling, log 확률, KL divergence, 기울기를 계산하는 방법은 transformer에서도
                         같다. 규모에서 나오는 현상은 이 모델로 볼 수 없다. 처음 보는 prompt로의 일반화, 긴 추론 과정, 글을 생성하는 비용이 그런
                         것들이다.
                     </p>

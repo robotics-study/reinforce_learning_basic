@@ -1,4 +1,4 @@
-"""AlphaZero (Silver et al., 2018) on tic-tac-toe, with exact play as the yardstick."""
+"""AlphaZero (Silver et al., 2018) on tic-tac-toe, with exact minimax play as the reference."""
 
 from __future__ import annotations
 
@@ -173,7 +173,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
     yield report(0, {})  # the untrained network
     n_games = 0
     for _ in range(p.i("iterations")):
-        moves, prior_hits, search_hits = 0, 0, 0
+        moves, prior_optimal, search_optimal = 0, 0, 0
         for _ in range(p.i("games")):
             cells, record = GAME.start(), list[tuple[Cells, list[float]]]()
             while GAME.result(cells) is None:
@@ -184,8 +184,8 @@ def run(ctx: RunContext) -> Iterator[Frame]:
                 policy = [v / sum(visits) for v in visits]
                 best = _best_moves(solver, cells)
                 moves += 1
-                prior_hits += greedy(cells) in best
-                search_hits += argmax(visits) in best
+                prior_optimal += greedy(cells) in best
+                search_optimal += argmax(visits) in best
                 action = rng.categorical(policy)
                 if not p.b("search_targets"):  # ablation: imitate the move, ignore the counts
                     policy = [float(a == action) for a in range(N)]
@@ -208,7 +208,9 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             opt.step(objective)
             loss = objective.item()
         yield report(n_games, {
-            "loss": loss, "prior_hits": prior_hits / moves, "search_hits": search_hits / moves,
+            "loss": loss,
+            "prior_optimal": prior_optimal / moves,
+            "search_optimal": search_optimal / moves,
         })
 
 

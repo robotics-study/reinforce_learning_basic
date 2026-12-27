@@ -53,7 +53,7 @@ class Dyna:
         else:
             self._update(s, a, r, s2, terminated)
             for _ in range(self.planning):
-                self._imagine()
+                self._plan_step()
 
     def _error(self, s: int, a: int, r: float, s2: int, terminated: bool) -> float:
         return r + (0.0 if terminated else self.gamma * max(self.q[s2])) - self.q[s][a]
@@ -62,14 +62,14 @@ class Dyna:
         self.q[s][a] += self.alpha * self._error(s, a, r, s2, terminated)
         self.updates += 1
 
-    def _imagine(self) -> None:
+    def _plan_step(self) -> None:
         s = self.known[self.rng.integer(len(self.known))]
         if self.kappa == 0.0:
             tried = sorted(self.model[s])
             a = tried[self.rng.integer(len(tried))]
             self._update(s, a, *self.model[s][a])
             return
-        # Dyna-Q+ also imagines actions it has never tried. Until it knows better, it
+        # Dyna-Q+ also simulates actions it has never tried. Until it knows better, it
         # assumes that they change nothing, so only the bonus makes them attractive.
         a = self.rng.integer(self.n_actions)
         r, s2, terminated = self.model[s].get(a, (0.0, s, False))

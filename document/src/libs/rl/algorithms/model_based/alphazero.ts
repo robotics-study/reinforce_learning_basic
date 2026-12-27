@@ -198,8 +198,8 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
     let nGames = 0
     for (let it = 0; it < p.n("iterations"); it++) {
         let moves = 0
-        let priorHits = 0
-        let searchHits = 0
+        let priorOptimal = 0
+        let searchOptimal = 0
         for (let g = 0; g < p.n("games"); g++) {
             let cells = GAME.start()
             const record: Array<[Cells, number[]]> = []
@@ -210,8 +210,8 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
                 let policy = visits.map((v) => v / total)
                 const best = bestMoves(solver, cells)
                 moves++
-                if (best.includes(greedy(cells))) priorHits++
-                if (best.includes(argmax(visits))) searchHits++
+                if (best.includes(greedy(cells))) priorOptimal++
+                if (best.includes(argmax(visits))) searchOptimal++
                 const action = rng.categorical(policy)
                 // Ablation: imitate the move that was played and ignore the counts.
                 if (!p.b("search_targets")) policy = visits.map((_, a) => (a === action ? 1 : 0))
@@ -233,6 +233,6 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
             opt.step(objective)
             loss = objective.item()
         }
-        yield report(nGames, {loss, prior_hits: priorHits / moves, search_hits: searchHits / moves})
+        yield report(nGames, {loss, prior_optimal: priorOptimal / moves, search_optimal: searchOptimal / moves})
     }
 }

@@ -78,8 +78,7 @@ const ContinuousIntro = () => {
                         With a real-valued action the network takes <InlineMath math="a"/> as an input, and each maximum is a
                         nonconvex optimization problem. One update with a batch of 64 would have to solve 64 of them. Dividing each
                         action dimension into bins brings the enumeration back, but the number of combinations grows exponentially:
-                        11 bins for each of the 7 joints of an arm give <InlineMath math="11^7 \approx 1.9 \times 10^7"/> actions. Bins
-                        also throw away the fact that neighbouring torques have similar effects, and the best action usually lies
+                        11 bins for each of the 7 joints of an arm give <InlineMath math="11^7 \approx 1.9 \times 10^7"/> actions. Bins also ignore the fact that neighbouring torques have similar effects, and the best action usually lies
                         between two of them.
                     </p>
                 </>}
@@ -96,8 +95,8 @@ const ContinuousIntro = () => {
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <p>
-                        행동이 실수이면 신경망은 <InlineMath math="a"/>를 입력으로 받고, 최댓값 하나를 구할 때마다 볼록하지 않은 최적화 문제를
-                        풀어야 한다. batch가 64이면 갱신 한 번에 이런 문제가 64개 나온다. 행동을 구간으로 나누면 다시 하나씩 비교할 수
+                        행동이 실수이면 신경망은 <InlineMath math="a"/>를 입력으로 받고, 최댓값 하나를 구할 때마다 non-convex 최적화 문제를
+                        풀어야 한다. Batch가 64이면 갱신 한 번에 이런 문제가 64개 나온다. 행동을 구간으로 나누면 다시 하나씩 비교할 수
                         있지만, 조합의 수가 차원에 따라 지수적으로 늘어난다. 7축 로봇 팔의 관절마다 구간을 11개 두면 행동은{" "}
                         <InlineMath math="11^7 \approx 1.9 \times 10^7"/>개가 된다. 게다가 비슷한 토크가 비슷한 결과를 낸다는 사실을 쓰지
                         못하고, 가장 좋은 행동은 대개 두 구간 사이에 있다.
@@ -123,8 +122,8 @@ const ContinuousIntro = () => {
                         ["\\Delta\\theta", "change of the weights in one update"],
                     ]}/>
                     <p>
-                        The search is local, so the actor can settle on a lower hill of <InlineMath math="Q"/>, such as the left one
-                        in the figure. It also climbs whatever the critic has learned, including the critic&apos;s mistakes. Much of
+                        The search is local, so the actor can settle on a local maximum of <InlineMath math="Q"/>, such as the left one
+                        in the figure. It also follows the slope of the critic where the critic is wrong. Much of
                         this section deals with that second difficulty.
                     </p>
                 </>}
@@ -142,8 +141,8 @@ const ContinuousIntro = () => {
                         ["\\Delta\\theta", "갱신 한 번에 가중치가 바뀌는 양"],
                     ]}/>
                     <p>
-                        actor는 지금 행동의 주변에서만 더 나은 쪽을 찾는다. 그래서 그림의 왼쪽 봉우리처럼 <InlineMath math="Q"/>의 낮은 봉우리에 머무를 수 있다.
-                        또 actor는 critic이 배운 것이면 무엇이든 따라 올라간다. critic이 틀린 곳도 마찬가지다. 이 대분류의 내용은 상당 부분이
+                        Actor는 지금 행동의 주변에서만 더 나은 쪽을 찾는다. 그래서 그림의 왼쪽처럼 <InlineMath math="Q"/>의 local maximum에 머무를 수 있다.
+                        또 actor는 critic이 배운 것이면 무엇이든 따라 올라간다. Critic이 틀린 곳도 마찬가지다. 이 대분류의 내용은 상당 부분이
                         이 두 번째 어려움에 관한 것이다.
                     </p>
                 </>}
@@ -181,29 +180,29 @@ const ContinuousIntro = () => {
                         </thead>
                         <tbody>
                         <tr><td>정책</td><td>deterministic</td><td>deterministic</td><td>tanh를 씌운 Gaussian</td></tr>
-                        <tr><td>Exploration</td><td>행동에 잡음을 더한다</td><td>행동에 잡음을 더한다</td><td>정책 자체가 확률적이다</td></tr>
+                        <tr><td>Exploration</td><td>행동에 noise를 더한다</td><td>행동에 noise를 더한다</td><td>정책 자체가 stochastic하다</td></tr>
                         <tr><td>critic</td><td>하나</td><td>둘 중 작은 값</td><td>둘 중 작은 값</td></tr>
-                        <tr><td>target에 쓰는 다음 행동</td><td>target actor의 출력</td><td>target actor의 출력에 제한된 잡음을 더한 값</td><td>현재
-                            actor에서 뽑은 표본</td></tr>
+                        <tr><td>target에 쓰는 다음 행동</td><td>target actor의 출력</td><td>target actor의 출력에 제한된 noise를 더한 값</td><td>현재
+                            actor에서 뽑은 sample</td></tr>
                         <tr><td>target에 더하는 항</td><td>없음</td><td>없음</td><td>entropy</td></tr>
                         <tr><td>actor 갱신</td><td>critic과 같은 횟수</td><td>critic을 두 번 갱신할 때 한 번</td><td>critic과 같은 횟수</td></tr>
                         </tbody>
                     </table>
                     <p>
                         TD3는 DDPG에서 세 군데를 바꾼 것이므로 DDPG를 먼저 읽는 것이 좋다. SAC는 critic을 둘 쓴다는 점이 TD3와 같지만
-                        목적함수가 다르다. 정책의 무작위성도 보상으로 친다. 세 페이지 모두 같은 크기의 신경망으로 같은 진자를 배운다. SAC
+                        objective가 다르다. 정책의 무작위성도 보상으로 친다. 세 페이지 모두 같은 크기의 신경망으로 같은 진자를 배운다. SAC
                         페이지에서는 원판 로봇이 장애물을 피해 달리는 과제도 다룬다.
                     </p>
                 </>}
             />
 
-            <h2>{t("Robots and the Cost of Samples", "로봇과 표본의 비용")}</h2>
+            <h2>{t("Robots and the Cost of Samples", "로봇과 sample의 비용")}</h2>
             <T
                 en={<>
                     <p>
                         Policy gradient methods discard their data after an update or a few epochs. The methods here are off-policy:
                         a transition stays in the buffer and is used many times. On a physical robot, where 10,000 transitions at
-                        20 Hz take more than eight minutes of wear, this is often the deciding argument. In a simulator that produces
+                        20 Hz take more than eight minutes and wear the hardware, this is often the deciding argument. In a simulator that produces
                         thousands of transitions per second, a method such as PPO may finish sooner even though it uses more of them.
                     </p>
                     <p>
@@ -216,16 +215,16 @@ const ContinuousIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        policy gradient 방법은 데이터를 한 번 또는 몇 epoch만 쓰고 버린다. 여기서 다루는 방법은 off-policy라서 transition을 buffer에 두고
+                        Policy gradient 방법은 데이터를 한 번 또는 몇 epoch만 쓰고 버린다. 여기서 다루는 방법은 off-policy라서 transition을 buffer에 두고
                         여러 번 쓴다. 실제 로봇에서 20 Hz로 transition 10,000개를 모으려면 8분 넘게 기계를 움직여야 한다. 이럴 때는 데이터를 아끼는
-                        점이 방법을 고르는 결정적인 이유가 된다. 반대로 시뮬레이터가 초당 수천 개의 transition을 만들어 준다면, PPO 같은 방법이
+                        점이 방법을 고르는 가장 큰 이유가 된다. 반대로 시뮬레이터가 초당 수천 개의 transition을 만들어 준다면, PPO 같은 방법이
                         데이터를 더 쓰고도 먼저 끝날 수 있다.
                     </p>
                     <p>
                         세 방법에 공통인 실무 사항이 있다. 행동은 차원마다 <InlineMath math="[-1, 1]"/>로 맞추고, N·m나 m/s로 바꾸는 일은 환경
-                        안에서 한다. 그래야 잡음의 크기 하나를 모든 관절에 쓸 수 있다. 관측값의 크기도 비슷하게 맞춘다. 토크에 백색 잡음을 넣으면
-                        감속기가 떨리므로, 실제 시스템에서는 명령을 필터에 통과시키거나 시간 상관이 있는 잡음으로 exploration을 하는 일이 많다. 시간이
-                        다 되어 끊긴 episode는 종료 상태에 도달한 것이 아니므로 마지막 target에도 bootstrap 항을 남겨야 한다.
+                        안에서 한다. 그래야 noise의 크기 하나를 모든 관절에 쓸 수 있다. 관측값의 크기도 비슷하게 맞춘다. 토크에 white noise를 넣으면
+                        감속기가 떨리므로, 실제 시스템에서는 명령을 필터에 통과시키거나 시간 상관이 있는 noise로 exploration을 하는 일이 많다. 시간이
+                        다 되어 끊긴 episode는 terminal state에 도달한 것이 아니므로 마지막 target에도 bootstrap 항을 남겨야 한다.
                     </p>
                 </>}
             />
@@ -246,8 +245,7 @@ const ContinuousIntro = () => {
                             <InlineMath math="\log 0.1 \approx -2.3"/>.</li>
                     </ul>
                     <p>
-                        You need the DQN page for replay buffers and target networks, and the actor-critic page for the division of
-                        labour between the two networks. From calculus, the chain rule and the change of variables of a probability
+                        You need the DQN page for replay buffers and target networks, and the actor-critic page for the roles of the two networks. From calculus, the chain rule and the change of variables of a probability
                         density are enough.
                     </p>
                 </>}
@@ -263,8 +261,8 @@ const ContinuousIntro = () => {
                             <InlineMath math="\log 0.1 \approx -2.3"/>이다.</li>
                     </ul>
                     <p>
-                        replay buffer와 target network는 DQN 페이지에서, actor와 critic의 역할 분담은 actor-critic 페이지에서 다룬다.
-                        미적분에서는 연쇄법칙과 확률밀도의 변수 변환을 알면 충분하다.
+                        Replay buffer와 target network는 DQN 페이지에서, actor와 critic의 역할 분담은 actor-critic 페이지에서 다룬다.
+                        미적분에서는 chain rule과 확률밀도의 변수 변환을 알면 충분하다.
                     </p>
                 </>}
             />

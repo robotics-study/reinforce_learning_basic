@@ -3,7 +3,7 @@ import {BlockMath, InlineMath} from "../../components/math/Tex";
 import Terms from "../../components/math/Terms";
 import {useAlgoNav} from "../../libs/nav";
 
-/** 기록된 두 주행이 가운데에서 만나는 그림. 이어 붙인 경로는 어느 기록에도 없다. */
+/** 기록된 두 trajectory가 가운데에서 만나는 그림. 이어 붙인 경로는 어느 기록에도 없다. */
 const StitchingFigure = ({labels}: { labels: { first: string; second: string; joined: string; bad: string } }) => (
     <svg viewBox="0 0 640 230" className="w-full max-w-2xl mx-auto my-4" role="img" aria-label={labels.joined}>
         <g fill="none" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
@@ -40,19 +40,18 @@ const OfflineIntro = () => {
             <T
                 en={<p>
                     The agents of the previous sections improve by trying things out. On a real robot every trial takes time and a
-                    bad one breaks something, while recordings of past drives or of a human operator are often available.
+                    bad one breaks something, while logs of past runs or of a human operator are often available.
                     The methods here learn from such a fixed dataset. They differ in what they expect from the data: a good
                     demonstrator, or only rewards that tell good parts from bad ones.
                 </p>}
                 ko={<p>
-                    앞의 대분류에서 본 agent는 직접 해 보면서 나아진다. 실제 로봇은 한 번 해 보는 데 시간이 들고, 잘못하면 부서진다. 반면 예전
-                    주행이나 사람이 조종한 기록은 이미 있는 경우가 많다. 이 대분류의 방법들은 그렇게 고정된 데이터에서 배운다. 데이터에 바라는
-                    것은 방법마다 다르다. 잘하는 사람의 시범이 필요한 방법도 있고, 좋은 부분과 나쁜 부분을 가려 주는 보상만 있으면 되는 방법도
+                    앞의 대분류에서 본 agent는 직접 해 보면서 나아진다. 실제 로봇은 한 번 해 보는 데 시간이 들고, 잘못하면 부서진다. 반면 예전 실행이나 사람이 조종한 기록은 이미 있는 경우가 많다. 이 대분류의 방법들은 그렇게 고정된 데이터에서 배운다. 데이터에 바라는
+                    것은 방법마다 다르다. 잘하는 사람의 demonstration이 필요한 방법도 있고, 좋은 부분과 나쁜 부분을 가려 주는 보상만 있으면 되는 방법도
                     있다.
                 </p>}
             />
 
-            <h2>{t("Learning without Trying", "해 보지 않고 배우기")}</h2>
+            <h2>{t("Learning from a Fixed Dataset", "고정된 데이터에서 배우기")}</h2>
             <T
                 en={<>
                     <p>Two objectives cover the section. Imitation learning maximizes the likelihood of the logged actions:</p>
@@ -74,18 +73,18 @@ const OfflineIntro = () => {
                     <p>
                         Both face <strong>distribution shift</strong>. A policy that differs from the one in the data reaches states and
                         considers actions about which the data says nothing. An online agent would find out by trying. Here the
-                        error stays, and a value function even prefers the actions it overrates.
+                        error stays, and a value function even prefers the actions it overestimates.
                     </p>
                 </>}
                 ko={<>
-                    <p>이 대분류에는 목적함수가 둘 나온다. imitation learning은 기록된 행동의 likelihood를 최대화한다.</p>
+                    <p>이 대분류에는 objective가 둘 나온다. Imitation learning은 기록된 행동의 likelihood를 최대화한다.</p>
                     <BlockMath math="\max_\pi\; \mathbb{E}_{(s,a) \sim D}\big[\log \pi(a \mid s)\big]"/>
                     <Terms items={[
                         ["\\pi", "배우려는 정책"],
                         ["D", "behaviour policy나 expert가 한 번 기록해 둔 데이터"],
                         ["(s, a)", "기록된 상태와 행동"],
                     ]}/>
-                    <p>offline RL은 return을 최대화한다. 다만 <InlineMath math="D"/>에 있는 보상과 transition만 쓸 수 있으므로 데이터 근처에
+                    <p>Offline RL은 return을 최대화한다. 다만 <InlineMath math="D"/>에 있는 보상과 transition만 쓸 수 있으므로 데이터 근처에
                         머물러야 한다.</p>
                     <BlockMath math="\max_\pi\; \mathbb{E}_\pi\Big[\sum_t \gamma^t r_t\Big] \quad \text{subject to } \pi \text{ staying close to } \pi_\beta"/>
                     <Terms items={[
@@ -96,7 +95,7 @@ const OfflineIntro = () => {
                     ]}/>
                     <p>
                         두 경우 모두 <strong>distribution shift</strong>를 겪는다. 데이터를 만든 정책과 다르게 행동하면 데이터에 없는 상태에
-                        들어가고, 데이터에 없는 행동을 따져 보게 된다. online agent라면 해 보고 알아낸다. 여기서는 오차가 그대로 남고, value
+                        들어가고, 데이터에 없는 행동을 따져 보게 된다. Online agent라면 해 보고 알아낸다. 여기서는 오차가 그대로 남고, value
                         function은 하필 지나치게 높게 평가한 행동을 고른다.
                     </p>
                 </>}
@@ -105,20 +104,20 @@ const OfflineIntro = () => {
             <h2>{t("Stitching Trajectories", "Trajectory stitching")}</h2>
             <T
                 en={<p>
-                    The return of the best logged trajectory is not an upper limit. In the figure, one drive starts at S and ends
+                    The return of the best logged trajectory is not an upper limit. In the figure, one trajectory starts at S and ends
                     badly, and another reaches G from elsewhere. Both pass through the same point. A method that learns values by
                     bootstrapping can join the first half of one to the second half of the other. A method that copies whole
                     trajectories has no reason to do so. The IQL and Decision Transformer pages test this on the same map.
                 </p>}
                 ko={<p>
-                    기록된 trajectory 가운데 가장 좋은 것의 return이 한계는 아니다. 그림에서 한 주행은 S에서 출발해 나쁘게 끝나고, 다른 주행은
-                    엉뚱한 곳에서 출발해 G에 닿는다. 둘은 같은 지점을 지난다. bootstrap으로 value를 배우는 방법은 한쪽의 앞부분과 다른 쪽의
-                    뒷부분을 이을 수 있다. trajectory를 통째로 따라 하는 방법에는 그럴 이유가 없다. IQL과 Decision Transformer 페이지에서 같은
+                    기록된 trajectory 가운데 가장 좋은 것의 return이 한계는 아니다. 그림에서 한 trajectory는 S에서 출발해 실패로 끝나고, 다른 trajectory는
+                    엉뚱한 곳에서 출발해 G에 닿는다. 둘은 같은 지점을 지난다. Bootstrap으로 value를 배우는 방법은 한쪽의 앞부분과 다른 쪽의
+                    뒷부분을 이을 수 있다. Trajectory를 통째로 따라 하는 방법에는 그럴 이유가 없다. IQL과 Decision Transformer 페이지에서 같은
                     지도로 이 차이를 시험한다.
                 </p>}
             />
             <StitchingFigure labels={{
-                first: t("logged drive 1", "기록 1"), second: t("logged drive 2", "기록 2"),
+                first: t("logged trajectory 1", "기록 1"), second: t("logged trajectory 2", "기록 2"),
                 joined: t("joined, never logged", "이은 경로, 기록에 없음"), bad: t("fails", "실패"),
             }}/>
 
@@ -147,12 +146,12 @@ const OfflineIntro = () => {
                         <tr><td>{link("behavior_cloning", "Behavior cloning")}</td><td>아니요</td><td>없음</td><td>안 됨</td><td>신경 쓰지 않는다. DAgger는 expert에게 label을 더 받는다</td></tr>
                         <tr><td>{link("cql", "CQL")}</td><td>예</td><td>Q</td><td>됨</td><td>데이터에 없는 행동의 값을 내린다</td></tr>
                         <tr><td>{link("iql", "IQL")}</td><td>예</td><td>Q와 V</td><td>됨</td><td>그런 행동은 평가하지 않는다</td></tr>
-                        <tr><td>{link("decision_transformer", "Decision Transformer")}</td><td>예. 입력으로 쓴다</td><td>없음</td><td>안 됨</td><td>return을 조건으로 따라 한다</td></tr>
+                        <tr><td>{link("decision_transformer", "Decision Transformer")}</td><td>예. 입력으로 쓴다</td><td>없음</td><td>안 됨</td><td>Return을 조건으로 따라 한다</td></tr>
                         <tr><td>{link("diffusion_policy", "Diffusion Policy")}</td><td>아니요</td><td>없음</td><td>안 됨</td><td>행동의 분포 전체를 따라 한다</td></tr>
                         </tbody>
                     </table>
                     <p>
-                        시범이 좋으면 imitation learning이 더 간단하고 그것으로 충분할 때도 많다. 데이터의 질이 들쭉날쭉하고 보상이 적혀 있으면
+                        Demonstration이 좋으면 imitation learning이 더 간단하고 그것으로 충분할 때도 많다. 데이터의 질이 들쭉날쭉하고 보상이 적혀 있으면
                         offline RL을 쓸 만하다. 표에서 학습 도중에 데이터를 새로 모으는 방법은 DAgger뿐이다.
                     </p>
                 </>}
@@ -163,7 +162,7 @@ const OfflineIntro = () => {
                 en={<>
                     <p>
                         CQL and IQL build on Q-learning and DQN, in particular on target networks. The other pages need only
-                        supervised learning with a neural network. The datasets are generated in code by scripted drivers with a
+                        supervised learning with a neural network. The datasets are generated in code by scripted policies with a
                         fixed seed, so every run can be repeated.
                     </p>
                     <ul>
@@ -177,8 +176,8 @@ const OfflineIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        CQL과 IQL은 Q-learning과 DQN, 특히 target network를 안다고 가정한다. 나머지 페이지는 신경망으로 하는 지도 학습만 알면
-                        된다. 데이터는 스크립트로 짠 운전자가 정해진 seed로 만들어 내므로 언제든 똑같이 다시 만들 수 있다.
+                        CQL과 IQL은 Q-learning과 DQN, 특히 target network를 안다고 가정한다. 나머지 페이지는 신경망으로 하는 supervised learning만 알면
+                        된다. 데이터는 스크립트로 짠 정책이 정해진 seed로 만들어 내므로 언제든 똑같이 다시 만들 수 있다.
                     </p>
                     <ul>
                         <li><InlineMath math="D"/>는 데이터, <InlineMath math="\pi_\beta"/>는 behaviour policy다.{" "}

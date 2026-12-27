@@ -241,21 +241,21 @@ export const GeneralizationFigure = () => {
     )
 }
 
-// 표현 가능한 함수의 평면 위에서 본 true value, 투영, TD fixed point.
+// 표현 가능한 함수의 평면 위에서 본 true value, projection, TD fixed point.
 export const ProjectionFigure = () => {
     const t = useTr()
     const dot = (x: number, y: number, color: string) => <circle cx={x} cy={y} r="4.5" fill={color}/>
     return (
         <figure className="my-5">
             <svg viewBox="0 0 460 210" className="w-full h-auto block mx-auto" style={{maxWidth: 560}} role="img"
-                 aria-label={t("projection onto the representable functions", "표현 가능한 함수로의 투영")}>
+                 aria-label={t("projection onto the representable functions", "표현 가능한 함수로의 projection")}>
                 <defs>
                     <marker id="proj-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                         <path d="M0 0L8 4L0 8z" fill="var(--muted)"/>
                     </marker>
                 </defs>
                 <path d="M20 190L110 110H445L355 190z" fill={tint("var(--accent-2)", 10)} stroke="var(--border)"/>
-                <text x="34" y="184" fontSize="11" fill="var(--muted)">{t("values Xw that the features can represent", "특징으로 나타낼 수 있는 value Xw")}</text>
+                <text x="34" y="184" fontSize="11" fill="var(--muted)">{t("values Xw that the features can represent", "feature로 나타낼 수 있는 value Xw")}</text>
                 <g stroke="var(--muted)" strokeWidth="1.4" fill="none">
                     <line x1="345" y1="26" x2="345" y2="134" strokeDasharray="4 4" markerEnd="url(#proj-tip)"/>
                     <line x1="170" y1="150" x2="222" y2="56" markerEnd="url(#proj-tip)"/>
@@ -266,7 +266,7 @@ export const ProjectionFigure = () => {
                 {dot(224, 52, "var(--text)")}{dot(224, 143, "var(--text)")}{dot(279, 146, "var(--accent)")}{dot(279, 73, "var(--text)")}
                 <g fontSize="12" fill="var(--text)">
                     <text x="354" y="26">{t("true value v", "true value v")}</text>
-                    <text x="354" y="144">{t("best fit Πv", "최선의 근사 Πv")}</text>
+                    <text x="354" y="144">{t("projection Πv", "projection Πv")}</text>
                     <text x="128" y="148">{t("current v̂", "현재 v̂")}</text>
                     <text x="196" y="44">Tv̂</text>
                     <text x="204" y="162">ΠTv̂</text>

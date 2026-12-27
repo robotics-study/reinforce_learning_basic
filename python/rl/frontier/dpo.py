@@ -18,9 +18,9 @@ from rl.frontier.common import (
     corpus_sentence,
     fit_corpus,
     generate,
+    gold_score,
     padded,
     preference_pairs,
-    true_score,
 )
 from rl.nn.optim import Adam
 from rl.nn.tensor import Tensor
@@ -73,22 +73,22 @@ def run(ctx: RunContext) -> Iterator[Frame]:
     opt = Adam(policy.params, p.f("lr"), 1.0)
 
     # A fixed subset is enough to follow how likely the data itself becomes.
-    good_probe = [w for w, _ in pairs[:n_eval]]
-    bad_probe = [lose for _, lose in pairs[:n_eval]]
+    preferred_probe = [w for w, _ in pairs[:n_eval]]
+    dispreferred_probe = [lose for _, lose in pairs[:n_eval]]
     for step in range(p.i("steps") + 1):
         if step % p.i("report_every") == 0:
             outs = generate(policy, [[] for _ in range(n_eval)], max_new, rng)
             yield Frame(
                 t=step,
                 metrics={
-                    "true": sum(true_score(s) for s in outs) / n_eval,
+                    "gold": sum(gold_score(s) for s in outs) / n_eval,
                     "kl": mean_log_ratio(policy, reference, outs),
-                    "good": mean_log_ratio(policy, reference, good_probe),
-                    "bad": mean_log_ratio(policy, reference, bad_probe),
+                    "preferred": mean_log_ratio(policy, reference, preferred_probe),
+                    "dispreferred": mean_log_ratio(policy, reference, dispreferred_probe),
                 },
                 arrays={
                     "strings": padded(outs[:SHOWN], max_new),
-                    "true_scores": [true_score(s) for s in outs[:SHOWN]],
+                    "gold_scores": [gold_score(s) for s in outs[:SHOWN]],
                 },
             )
         batch = [pairs[rng.integer(len(pairs))] for _ in range(p.i("batch"))]

@@ -34,9 +34,9 @@ const TrpoPage = () => {
                     update and takes the best step inside that limit.
                 </p>}
                 ko={<p>
-                    기울기는 정책이 좋아지는 방향을 알려 주지만 얼마나 가야 하는지는 알려 주지 않는다. 지도 학습에서는 너무 멀리 가도 다음
+                    기울기는 정책이 좋아지는 방향을 알려 주지만 얼마나 가야 하는지는 알려 주지 않는다. Supervised learning에서는 너무 멀리 가도 다음
                     batch가 바로잡아 준다. 강화학습에서는 나빠진 정책이 다음 batch를 모은다. 그래서 지나치게 긴 step 한 번이 데이터를 망치고
-                    학습 전체를 망칠 수 있다. trust region policy optimization(Schulman et al., 2015)은 한 번의 갱신에서 정책의{" "}
+                    정책의 성능을 크게 떨어뜨릴 수 있다. Trust region policy optimization(Schulman et al., 2015)은 한 번의 갱신에서 정책의{" "}
                     <em>행동</em>이 바뀌는 양을 제한하고, 그 안에서 가장 좋은 step을 고른다.
                 </p>}
             />
@@ -59,7 +59,7 @@ const TrpoPage = () => {
                     ]}/>
                     <p>
                         The states come from the new policy, which we have not run yet. If the two policies are close, their state
-                        distributions are close too, so the states of the old policy can stand in. The actions are corrected
+                        distributions are close too, so the states of the old policy can be used instead. The actions are corrected
                         exactly by importance weights:
                     </p>
                     <BlockMath math="L_\pi(\tilde\pi) = J(\pi) + \frac{1}{1 - \gamma}\, \mathbb{E}_{s \sim d^\pi,\, a \sim \pi}\Big[\frac{\tilde\pi(a \mid s)}{\pi(a \mid s)}\, A^\pi(s, a)\Big]"/>
@@ -77,8 +77,8 @@ const TrpoPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        임의의 두 정책 사이에 정확히 성립하는 식에서 출발한다. performance difference lemma(Kakade &amp; Langford,
-                        2002)에 따르면 새 정책이 얻는 이득은 새 정책이 평균적으로 얻는 advantage와 같다. 이때 advantage는 예전 정책의
+                        임의의 두 정책 사이에 정확히 성립하는 식에서 출발한다. Performance difference lemma(Kakade &amp; Langford,
+                        2002)에 따르면 새 정책의 return 증가량은 새 정책이 평균적으로 얻는 advantage와 같다. 이때 advantage는 예전 정책의
                         것을 쓴다.
                     </p>
                     <BlockMath math="J(\tilde\pi) - J(\pi) = \frac{1}{1 - \gamma}\, \mathbb{E}_{s \sim d^{\tilde\pi},\, a \sim \tilde\pi}\big[A^\pi(s, a)\big]"/>
@@ -147,7 +147,7 @@ const TrpoPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        surrogate objective의 오차는 두 정책의 거리로 제한된다. 거리는 KL divergence로 잰다.
+                        Surrogate objective의 오차는 두 정책의 거리로 제한된다. 거리는 KL divergence로 잰다.
                     </p>
                     <BlockMath math="\begin{gathered} J(\tilde\pi) \;\ge\; L_\pi(\tilde\pi) - C \max_s D_{\mathrm{KL}}\big(\pi(\cdot \mid s)\,\|\,\tilde\pi(\cdot \mid s)\big) \\[4pt] C = \frac{4 \epsilon \gamma}{(1 - \gamma)^2}, \qquad \epsilon = \max_{s, a} |A^\pi(s, a)| \end{gathered}"/>
                     <Terms items={[
@@ -161,8 +161,8 @@ const TrpoPage = () => {
                     <p>
                         매번 우변을 최대화하면 정책은 절대로 나빠지지 않는다. 다만 이 보장을 그대로 쓰기는 어렵다.{" "}
                         <InlineMath math="\gamma = 0.99"/>이면 계수가 약 <InlineMath math="40{,}000\,\epsilon"/>이어서 step이 아주
-                        작아진다. TRPO는 생각은 유지하고 문제를 바꾼다. penalty 대신 반지름을 직접 정한 제약을 두고, 상태에 대한 최댓값 대신
-                        평균을 쓰며, 기댓값은 표본 평균으로 계산한다.
+                        작아진다. TRPO는 생각은 유지하고 문제를 바꾼다. Penalty 대신 반지름을 직접 정한 제약을 두고, 상태에 대한 최댓값 대신
+                        평균을 쓰며, 기댓값은 sample mean으로 계산한다.
                     </p>
                     <BlockMath math="\begin{gathered} \max_{\theta}\; \hat{\mathbb{E}}\Big[\frac{\pi_\theta(a \mid s)}{\pi_{\mathrm{old}}(a \mid s)}\, \hat A\Big] \\[4pt] \text{subject to}\quad \hat{\mathbb{E}}\big[D_{\mathrm{KL}}(\pi_{\mathrm{old}}(\cdot \mid s)\,\|\,\pi_\theta(\cdot \mid s))\big] \le \delta \end{gathered}"/>
                     <Terms items={[
@@ -174,7 +174,7 @@ const TrpoPage = () => {
                         ["D_{\\mathrm{KL}}", "KL divergence"],
                     ]}/>
                     <p>
-                        이렇게 바꾸면 성능이 나빠지지 않는다는 보장은 사라진다. 대신 신경망을 어떻게 매개변수화했는지와 무관한 뜻을 가진 step size가 남는다.
+                        이렇게 바꾸면 성능이 나빠지지 않는다는 보장은 사라진다. 대신 신경망을 어떻게 parameterization했는지와 무관한 뜻을 가진 step size가 남는다.
                     </p>
                 </>}
             />
@@ -228,7 +228,7 @@ const TrpoPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        step이 작으면 objective는 일차식으로, 제약은 이차식으로 근사할 수 있다. 예전 정책에서 KL divergence는 값도 0이고
+                        Step이 작으면 objective는 일차식으로, 제약은 이차식으로 근사할 수 있다. 예전 정책에서 KL divergence는 값도 0이고
                         기울기도 0이다. 그래서 처음으로 남는 항이 이차 미분이고, 이것이 Fisher 정보 행렬이다.
                     </p>
                     <BlockMath math="\begin{gathered} \max_x\; g^\top x \quad \text{subject to} \quad \tfrac12\, x^\top F x \le \delta \\[4pt] x^* = \sqrt{\frac{2 \delta}{g^\top F^{-1} g}}\; F^{-1} g \end{gathered}"/>
@@ -241,7 +241,7 @@ const TrpoPage = () => {
                     ]}/>
                     <p>
                         행동 확률에 거의 영향을 주지 않는 가중치는 많이 움직이고, 민감한 가중치는 조금만 움직인다. 이 페이지의 작은 정책도
-                        가중치가 1,282개라서 <InlineMath math="F"/>의 원소는 160만 개가 넘는다. conjugate gradient를 쓰면{" "}
+                        가중치가 1,282개라서 <InlineMath math="F"/>의 원소는 160만 개가 넘는다. Conjugate gradient를 쓰면{" "}
                         <InlineMath math="F v"/> 꼴의 곱만으로 <InlineMath math="F x = g"/>를 근사해 풀 수 있다.
                     </p>
                     <p>
@@ -257,10 +257,10 @@ const TrpoPage = () => {
                         ["\\hat{\\mathbb{E}}_s", "batch의 상태에 대한 평균"],
                     ]}/>
                     <p>
-                        <InlineMath math="J_s v"/>는 활성값과 함께 도함수를 앞으로 전달하는 순전파 한 번으로 구한다.{" "}
-                        <InlineMath math="J_s^\top"/>를 곱하는 것은 평범한 역전파다. 예전 정책의 위치에서 이 곱은 평균 KL divergence의
+                        <InlineMath math="J_s v"/>는 activation과 함께 도함수를 앞으로 전달하는 forward pass 한 번으로 구한다.{" "}
+                        <InlineMath math="J_s^\top"/>를 곱하는 것은 평범한 backward pass다. 예전 정책의 위치에서 이 곱은 평균 KL divergence의
                         Hessian과 정확히 같다. Hessian의 나머지 부분에는 KL divergence를 logit으로 미분한 기울기가 곱해져 있는데, 그
-                        기울기가 이 위치에서 0이기 때문이다. 저장소의 테스트는 이 곱을 KL 기울기의 유한 차분과 비교한다.
+                        기울기가 이 위치에서 0이기 때문이다. 저장소의 테스트는 이 곱을 KL 기울기의 finite difference와 비교한다.
                     </p>
                     <p>
                         두 근사는 가까운 곳에서만 맞는다. 그래서 마지막에 backtracking line search를 한다. 실제로 잰 KL divergence가{" "}
@@ -286,14 +286,14 @@ const TrpoPage = () => {
                 </ul>}
                 ko={<ul>
                     <li><strong>Monotonic improvement는 이론 속 알고리즘에서만 성립한다.</strong> 정확한 advantage, 모든 상태에 대한 최댓값, 계수{" "}
-                        <InlineMath math="C"/>가 필요하다. 실제 알고리즘은 표본 평균을 제한할 뿐이다.</li>
-                    <li><strong>매개변수화에 둔감하다.</strong> 신경망을 어떻게 표현하든 일차 근사 범위에서는 정책이 똑같이 변한다.
-                        damping을 넣으면 이 성질이 조금 약해진다.</li>
+                        <InlineMath math="C"/>가 필요하다. 실제 알고리즘은 sample mean을 제한할 뿐이다.</li>
+                    <li><strong>Parameterization에 둔감하다.</strong> 신경망을 어떻게 표현하든 일차 근사 범위에서는 정책이 똑같이 변한다.
+                        Damping을 넣으면 이 성질이 조금 약해진다.</li>
                     <li><strong>On-policy</strong>이고, batch마다 정책을 한 번 움직인다.</li>
                     <li><strong>갱신 한 번의 비용</strong>은 기울기 한 번, conjugate gradient 반복마다 Fisher 곱 한 번, line search를
-                        시도할 때마다 순전파 한 번이다. Fisher 곱 한 번에는 batch 전체의 순전파 몇 번과 역전파 한 번이 든다. 메모리는
+                        시도할 때마다 forward pass 한 번이다. Fisher 곱 한 번에는 batch 전체의 forward pass 몇 번과 backward pass 한 번이 든다. 메모리는
                         가중치 수에 비례한다.</li>
-                    <li><strong>확장하기 번거롭다.</strong> actor와 critic이 층을 공유하거나 dropout을 쓰는 구조는 이 제약과 잘 맞지
+                    <li><strong>확장하기 번거롭다.</strong> Actor와 critic이 layer를 공유하거나 dropout을 쓰는 구조는 이 제약과 잘 맞지
                         않는다. PPO는 이 점을 고려해 만들어졌다.</li>
                 </ul>}
             />
@@ -304,7 +304,7 @@ const TrpoPage = () => {
                     The direction comes from conjugate gradient, the length from the KL radius, and the line search checks both.
                 </p>}
                 ko={<p>
-                    방향은 conjugate gradient로, 길이는 KL 반지름으로 정한다. line search가 그 결과를 실제로 확인한다.
+                    방향은 conjugate gradient로, 길이는 KL 반지름으로 정한다. Line search가 그 결과를 실제로 확인한다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -322,14 +322,14 @@ const TrpoPage = () => {
                     <li>The critic is an ordinary regression with Adam. Fit it after the advantages have been used.</li>
                 </ol>}
                 ko={<ol>
-                    <li>batch를 꽤 크게 모은다. 여기서는 1,024스텝이다. Fisher 행렬과 기울기를 모두 이 batch로 추정한다.</li>
+                    <li>Batch를 꽤 크게 모은다. 여기서는 1,024스텝이다. Fisher 행렬과 기울기를 모두 이 batch로 추정한다.</li>
                     <li>예전 가중치에서는 probability ratio가 모두 1이다. 정규화한 advantage를 쓰는 평범한 policy gradient와 같다.</li>
                     <li>여기서는 10번 반복이면 충분하다. 어떤 가중치가 행동에 전혀 영향을 주지 않아도 damping이 있으면 행렬이 양의
                         정부호로 남는다.</li>
                     <li>KL divergence의 이차 근사가 <InlineMath math="\delta"/>와 같아지도록 방향의 길이를 맞춘다.</li>
-                    <li>batch에서 실제 KL divergence를 계산한다. 모든 시도가 실패하면 예전 정책을 그대로 둔다. 마지막 시도를 그냥
+                    <li>Batch에서 실제 KL divergence를 계산한다. 모든 시도가 실패하면 예전 정책을 그대로 둔다. 마지막 시도를 그냥
                         받아들이는 버그가 흔하다.</li>
-                    <li>critic은 Adam으로 푸는 평범한 회귀다. advantage를 다 쓴 뒤에 맞춘다.</li>
+                    <li>Critic은 Adam으로 푸는 평범한 회귀다. Advantage를 다 쓴 뒤에 맞춘다.</li>
                 </ol>}
             />
 
@@ -371,7 +371,7 @@ const TrpoPage = () => {
                             ["A^\\pi, V^\\pi", "예전 정책의 advantage와 value"],
                             ["r_t, \\gamma", "보상과 discount factor"],
                         ]}/>
-                        <p><strong>2단계.</strong> value가 차례로 지워진다. <InlineMath math="\gamma^t V^\pi(s_t) \to 0"/>이므로 첫 항만
+                        <p><strong>2단계.</strong> Value가 차례로 지워진다. <InlineMath math="\gamma^t V^\pi(s_t) \to 0"/>이므로 첫 항만
                             남는다.</p>
                         <BlockMath math="= \mathbb{E}_{\tilde\pi}\Big[\sum_{t=0}^{\infty} \gamma^t r_t\Big] - \mathbb{E}\big[V^\pi(s_0)\big] = J(\tilde\pi) - J(\pi)"/>
                         <Terms items={[
@@ -381,7 +381,7 @@ const TrpoPage = () => {
                             ["\\tilde\\pi, \\pi", "새 정책과 예전 정책"],
                         ]}/>
                         <p><strong>3단계.</strong> 좌변을 상태별로 묶는다. 상태 <InlineMath math="s"/>의 가중치가{" "}
-                            <InlineMath math="\sum_t \gamma^t \Pr(s_t = s) = d^{\tilde\pi}(s) / (1 - \gamma)"/>이므로 보조정리를 얻는다.{" "}
+                            <InlineMath math="\sum_t \gamma^t \Pr(s_t = s) = d^{\tilde\pi}(s) / (1 - \gamma)"/>이므로 lemma를 얻는다.{" "}
                             <InlineMath math="\blacksquare"/></p>
                     </>}
                 />
@@ -455,7 +455,7 @@ const TrpoPage = () => {
                             <InlineMath math="D_{\mathrm{TV}}"/>는 차이의 절댓값을 모두 더한 값의 절반이다. 그리고{" "}
                             <InlineMath math="\bar A(s) = \sum_a \tilde\pi(a \mid s) A^\pi(s, a)"/>로 쓴다.
                         </p>
-                        <p><strong>1단계.</strong> 보조정리와 <InlineMath math="L_\pi"/>의 정의는 상태 분포만 다르다.</p>
+                        <p><strong>1단계.</strong> Lemma와 <InlineMath math="L_\pi"/>의 정의는 상태 분포만 다르다.</p>
                         <BlockMath math="J(\tilde\pi) - L_\pi(\tilde\pi) = \frac{1}{1 - \gamma} \sum_s \big(d^{\tilde\pi}(s) - d^\pi(s)\big)\, \bar A(s)"/>
                         <Terms items={[
                             ["J, L_\\pi", "실제 return과 surrogate objective"],
@@ -473,12 +473,12 @@ const TrpoPage = () => {
                         ]}/>
                         <p><strong>3단계.</strong> 상태 분포는{" "}
                             <InlineMath math="d^\pi = (1 - \gamma)\rho_0 + \gamma P_\pi^\top d^\pi"/>를 만족한다. 두 정책의 식을 빼고{" "}
-                            <InlineMath math="\Delta = d^{\tilde\pi} - d^\pi"/>로 쓴다. 전이 행렬은 1-norm을 키우지 않으므로 다음을
+                            <InlineMath math="\Delta = d^{\tilde\pi} - d^\pi"/>로 쓴다. Transition matrix는 1-norm을 키우지 않으므로 다음을
                             얻는다.</p>
                         <BlockMath math="\begin{gathered} \Delta = \gamma P_{\tilde\pi}^\top \Delta + \gamma (P_{\tilde\pi} - P_\pi)^\top d^\pi \\[4pt] \lVert \Delta \rVert_1 \le \gamma \lVert \Delta \rVert_1 + 2 \gamma \alpha \;\Rightarrow\; \lVert \Delta \rVert_1 \le \frac{2 \gamma \alpha}{1 - \gamma} \end{gathered}"/>
                         <Terms items={[
                             ["\\Delta", "두 상태 분포의 차이"],
-                            ["P_\\pi", "정책을 따를 때의 상태 전이 행렬"],
+                            ["P_\\pi", "정책을 따를 때의 상태 transition matrix"],
                             ["\\lVert \\cdot \\rVert_1", "절댓값의 합"],
                             ["\\alpha, \\gamma", "두 정책의 거리, discount factor"],
                             ["d^\\pi", "예전 정책의 상태 분포"],
@@ -498,11 +498,11 @@ const TrpoPage = () => {
                         <BlockMath math="J(\pi_{i+1}) \ge M_i(\pi_{i+1}) \ge M_i(\pi_i) = J(\pi_i)"/>
                         <Terms items={[
                             ["\\pi_i, \\pi_{i+1}", "이어지는 두 반복의 정책"],
-                            ["M_i(\\pi)", "i번째 반복에서 만든 하한. surrogate objective에서 최대 KL divergence의 C배를 뺀 값이다"],
+                            ["M_i(\\pi)", "i번째 반복에서 만든 하한. Surrogate objective에서 최대 KL divergence의 C배를 뺀 값이다"],
                             ["J", "기대 return"],
                         ]}/>
                         <p>
-                            마지막 등호는 자기 자신과의 KL divergence가 0이어서 성립한다. advantage를 추정값으로 바꾸거나, 평균 KL로
+                            마지막 등호는 자기 자신과의 KL divergence가 0이어서 성립한다. Advantage를 추정값으로 바꾸거나, 평균 KL로
                             제약하거나, 반지름을 손으로 정하면 5단계는 더 이상 성립하지 않는다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -571,7 +571,7 @@ const TrpoPage = () => {
                 </p>}
                 ko={<p>
                     이산 행동만 구현했다. Gaussian 정책을 쓰려면 <InlineMath math="M_s"/>를 바꾸고 표준편차에 대한 블록을 더해야 한다. 원
-                    논문은 표본 return으로 action value를 추정한다. 여기서는 같은 연구진의 후속 연구처럼 critic을 학습해 GAE를 쓴다.
+                    논문은 sampled return으로 action value를 추정한다. 여기서는 같은 연구진의 후속 연구처럼 critic을 학습해 GAE를 쓴다.
                 </p>}
             />
             <Source section="policy_gradient" slug="trpo" python={python} typescript={typescript}/>

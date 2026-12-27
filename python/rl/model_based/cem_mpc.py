@@ -19,14 +19,14 @@ from rl.nn.tensor import Tensor
 # brings both outputs to a similar size.
 DELTA_SCALE = np.array([[0.5, 1.5]])
 LOG_VAR_MIN, LOG_VAR_MAX = -10.0, 0.5
-FAN = 20  # decisions in each open-loop prediction that is compared with reality
+OPEN_LOOP_STEPS = 20  # decisions in each open-loop prediction that is compared with reality
 
 # (states, actions, step index) -> next states, all of shape (members, candidates, ...)
 Dynamics = Callable[[np.ndarray, np.ndarray, int], np.ndarray]
 
 
 def features(state: np.ndarray, action: np.ndarray) -> np.ndarray:
-    """Network input. Cosine and sine make a full turn invisible to the model."""
+    """Network input. Cosine and sine take the same value after a full turn."""
     th, w = state[:, 0], state[:, 1]
     return np.stack([np.cos(th), np.sin(th), w / 8.0, action], axis=1)
 
@@ -77,7 +77,7 @@ def learned_dynamics(nets: list[MLP], noise: np.ndarray) -> Dynamics:
     """Trajectory sampling: each particle keeps its network for the whole rollout.
 
     `noise` has shape (horizon, members, 2). All candidates share it, so they are compared
-    under the same luck.
+    with the same random numbers.
     """
 
     def step(state: np.ndarray, action: np.ndarray, t: int) -> np.ndarray:
@@ -185,7 +185,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
 
         # Compare open-loop predictions with what happened, before training on it.
         s, a = np.array(states), np.array(actions)
-        fans, error = _fans(nets if learned else [], true_dynamics(repeat), s, a)
+        predicted, error = _open_loop(nets if learned else [], true_dynamics(repeat), s, a)
         one_step = [predict(net, s[:-1], a) for net in nets]
         spread = np.stack([mean[:, 1] for mean, _ in one_step]).std(axis=0)
         sigma = np.stack([std[:, 1] for _, std in one_step])
@@ -194,14 +194,14 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             metrics={
                 "return": ret,
                 "error_first": float(error[1]),
-                "error_last": float(error[FAN]),
+                "error_last": float(error[OPEN_LOOP_STEPS]),
                 "epistemic": float(spread.mean()) if learned else 0.0,
                 "aleatoric": float(sigma.mean()) if learned else 0.0,
             },
             arrays={
                 "poses": poses,
                 "angles": [float(x) for x in s[:, 0]],
-                "fans": [float(x) for x in fans.ravel()],
+                "predicted": [float(x) for x in predicted.ravel()],
                 "error": [float(x) for x in error],
             },
         )
@@ -219,22 +219,23 @@ def run(ctx: RunContext) -> Iterator[Frame]:
                 opt.step(nll(net, inputs[pick], targets[pick]))
 
 
-def _fans(
+def _open_loop(
     nets: list[MLP], exact: Dynamics, s: np.ndarray, a: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Angles predicted open loop from every FAN-th state with the actions really taken.
+    """Angles predicted open loop from every OPEN_LOOP_STEPS-th state with the actions really taken.
 
-    Returns (starts, members, FAN + 1) angles and the RMS angle error at each step ahead.
+    Returns angles of shape (starts, members, OPEN_LOOP_STEPS + 1) and the RMS angle error at each
+    step ahead.
     """
-    starts = range(0, len(a) - FAN + 1, FAN)
-    fans = np.zeros((len(starts), max(1, len(nets)), FAN + 1))
-    real = np.stack([s[t0 : t0 + FAN + 1, 0] for t0 in starts])
+    starts = range(0, len(a) - OPEN_LOOP_STEPS + 1, OPEN_LOOP_STEPS)
+    predicted = np.zeros((len(starts), max(1, len(nets)), OPEN_LOOP_STEPS + 1))
+    real = np.stack([s[t0 : t0 + OPEN_LOOP_STEPS + 1, 0] for t0 in starts])
     for i, t0 in enumerate(starts):
-        for e in range(fans.shape[1]):
+        for e in range(predicted.shape[1]):
             state = s[t0 : t0 + 1]
-            fans[i, e, 0] = state[0, 0]
-            for k in range(FAN):
+            predicted[i, e, 0] = state[0, 0]
+            for k in range(OPEN_LOOP_STEPS):
                 action = a[t0 + k : t0 + k + 1]
                 state = predict(nets[e], state, action)[0] if nets else exact(state, action, k)
-                fans[i, e, k + 1] = state[0, 0]
-    return fans, np.sqrt(((fans - real[:, None, :]) ** 2).mean(axis=(0, 1)))
+                predicted[i, e, k + 1] = state[0, 0]
+    return predicted, np.sqrt(((predicted - real[:, None, :]) ** 2).mean(axis=(0, 1)))

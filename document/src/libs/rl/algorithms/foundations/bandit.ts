@@ -168,7 +168,7 @@ function drawMeans(k: number, gap: number, rng: Rng): number[] {
     return rng.permutation(k).map((i) => means[i])
 }
 
-// Relative entropy kl(p, q) between two coins with success probabilities in (0, 1).
+// Relative entropy kl(p, q) between two Bernoulli variables with success probabilities in (0, 1).
 const bernoulliKl = (p: number, q: number): number =>
     p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q))
 
@@ -208,7 +208,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
                     if (i === 0) firstPulls[a]++
                 }
             })
-            // Regret counts means, not sampled rewards, which removes the noise of the coins.
+            // Regret counts means, not sampled rewards, which removes the sampling noise.
             metrics[`regret_${name}`] = means.reduce((sum, m, a) => sum + (best - m) * pulls[a], 0) / runs
             metrics[`optimal_${name}`] = optimal / (runs * every)
         }

@@ -15,6 +15,7 @@ from rl.offline.common import (
     DOCK,
     HEADINGS,
     Point,
+    behaviour_episodes,
     decayed,
     discounted_success,
     draw_near,
@@ -22,11 +23,10 @@ from rl.offline.common import (
     rollout,
     stack,
     transitions,
-    wander,
 )
 
 
-def conservative_gap(q: Tensor, actions: list[int], temperature: float) -> Tensor:
+def cql_regularizer(q: Tensor, actions: list[int], temperature: float) -> Tensor:
     """Mean of T logsumexp_a(Q(s, a) / T) - Q(s, a_data).
 
     This is T times the cross-entropy between the logged action and the policy softmax(Q / T).
@@ -41,7 +41,7 @@ def softmax(q: np.ndarray, temperature: float) -> np.ndarray:
 def run(ctx: RunContext) -> Iterator[Frame]:
     p, rng = ctx.params, ctx.rng()
     env = PointNav()
-    data = wander(rng, p.f("noise"), p.i("episodes"))
+    data = behaviour_episodes(rng, p.f("noise"), p.i("episodes"))
     buffer = transitions(data)
     logged, logged_lengths = pack([ep.points for ep in data])
     starts = [draw_near(DOCK, rng) for _ in range(p.i("tests"))]
@@ -68,9 +68,9 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         y = batch.rew + gamma * (1.0 - batch.done) * state_value(target, batch.next_obs)
         q = q_net(Tensor(batch.obs))
         bellman = q.gather(actions).sub(Tensor(y)).square().mean().mul(0.5)
-        gap = conservative_gap(q, actions, temperature)
+        regularizer = cql_regularizer(q, actions, temperature)
         opt.lr = decayed(p.f("lr"), step, p.i("updates"))
-        opt.step(bellman.add(gap.mul(alpha)))
+        opt.step(bellman.add(regularizer.mul(alpha)))
         soft_update(target.params, q_net.params, p.f("tau"))
 
         if step % p.i("eval_every") == 0:
@@ -84,7 +84,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
                     "actual": float(np.mean([discounted_success(ep, gamma) for ep in tests])),
                     "predicted": float(predicted.mean()),
                     "bellman": bellman.item(),
-                    "gap": gap.item(),
+                    "regularizer": regularizer.item(),
                     "data_success": float(np.mean([ep.success for ep in data])),
                 },
                 arrays={

@@ -62,7 +62,7 @@ class Dyna {
             this.sweep(pair)
         } else {
             this.update(s, a, seen)
-            for (let k = 0; k < this.planning; k++) this.imagine()
+            for (let k = 0; k < this.planning; k++) this.planStep()
         }
     }
 
@@ -75,7 +75,7 @@ class Dyna {
         this.updates++
     }
 
-    private imagine() {
+    private planStep() {
         const {rng, kappa} = this
         const s = this.known[rng.integer(this.known.length)]
         if (kappa === 0) {
@@ -84,7 +84,7 @@ class Dyna {
             this.update(s, a, this.model[s].get(a)!)
             return
         }
-        // Dyna-Q+ also imagines actions it has never tried. Until it knows better, it
+        // Dyna-Q+ also simulates actions it has never tried. Until it knows better, it
         // assumes that they change nothing, so only the bonus makes them attractive.
         const a = rng.integer(this.nActions)
         const known = this.model[s].get(a) ?? {reward: 0, state: s, terminated: false}

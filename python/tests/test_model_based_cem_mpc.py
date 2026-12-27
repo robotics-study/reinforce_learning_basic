@@ -73,7 +73,7 @@ def test_learns_to_swing_up(train: Train) -> None:
     assert returns[0] < -80
     assert returns[-1] > -50
     assert frames[-1].metrics["error_first"] < 0.1 * frames[0].metrics["error_first"]
-    assert len(frames[-1].arrays["fans"]) == 5 * 2 * 21
+    assert len(frames[-1].arrays["predicted"]) == 5 * 2 * 21
 
 
 def test_true_model_and_noise_run(train: Train) -> None:

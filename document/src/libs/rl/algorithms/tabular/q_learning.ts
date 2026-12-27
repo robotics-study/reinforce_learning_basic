@@ -25,8 +25,8 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
             const a = epsilonGreedy(qa[s].map((x, i) => x + qb[s][i]), epsilon, rng)
             const out = world.step(a, rng)
 
-            // Double Q-learning picks the table to update by a coin flip. That table chooses the next
-            // action and the other one rates it, so one lucky estimate cannot play both parts.
+            // Double Q-learning updates each table with probability 1/2. That table chooses the next
+            // action and the other one rates it, so one overestimated value cannot do both.
             const [upd, other] = !double || rng.uniform() < 0.5 ? [qa, qb] : [qb, qa]
             const bootstrap = out.terminated ? 0 : other[out.state][argmax(upd[out.state])]
             upd[s][a] += alpha * (out.reward + gamma * bootstrap - upd[s][a])

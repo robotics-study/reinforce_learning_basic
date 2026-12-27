@@ -10,7 +10,7 @@ export interface Batch {
     index: number[]
 }
 
-// 전이를 담는 고정 크기 ring buffer.
+// transition을 담는 고정 크기 ring buffer.
 export class ReplayBuffer {
     size = 0
     private head = 0

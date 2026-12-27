@@ -30,5 +30,5 @@ def test_ablation_switches_run(train: Train) -> None:
 
 
 def test_reward_choice_sets_the_reference_value(train: Train) -> None:
-    assert train("dqn", frames=1)[0].metrics["perfect_q"] == 0.0
-    assert np.isclose(train("dqn", frames=1, reward="step")[0].metrics["perfect_q"], 100.0)
+    assert train("dqn", frames=1)[0].metrics["no_failure_value"] == 0.0
+    assert np.isclose(train("dqn", frames=1, reward="step")[0].metrics["no_failure_value"], 100.0)

@@ -84,7 +84,7 @@ const QrDqnPage = () => {
                 ko={<>
                     <p>
                         <InlineMath math="Z^\pi(s, a)"/>를 return 자체, 즉 확률변수라고 하자. 평균을 내면 늘 보던{" "}
-                        <InlineMath math="Q^\pi(s, a)"/>가 된다. 한 스텝 뒤의 return은 보상에 다음 상태의 return을 할인해서 더한 것이므로 아래
+                        <InlineMath math="Q^\pi(s, a)"/>가 된다. 한 스텝 뒤의 return은 보상에 다음 상태의 return을 discount해서 더한 것이므로 아래
                         두 변의 분포가 같다.
                     </p>
                     <BlockMath math="Z^\pi(s, a) \;\overset{D}{=}\; R + \gamma\, Z^\pi(S', A'), \qquad A' \sim \pi(\cdot \mid S')"/>
@@ -107,7 +107,7 @@ const QrDqnPage = () => {
                         ["W_p", "p-Wasserstein 거리. 1 ≤ p < ∞"],
                         ["F_U^{-1}(\\tau)", "quantile function. U가 이 값 이하일 확률이 tau다"],
                         ["\\bar d_p", <><strong>새로 추가된 항</strong>. 모든 상태와 행동 중 가장 큰 거리</>],
-                        ["Z_1, Z_2", "p차 모멘트가 유한한 임의의 return 분포들"],
+                        ["Z_1, Z_2", "p-th moment가 유한한 임의의 return 분포들"],
                         ["T^\\pi", "정책 pi의 distributional Bellman operator"],
                         ["\\gamma", "discount factor. 1보다 작다"],
                     ]}/>
@@ -153,15 +153,15 @@ const QrDqnPage = () => {
                     <p>
                         신경망이 임의의 분포를 그대로 출력할 수는 없다. <strong>C51</strong>(Bellemare et al., 2017)은 일정한 간격으로 놓은
                         return 값 51개를 고정하고 각각의 확률을 softmax로 학습한다. Bellman target은 이 값들 사이에 떨어지므로 확률을 양쪽
-                        이웃에 나눠 준 뒤 cross-entropy를 손실로 쓴다. return의 범위는 미리 정해야 한다. 위의 이론은 Wasserstein 거리에
-                        대한 것이지만, 표본으로 추정한 Wasserstein 거리의 기울기에는 편향이 있다. 그래서 C51은 KL divergence를 줄인다.
+                        이웃에 나눠 준 뒤 cross-entropy를 손실로 쓴다. Return의 범위는 미리 정해야 한다. 위의 이론은 Wasserstein 거리에
+                        대한 것이지만, sample로 추정한 Wasserstein 거리의 기울기에는 편향이 있다. 그래서 C51은 KL divergence를 줄인다.
                     </p>
                     <p>
                         <strong>QR-DQN</strong>은 반대로 확률을 <InlineMath math="1/N"/>로 고정하고 위치를 학습한다.
                     </p>
                     <BlockMath math="Z_\theta(s, a) = \frac{1}{N} \sum_{i=1}^{N} \delta_{\theta_i(s, a)}, \qquad \hat\tau_i = \frac{2i - 1}{2N}, \qquad Q(s, a) = \frac{1}{N} \sum_{i=1}^{N} \theta_i(s, a)"/>
                     <Terms items={[
-                        ["\\theta_i(s, a)", <><strong>새로 추가된 항</strong>. 행동 a에 대한 i번째 출력. return의 quantile 하나를 추정한다</>],
+                        ["\\theta_i(s, a)", <><strong>새로 추가된 항</strong>. 행동 a에 대한 i번째 출력. Return의 quantile 하나를 추정한다</>],
                         ["\\delta_x", "확률이 모두 x에 모인 분포"],
                         ["N", "quantile의 개수"],
                         ["\\hat\\tau_i", "i번째 quantile의 수준. [0, 1]을 N등분한 i번째 구간의 가운데다"],
@@ -169,8 +169,8 @@ const QrDqnPage = () => {
                     ]}/>
                     <p>
                         확률이 같은 점 <InlineMath math="N"/>개로 만든 분포 중 주어진 분포와 <InlineMath math="W_1"/> 거리가 가장 가까운
-                        것은 점들을 수준 <InlineMath math="\hat\tau_i"/>의 quantile에 놓은 분포다(Dabney et al., 2018, 보조정리 2).
-                        quantile은 표본만으로 편향 없이 학습할 수 있어서 이 방법이 실제로 쓸 만하다. return의 범위를 정할 필요도 없다.
+                        것은 점들을 수준 <InlineMath math="\hat\tau_i"/>의 quantile에 놓은 분포다(Dabney et al., 2018, lemma 2).
+                        Quantile은 sample만으로 편향 없이 학습할 수 있어서 이 방법이 실제로 쓸 만하다. Return의 범위를 정할 필요도 없다.
                     </p>
                 </>}
             />
@@ -234,7 +234,7 @@ const QrDqnPage = () => {
                     <p>
                         도함수는 <InlineMath math="F_Y(\theta) = \tau"/>인 곳에서 0이 된다. <InlineMath math="\tau = 0.9"/>이면 예측보다
                         큰 target이 작은 target보다 아홉 배 세게 당긴다. 그래서 예측은 target의 90%가 자기보다 작은 자리에서 멈춘다.
-                        절댓값은 0에서 꺾여 있어서 오차가 아무리 작아도 기울기의 크기가 줄지 않는다. quantile Huber loss는 이 꺾인 자리를
+                        절댓값은 0에서 꺾여 있어서 오차가 아무리 작아도 기울기의 크기가 줄지 않는다. Quantile Huber loss는 이 꺾인 자리를
                         둥글게 만든다.
                     </p>
                     <BlockMath math="\begin{gathered} \rho_\tau^\kappa(u) = \big|\tau - \mathbf{1}\{u < 0\}\big|\, \frac{L_\kappa(u)}{\kappa}, \qquad L_\kappa(u) = \begin{cases} \tfrac12 u^2 & |u| \le \kappa \\ \kappa\,(|u| - \tfrac12 \kappa) & |u| > \kappa \end{cases} \\[4pt] \mathcal{L} = \sum_{i=1}^{N} \frac{1}{N} \sum_{j=1}^{N} \rho_{\hat\tau_i}^{\kappa}\big(r + \gamma\,(1-d)\, \theta_j^-(s', a^*) - \theta_i(s, a)\big) \end{gathered}"/>
@@ -243,13 +243,13 @@ const QrDqnPage = () => {
                         ["L_\\kappa", "Huber 손실. kappa까지는 이차식, 그 밖에서는 일차식이다"],
                         ["\\kappa", "이차식 구간의 폭"],
                         ["\\theta_i(s, a)", "수준 tau_i에서 예측한 i번째 quantile"],
-                        ["\\theta_j^-(s', a^*)", "target network의 j번째 quantile. 다음 return의 표본으로 쓴다"],
+                        ["\\theta_j^-(s', a^*)", "target network의 j번째 quantile. 다음 return의 sample로 쓴다"],
                         ["a^*", "target network로 볼 때 s'에서 평균이 가장 큰 행동"],
                         ["r, \\gamma, d", "보상, discount factor, s'에서 episode가 끝났으면 1"],
                         ["N, u", "quantile의 개수와 오차"],
                     ]}/>
                     <p>
-                        예측 하나하나를 모든 target과 비교하므로 전이마다 <InlineMath math="N^2"/>쌍을 계산한다.{" "}
+                        예측 하나하나를 모든 target과 비교하므로 transition마다 <InlineMath math="N^2"/>쌍을 계산한다.{" "}
                         <InlineMath math="|u| \le \kappa"/>에서는 손실이 비대칭 이차식이고, 이 손실의 최솟값은 quantile이 아니라 expectile이다.{" "}
                         <InlineMath math="\kappa"/>가 return이 퍼진 폭만큼 크면 학습한 점들이 평균 쪽으로 끌려간다. 그러므로 return의 크기에
                         비해 작게 잡아야 한다. 논문의 식에는 <InlineMath math="\kappa"/>로 나누는 부분이 없다. 논문이 쓴{" "}
@@ -273,14 +273,14 @@ const QrDqnPage = () => {
                         transition in the loss. Acting costs about the same as in DQN.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>정책 평가</strong>: <InlineMath math="T^\pi"/>를 적용할 때마다 quantile <InlineMath math="N"/>개로 투영해도
-                        contraction이 유지된다. 이때 거리는 최대 <InlineMath math="W_\infty"/>다(Dabney et al., 2018, 명제 2). tabular
+                    <li><strong>정책 평가</strong>: <InlineMath math="T^\pi"/>를 적용할 때마다 quantile <InlineMath math="N"/>개로 projection해도
+                        contraction이 유지된다. 이때 거리는 최대 <InlineMath math="W_\infty"/>다(Dabney et al., 2018, 명제 2). Tabular
                         갱신을 정확히 계산할 때의 이야기다. 신경망으로 off-policy control을 하면 DQN과 마찬가지로 보장이 없다.</li>
                     <li><strong>환경과 정책의 무작위성만</strong> 나타낸다. 데이터가 적어서 신경망이 얼마나 확신하지 못하는지는 이 분포에
                         들어 있지 않다.</li>
                     <li><strong>Quantile의 순서가 뒤바뀔 수 있다.</strong> <InlineMath math="\theta_1 \le \theta_2 \le \dots"/>를
                         강제하는 장치가 없다. 평균에는 영향이 없지만, 낮은 쪽 출력만으로 계산하는 값은 영향을 받는다.</li>
-                    <li><strong>비용</strong>: 행동마다 출력이 <InlineMath math="N"/>개이고, 손실에서는 전이마다{" "}
+                    <li><strong>비용</strong>: 행동마다 출력이 <InlineMath math="N"/>개이고, 손실에서는 transition마다{" "}
                         <InlineMath math="O(N^2)"/>쌍을 계산한다. 행동을 고르는 비용은 DQN과 거의 같다.</li>
                 </ul>}
             />
@@ -313,7 +313,7 @@ const QrDqnPage = () => {
                     <li>Quantile을 평균하면 Q-value가 되므로 DQN과 같은 greedy 정책이다. 데모에서는 낮은 쪽 일부만 평균할 수도 있고, 그
                         비율이 <code>risk</code>다. 이 평균은 CVaR(conditional value at risk)의 추정값이고, 이렇게 고르면 정책이
                         조심스러워진다.</li>
-                    <li>평균으로 다음 행동을 하나 고른 뒤 그 행동의 quantile을 모두 쓴다. quantile마다 따로 최댓값을 구하는 실수가 흔하다.
+                    <li>평균으로 다음 행동을 하나 고른 뒤 그 행동의 quantile을 모두 쓴다. Quantile마다 따로 최댓값을 구하는 실수가 흔하다.
                         그러면 여러 행동이 섞여 어떤 정책의 분포도 아닌 것이 나온다.</li>
                     <li>모든 quantile에 같은 이동과 축소를 적용한다. 진짜 종료 뒤의 target은 <InlineMath math="r"/> 한 점이다.</li>
                     <li>예측 <InlineMath math="i"/>에 대해서는 더하고 target <InlineMath math="j"/>에 대해서는 평균한다. 가중치는{" "}
@@ -364,7 +364,7 @@ const QrDqnPage = () => {
                     ko={<>
                         <p>
                             <InlineMath math="\gamma < 1"/>이고 정책 <InlineMath math="\pi"/>는 고정되어 있으며,{" "}
-                            <InlineMath math="1 \le p < \infty"/>에 대해 <InlineMath math="p"/>차 모멘트가 유한하다고 가정한다.
+                            <InlineMath math="1 \le p < \infty"/>에 대해 <InlineMath math="p"/>-th moment가 유한하다고 가정한다.
                         </p>
                         <p>
                             <strong>1단계.</strong> 두 확률변수를 함께 뽑는 방법을 coupling이라 한다. Wasserstein 거리는 모든 coupling 중에서
@@ -373,7 +373,7 @@ const QrDqnPage = () => {
                         <BlockMath math="W_p^p(U, V) = \min_{(U, V)\ \text{coupled}} \mathbb{E}\big[\,|U - V|^p\,\big]"/>
                         <Terms items={[
                             ["W_p", "p-Wasserstein 거리"],
-                            ["U, V", "두 확률변수. coupling은 각각의 분포를 그대로 두고 결합 분포만 정한다"],
+                            ["U, V", "두 확률변수. Coupling은 각각의 분포를 그대로 두고 joint distribution만 정한다"],
                         ]}/>
                         <p>
                             <strong>2단계.</strong> <InlineMath math="(s, a)"/>를 고정한다. <InlineMath math="T^\pi Z_1(s, a)"/>와{" "}
@@ -394,7 +394,7 @@ const QrDqnPage = () => {
                             <InlineMath math="p"/>제곱근을 구하면{" "}
                             <InlineMath math="\bar d_p(T^\pi Z_1, T^\pi Z_2) \le \gamma\, \bar d_p(Z_1, Z_2)"/>를 얻는다. 이 거리에서 공간이
                             완비이므로 Banach 정리에 따라 fixed point가 하나뿐이고, 그것이 <InlineMath math="Z^\pi"/>다. 2단계에서는 양쪽에 같은{" "}
-                            <InlineMath math="A'"/>을 썼다. greedy 정책은 <InlineMath math="Z"/>에 따라 달라지므로 control에서는 이렇게 할
+                            <InlineMath math="A'"/>을 썼다. Greedy 정책은 <InlineMath math="Z"/>에 따라 달라지므로 control에서는 이렇게 할
                             수 없다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -417,7 +417,7 @@ const QrDqnPage = () => {
                             and one for the falls. A mean-only network would report a value between them that hardly any episode has.</li>
                         <li><strong>risk = 0.25</strong> maximizes the mean of the lowest quarter of the quantiles. It first
                             takes the gap too, and after 8000 to 14 000 steps moves to the detour. Falls ended at 2% on average, the
-                            mean return at −14.8, and the worst quarter of the episodes improved, −17.6 against −18.8.</li>
+                            mean return at −14.8, and the CVaR at level 0.25, the mean of the lowest quarter of the returns, improved to −17.6 from −18.8.</li>
                         <li><strong>The prediction is not exact.</strong> With <code>risk</code> = 1 both groups are found, but the learned
                             distribution stays more pessimistic than the real one: its mean ended near −13.7 and the measured one
                             at −11.6. A low quantile moves up slowly, because a target above it counts only with weight{" "}
@@ -428,23 +428,23 @@ const QrDqnPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        로봇은 한 번에 1m씩 움직이고, 움직일 때마다 무작위 잡음이 더해진다. 초록색 목표로 가는 짧은 길은 두 구덩이 사이를
+                        로봇은 한 번에 1m씩 움직이고, 움직일 때마다 무작위 noise가 더해진다. 초록색 목표로 가는 짧은 길은 두 구덩이 사이를
                         지난다. 스텝마다 비용이 1이고, 구덩이에 빠지면 15를 더 잃고 episode가 끝난다. 먼 길은 구덩이를 돌아서 간다. 학습
                         1,000스텝마다 그때의 greedy policy로 episode 256개를 돌리고 그중 12개를 그린다. 아래쪽 그림에서 위 막대는
                         신경망이 출발점에서 예측한 quantile 32개이고, 아래 막대는 실제로 돌린 episode 256개의 discounted return이다.
                     </p>
                     <ul>
-                        <li><strong>risk = 1</strong>은 QR-DQN처럼 평균을 최대로 한다. seed 다섯 개가 모두 틈을 지나갔고 평균 return은
-                            −11.6 정도로 끝났다. 전체 episode의 약 1/3은 구덩이에 빠졌다. return은 목표에 도착한 쪽과 빠진 쪽, 두 무리로
+                        <li><strong>risk = 1</strong>은 QR-DQN처럼 평균을 최대로 한다. Seed 다섯 개가 모두 틈을 지나갔고 평균 return은
+                            −11.6 정도로 끝났다. 전체 episode의 약 1/3은 구덩이에 빠졌다. Return은 목표에 도착한 쪽과 빠진 쪽, 두 무리로
                             나뉜다. 평균만 배우는 신경망이라면 실제로는 거의 나오지 않는 중간값 하나를 내놓는다.</li>
                         <li><strong>risk = 0.25</strong>는 가장 낮은 1/4 quantile의 평균을 최대로 한다. 처음에는
                             역시 틈으로 가다가 8,000~14,000스텝쯤에 우회로로 바꾼다. 빠지는 비율은 평균 2%로 끝났고 평균 return은
-                            −14.8로 낮아졌다. 나쁜 쪽 1/4의 평균은 −18.8에서 −17.6으로 좋아졌다.</li>
+                            −14.8로 낮아졌다. 가장 낮은 1/4 return의 평균인 CVaR(수준 0.25)는 −18.8에서 −17.6으로 좋아졌다.</li>
                         <li><strong>예측이 정확하지는 않다.</strong> <code>risk</code>가 1일 때 두 무리를 모두 찾아내지만 실제보다 비관적이다.
                             예측한 평균은 −13.7, 실제 평균은 −11.6 근처에서 끝났다. 낮은 quantile은 자기보다 큰 target을 가중치{" "}
                             <InlineMath math="\hat\tau_i"/>만큼만 반영하므로 천천히 올라간다. 학습 초기의 비관적인 값이 그래서
                             오래 남는다.</li>
-                        <li><strong>noise = 0</strong>이면 모든 return이 같아진다. quantile도 −7.7 한 점에 모여야 한다. 그쪽으로 다가가지만 20,000스텝 뒤에도
+                        <li><strong>noise = 0</strong>이면 모든 return이 같아진다. Quantile도 −7.7 한 점에 모여야 한다. 그쪽으로 다가가지만 20,000스텝 뒤에도
                             예측한 평균은 3 정도 낮았다.</li>
                     </ul>
                 </>}
@@ -464,7 +464,7 @@ const QrDqnPage = () => {
                         series: [
                             {metric: "return", label: {en: "measured mean", ko: "실제 평균"}},
                             {metric: "predicted", label: {en: "predicted mean", ko: "예측한 평균"}, dashed: true},
-                            {metric: "worst_quarter", label: {en: "worst quarter", ko: "나쁜 쪽 1/4의 평균"}},
+                            {metric: "cvar_25", label: {en: "CVaR at level 0.25", ko: "CVaR (수준 0.25)"}},
                         ],
                     },
                     {
@@ -493,7 +493,7 @@ const QrDqnPage = () => {
                     <code>kappa</code>를 10으로 두면 이차식 구간이 두 무리 사이의 간격만큼 넓어져 예측한 quantile이 평균 쪽으로 몰린다. 실제
                     return과의 거리 <InlineMath math="W_1"/>은 2.6에서 4.4로 커졌다. 논문은 quantile 200개로 Atari를 학습했고 언제나 평균으로 행동을 골랐다. 낮은 quantile로 고르는 방식은 IQN 논문(Dabney
                     et al., 2018)이 실험한 risk-sensitive policy를 따른 것이다. 여기서는 스텝마다 이 기준을 다시 적용하므로 전체 return의
-                    CVaR를 최대로 한다는 보장은 없다. step size는 0까지 일정하게 줄인다. 비슷한 지도에서 상수로 두고 돌렸을 때는 학습
+                    CVaR를 최대로 한다는 보장은 없다. Step size는 0까지 일정하게 줄인다. 비슷한 지도에서 상수로 두고 돌렸을 때는 학습
                     후반에도 두 길 사이를 오갔다.
                 </p>}
             />

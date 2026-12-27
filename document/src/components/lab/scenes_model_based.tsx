@@ -82,7 +82,7 @@ interface TreeProps {
     onPath: number[]
 }
 
-// 많이 방문한 노드만 그린 탐색 트리. 원의 크기는 방문 횟수, 색은 그 수를 둔 쪽의 평균 점수다.
+// 많이 방문한 노드만 그린 search tree. 원의 크기는 방문 횟수, 색은 그 수를 둔 쪽의 평균 점수다.
 const Tree = ({parent, action, visits, mean, onPath}: TreeProps) => {
     const {x, depth, width} = useMemo(() => {
         const children: number[][] = parent.map(() => [])
@@ -230,7 +230,7 @@ export const PlayMcts = () => {
                 <div>
                     <p className="text-sm text-center !my-1 text-muted">
                         {match.thought
-                            ? `${t("what MCTS thought, expected score", "MCTS의 직전 탐색, 예상 점수")} ${match.thought.score.toFixed(2)}`
+                            ? `${t("last MCTS search, expected score", "MCTS의 직전 search, 예상 점수")} ${match.thought.score.toFixed(2)}`
                             : t("MCTS has not moved yet", "MCTS가 아직 두지 않았다")}
                     </p>
                     <Board game={game} cells={match.thought?.cells ?? game.start()} shade={match.thought?.share}
@@ -277,7 +277,7 @@ export const PlayNetwork = ({weights, hidden, cPuct}: {weights: number[]; hidden
                 <Choice active={human === 1} onClick={() => restart(1)}>{t("you start", "내가 먼저")}</Choice>
                 <Choice active={human === -1} onClick={() => restart(-1)}>{t("network starts", "신경망이 먼저")}</Choice>
                 <Choice active={!withSearch} onClick={() => setWithSearch(false)}>{t("network only", "신경망만")}</Choice>
-                <Choice active={withSearch} onClick={() => setWithSearch(true)}>{t("network + search", "신경망 + 탐색")}</Choice>
+                <Choice active={withSearch} onClick={() => setWithSearch(true)}>{t("network + search", "신경망 + search")}</Choice>
             </div>
             <Board game={game} cells={cells} shade={shade} notes={shade.map((q) => (q === null ? null : percent(q)))}
                    onPlay={result === null ? (a) => setCells(reply(game.play(cells, a))) : undefined}/>
@@ -289,17 +289,17 @@ export const PlayNetwork = ({weights, hidden, cPuct}: {weights: number[]; hidden
     )
 }
 
-// --- 학습한 동역학 -------------------------------------------------------------------
+// --- 학습한 dynamics -------------------------------------------------------------------
 
-const FAN = 20                    // 엔진이 내보내는 open-loop 예측 하나의 길이
+const OPEN_LOOP_STEPS = 20                    // 엔진이 내보내는 open-loop 예측 하나의 길이
 const STEP = 0.1                  // 결정 하나의 시간(s). 기본 repeat = 2일 때
 
 // 왼쪽은 방금 끝난 episode, 오른쪽은 실제 각도와 신경망마다의 예측.
 export const DynamicsScene = ({arrays, seconds = STEP}: {arrays: Record<string, number[]>; seconds?: number}) => {
     const t = useTr()
-    const {angles, fans, poses} = arrays
-    const starts = Math.floor((angles.length - 1) / FAN)
-    const members = fans.length / (starts * (FAN + 1))
+    const {angles, predicted, poses} = arrays
+    const starts = Math.floor((angles.length - 1) / OPEN_LOOP_STEPS)
+    const members = predicted.length / (starts * (OPEN_LOOP_STEPS + 1))
     const low = Math.min(...angles) - 1.5
     const high = Math.max(...angles) + 1.5
     const n = angles.length - 1
@@ -312,20 +312,20 @@ export const DynamicsScene = ({arrays, seconds = STEP}: {arrays: Record<string, 
         <div className="grid grid-cols-[2fr_3fr] items-center gap-2">
             <PendulumScene poses={poses}/>
             <svg viewBox="0 0 356 214" className="w-full h-auto block" role="img" aria-label="predicted and real angle">
-                <clipPath id="fan-area"><rect x="34" y="8" width="316" height="176"/></clipPath>
+                <clipPath id="plot-area"><rect x="34" y="8" width="316" height="176"/></clipPath>
                 <rect x="34" y="8" width="316" height="176" fill="none" stroke="var(--border)"/>
                 {turns.map((k) => <line key={k} x1="34" x2="350" y1={Y(k * 2 * Math.PI)} y2={Y(k * 2 * Math.PI)}
                                         stroke="var(--muted)" strokeDasharray="2 4"/>)}
                 {turns.length <= 6 && turns.map((k) => <text key={k} x="30" y={Y(k * 2 * Math.PI) + 4} textAnchor="end"
                                                               fontSize="10" fill="var(--muted)">{t("up", "위")}</text>)}
-                <g clipPath="url(#fan-area)" fill="none">
+                <g clipPath="url(#plot-area)" fill="none">
                     {Array.from({length: starts * members}, (_, i) => (
-                        <polyline key={i} points={line(fans.slice(i * (FAN + 1), (i + 1) * (FAN + 1)), Math.floor(i / members) * FAN)}
+                        <polyline key={i} points={line(predicted.slice(i * (OPEN_LOOP_STEPS + 1), (i + 1) * (OPEN_LOOP_STEPS + 1)), Math.floor(i / members) * OPEN_LOOP_STEPS)}
                                   stroke="#f59e0b" strokeWidth="1.3" opacity="0.8"/>
                     ))}
                     <polyline points={line(angles, 0)} stroke="var(--accent)" strokeWidth="2.4"/>
                     {Array.from({length: starts}, (_, i) => (
-                        <circle key={i} cx={X(i * FAN)} cy={Y(angles[i * FAN])} r="3.5" fill="var(--text)"/>
+                        <circle key={i} cx={X(i * OPEN_LOOP_STEPS)} cy={Y(angles[i * OPEN_LOOP_STEPS])} r="3.5" fill="var(--text)"/>
                     ))}
                 </g>
                 {[0, 0.25, 0.5, 0.75, 1].map((f) => (
@@ -358,10 +358,10 @@ const Screen = ({pixels, x, color}: {pixels: number[]; x: number; color: string}
 )
 
 // 실제 episode와, 처음 두 장만 보고 행동만 받으며 이어 간 모델의 예측을 나란히 재생한다.
-export const DreamScene = ({arrays}: {arrays: Record<string, number[]>}) => {
+export const OpenLoopScene = ({arrays}: {arrays: Record<string, number[]>}) => {
     const t = useTr()
     // 두 기록이 같은 episode의 것이도록 한 배열로 묶어 재생한다.
-    const record = useMemo(() => ({real: arrays.real, dream: arrays.dream, reward: arrays.reward}), [arrays])
+    const record = useMemo(() => ({real: arrays.real, predicted: arrays.predicted, reward: arrays.reward}), [arrays])
     const {current, index} = usePlayback(record, (r) => images(r.real), 4)
     const at = (r: number[]) => r.slice(index * PIXELS, (index + 1) * PIXELS)
     const reward = current.reward[index]
@@ -369,10 +369,10 @@ export const DreamScene = ({arrays}: {arrays: Record<string, number[]>}) => {
         <svg viewBox="0 0 400 214" className="w-full h-auto block" role="img" aria-label="real and imagined images">
             <text x="115" y="16" textAnchor="middle" fontSize="12" fill="var(--text)">{t("real", "실제")}</text>
             <text x="285" y="16" textAnchor="middle" fontSize="12" fill="var(--text)">
-                {index < CONTEXT ? t("model, sees the image", "모델, 화면을 봄") : t("model, blind", "모델, 화면 없이 예측")}
+                {index < CONTEXT ? t("model, posterior", "모델, posterior") : t("model, open-loop prediction", "모델, open-loop prediction")}
             </text>
             <Screen pixels={at(current.real)} x={50} color="var(--accent)"/>
-            <Screen pixels={at(current.dream)} x={220} color="#f59e0b"/>
+            <Screen pixels={at(current.predicted)} x={220} color="#f59e0b"/>
             <text x="200" y="204" textAnchor="middle" fontSize="12"
                   fill={reward > 0 ? "#22c55e" : reward < 0 ? "#f43f5e" : "var(--muted)"}>
                 {reward > 0 ? t("caught", "받음") : reward < 0 ? t("missed", "놓침") : `${index} / ${images(current.real) - 1}`}

@@ -65,21 +65,21 @@ const SarsaPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        정책의 action value도 Bellman 방정식을 만족한다. 이때 다음 행동은 같은 정책에서 나온다. transition과 다음 행동을 모두
-                        표본으로 바꾸면 Sarsa의 갱신식이 된다.
+                        정책의 action value도 Bellman equation을 만족한다. 이때 다음 행동은 같은 정책에서 나온다. Transition과 다음 행동을 모두
+                        sample로 바꾸면 Sarsa의 갱신식이 된다.
                     </p>
                     <BlockMath math="Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha\big[\,R_{t+1} + \gamma\, Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\,\big]"/>
                     <Terms items={[
                         ["Q(S_t, A_t)", "시각 t에 한 행동의 표 값"],
                         ["R_{t+1}, S_{t+1}", "관측한 보상과 다음 상태"],
-                        ["Q(S_{t+1}, A_{t+1})", <><strong>새로 추가된 항</strong>. agent가 실제로 다음에 할 행동의 value. 다음 상태가 종료 상태이면 0이다</>],
+                        ["Q(S_{t+1}, A_{t+1})", <><strong>새로 추가된 항</strong>. agent가 실제로 다음에 할 행동의 value. 다음 상태가 terminal state이면 0이다</>],
                         ["\\alpha", "step size"],
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <p>
-                        이름은 갱신 한 번에 쓰는 데이터 <InlineMath math="S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1}"/>의 머리글자다. target이
+                        이름은 갱신 한 번에 쓰는 데이터 <InlineMath math="S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1}"/>의 머리글자다. Target이
                         행동하는 정책을 그대로 따르므로 Sarsa는 <strong>on-policy</strong>다. 정책을 고정하면 상태-행동 쌍에 대한 TD(0)와
-                        같다. control에서는 <InlineMath math="Q"/>와 함께 정책이 바뀌므로 target도 움직인다.
+                        같다. Control에서는 <InlineMath math="Q"/>와 함께 정책이 바뀌므로 target도 움직인다.
                     </p>
                 </>}
             />
@@ -111,7 +111,7 @@ const SarsaPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        <InlineMath math="A_{t+1}"/>을 뽑으면서 생기는 잡음은 피할 수 있다. 우리 정책의 확률은 우리가 알기 때문이다.
+                        <InlineMath math="A_{t+1}"/>을 뽑으면서 생기는 noise는 피할 수 있다. 우리 정책의 확률은 우리가 알기 때문이다.
                         Expected Sarsa(van Seijen et al., 2009)는 평균을 쓴다.
                     </p>
                     <BlockMath math="Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha\Big[R_{t+1} + \gamma \sum_{a} \pi(a \mid S_{t+1})\, Q(S_{t+1}, a) - Q(S_t, A_t)\Big]"/>
@@ -123,8 +123,8 @@ const SarsaPage = () => {
                         ["\\alpha, \\gamma", "step size와 discount factor"],
                     ]}/>
                     <p>
-                        target의 평균은 Sarsa와 같고 분산은 더 크지 않다(아래 증명). 환경이 결정적이면 target에 무작위성이 남지 않으므로{" "}
-                        <InlineMath math="\alpha = 1"/>도 쓸 수 있다. Sarsa는 자기 exploration이 만든 잡음을 평균 내야 해서 step size가 작아야
+                        target의 평균은 Sarsa와 같고 분산은 더 크지 않다(아래 증명). 환경이 deterministic하면 target에 무작위성이 남지 않으므로{" "}
+                        <InlineMath math="\alpha = 1"/>도 쓸 수 있다. Sarsa는 자기 exploration이 만든 noise를 평균 내야 해서 step size가 작아야
                         한다.
                     </p>
                     <p>
@@ -180,7 +180,7 @@ const SarsaPage = () => {
                     </table>
                     <p>
                         모두 <em>exploration하는 동안</em>의 return이다. 배운 greedy 정책을 exploration 없이 실행하면 Q-learning이 13걸음으로 가장 짧다.
-                        Expected Sarsa는 15걸음, Sarsa는 대개 17걸음이다. on-policy 방법은 exploration을 계속하는 동안 어떻게 행동하는 것이 좋은지를
+                        Expected Sarsa는 15걸음, Sarsa는 대개 17걸음이다. On-policy 방법은 exploration을 계속하는 동안 어떻게 행동하는 것이 좋은지를
                         배운다. 실제 로봇에서 바로 학습할 때는 이쪽이 필요한 답일 수 있다.
                     </p>
                 </>}
@@ -242,9 +242,9 @@ const SarsaPage = () => {
                 </ol>}
                 ko={<ol>
                     <li>갱신하기 전에 다음 행동을 고른다. Sarsa의 target에 필요하다.</li>
-                    <li>다음 상태의 값을 구한다. 종료 상태라면 0이다.</li>
+                    <li>다음 상태의 값을 구한다. Terminal state라면 0이다.</li>
                     <li>표의 값을 target 쪽으로 옮긴다.</li>
-                    <li>target에 쓴 바로 그 <InlineMath math="a'"/>를 실행한다. 루프 처음에서 행동을 다시 뽑는 실수가 흔하다. 그래도 코드는
+                    <li>Target에 쓴 바로 그 <InlineMath math="a'"/>를 실행한다. 루프 처음에서 행동을 다시 뽑는 실수가 흔하다. 그래도 코드는
                         돌아가지만, target에 들어간 행동과 실제로 한 행동이 달라진다.</li>
                 </ol>}
             />
@@ -306,7 +306,7 @@ const SarsaPage = () => {
                         <p>
                             따라서 <InlineMath math="\mathbb{E}[X] = \mathbb{E}[Y]"/>이고 편향도 같다.
                         </p>
-                        <p><strong>2단계.</strong> 전체 분산의 법칙으로 <InlineMath math="X"/>의 분산을 나눈다.</p>
+                        <p><strong>2단계.</strong> Law of total variance로 <InlineMath math="X"/>의 분산을 나눈다.</p>
                         <BlockMath math="\operatorname{Var}(X) = \operatorname{Var}(Y) + \gamma^2\, \mathbb{E}\big[\operatorname{Var}\big(Q(S', A') \mid S'\big)\big] \;\ge\; \operatorname{Var}(Y)"/>
                         <Terms items={[
                             ["\\operatorname{Var}(Y)", "환경 때문에 생기는 분산"],
@@ -343,7 +343,7 @@ const SarsaPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        agent 20개씩 세 그룹이 같은 설정으로 동시에 학습한다. 그래프는 exploration하는 동안의 return을 그룹별로 평균한 것이다.
+                        Agent 20개씩 세 그룹이 같은 설정으로 동시에 학습한다. 그래프는 exploration하는 동안의 return을 그룹별로 평균한 것이다.
                         지도에는 그룹마다 첫 agent의 greedy 경로를 그렸고, 칸의 색은 그 가운데 Sarsa agent의 value다. 세 방법 모두 갱신하기
                         전에 다음 행동을 고르므로 target만 다르다.
                     </p>
@@ -352,7 +352,7 @@ const SarsaPage = () => {
                         <li><code>epsilon</code>을 0.3으로 올리면 Q-learning과 나머지의 차이가 벌어진다. 이 step size에서는 Sarsa의 value가 계속
                             흔들려서 경로가 자주 고리 모양으로 갇힌다.</li>
                         <li><code>decay</code>를 켜면 <code>epsilon</code>을 episode 번호로 나눈다. 이때는 Expected Sarsa도 절벽 옆을 지나는
-                            13걸음 경로를 배운다. Sarsa의 경로는 15걸음까지 줄어든다. exploration이 거의 남지 않아 더 짧은
+                            13걸음 경로를 배운다. Sarsa의 경로는 15걸음까지 줄어든다. Exploration이 거의 남지 않아 더 짧은
                             길을 다시 시도하지 않으므로, 다섯 번 모두 5,000 episode를 돌려도 13걸음에는 이르지 못했다.</li>
                     </ul>
                 </>}

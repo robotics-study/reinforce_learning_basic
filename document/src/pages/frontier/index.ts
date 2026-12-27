@@ -32,9 +32,9 @@ const section: ISection = {
             section: "frontier",
             blurb: {
                 en: "Exploration when the reward is almost always zero. A network trained to imitate a fixed random " +
-                    "network makes large errors in unfamiliar states, and the error is paid as a bonus.",
+                    "network makes large errors in unfamiliar states, and this error is the bonus.",
                 ko: "보상이 거의 항상 0인 과제의 exploration. 고정된 무작위 신경망을 흉내 내도록 학습한 신경망은 낯선 상태에서 " +
-                    "크게 틀리고, 그 오차를 보너스로 준다.",
+                    "크게 틀리고, 그 오차를 bonus로 준다.",
             },
             contents: lazy(() => import("./rnd")),
             sections: [
@@ -76,7 +76,7 @@ const section: ISection = {
             sections: [
                 {en: "A Reward Model from Comparisons", ko: "비교 데이터로 학습하는 reward model"},
                 {en: "The KL-Regularized Objective", ko: "KL-regularized objective"},
-                {en: "PPO on Token Sequences", ko: "토큰열에 적용한 PPO"},
+                {en: "PPO on Token Sequences", ko: "Token sequence에 적용한 PPO"},
                 {en: "Reward Over-Optimization", ko: "Reward over-optimization"},
                 ...TAIL,
             ],
@@ -88,7 +88,7 @@ const section: ISection = {
             blurb: {
                 en: "Preference learning without a reward model or sampling. The closed-form optimum of the RLHF " +
                     "objective turns the comparisons into a classification loss on the policy.",
-                ko: "reward model 없이 preference를 배우는 방법. RLHF objective의 최적해를 식으로 풀어, 비교 데이터를 정책에 대한 " +
+                ko: "Reward model 없이 preference를 배우는 방법. RLHF objective의 최적해를 식으로 풀어, 비교 데이터를 정책에 대한 " +
                     "분류 손실로 바꾼다.",
             },
             contents: lazy(() => import("./dpo")),

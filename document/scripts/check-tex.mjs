@@ -17,11 +17,15 @@ for (const f of files) {
     const c = t[i]; if (c === '\n') line++;
     if (c !== '"' && c !== '`') { i++; continue; }
     const attr = t.slice(Math.max(0, i - 5), i) === 'math=';
+    const rawTag = t.slice(Math.max(0, i - 10), i) === 'String.raw';
     const sl = line; let s = ''; i++;
     while (i < t.length && t[i] !== c) { if (t[i] === B) { s += t[i] + t[i+1]; i += 2; } else { if (t[i]==='\n') line++; s += t[i++]; } }
     i++;
-    if (!s.includes(B)) continue;
-    const runtime = attr ? s : jsUnescape(s);
+    // 줄바꿈 이스케이프뿐인 문자열은 수식이 아니다.
+    if (!s.replaceAll(B + 'n', '').includes(B)) continue;
+    // 끼워 넣는 값은 여기서 알 수 없으므로 문자 하나로 바꿔 나머지 수식을 검사한다.
+    const filled = c === '`' ? s.replace(/\$\{[^}]*\}/g, '{x}') : s;
+    const runtime = attr || rawTag ? filled : jsUnescape(filled);
     found.push({f, line: sl, raw: s, runtime, attr});
   }
 }

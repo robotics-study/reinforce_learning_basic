@@ -9,7 +9,7 @@ import {SceneProps} from "./TrainingLab"
 
 const FAILED = "#f43f5e"
 
-// 길이가 제각각인 궤적을 하나로 이은 배열을 다시 나눈다.
+// 길이가 제각각인 trajectory를 하나로 이은 배열을 다시 나눈다.
 const unpack = (flat: number[], lengths: number[]): number[][] => {
     let at = 0
     return lengths.map((n) => flat.slice(at, at += n))
@@ -35,7 +35,7 @@ const testTrails = (arrays: Record<string, number[]>): Trail[] =>
         points, color: arrays.success[i] ? "var(--accent)" : FAILED, opacity: 0.75,
     }))
 
-// Behavior cloning과 DAgger: 방금 데이터에 더한 주행과 시험 주행.
+// Behavior cloning과 DAgger: 방금 데이터에 더한 trajectory와 evaluation rollout.
 export const ImitationScene = ({frame}: SceneProps) => {
     const t = useTr()
     return (
@@ -44,16 +44,16 @@ export const ImitationScene = ({frame}: SceneProps) => {
                 {points: frame.arrays.demo, color: "#f59e0b", dashed: true}, ...testTrails(frame.arrays),
             ]}/>
             <Legend items={[
-                {color: "var(--accent)", label: t("test drive that arrived", "도착한 시험 주행")},
+                {color: "var(--accent)", label: t("evaluation rollout that arrived", "도착한 evaluation rollout")},
                 {color: FAILED, label: t("collision or timeout", "충돌 또는 시간 초과")},
-                {color: "#f59e0b", label: t("latest drive added to the data", "방금 데이터에 더한 주행")},
+                {color: "#f59e0b", label: t("latest trajectory added to the data", "방금 데이터에 더한 trajectory")},
             ]}/>
         </div>
     )
 }
 
-// CQL: 고정된 기록과 배운 정책의 시험 주행.
-export const LoggedDrivesScene = ({frame}: SceneProps) => {
+// CQL: 고정된 기록과 배운 정책의 evaluation rollout.
+export const LoggedTrajectoriesScene = ({frame}: SceneProps) => {
     const t = useTr()
     const logged = unpack(frame.arrays.logged, frame.arrays.logged_lengths)
         .slice(0, 40).map((points): Trail => ({points, color: "var(--muted)", opacity: 0.22}))
@@ -61,7 +61,7 @@ export const LoggedDrivesScene = ({frame}: SceneProps) => {
         <div>
             <PointNavScene trails={[...logged, ...testTrails(frame.arrays)]}/>
             <Legend items={[
-                {color: "var(--muted)", faint: true, label: t("logged drives", "기록된 주행")},
+                {color: "var(--muted)", faint: true, label: t("logged trajectories", "기록된 trajectory")},
                 {color: "var(--accent)", label: t("learned policy, arrived", "배운 정책, 도착")},
                 {color: FAILED, label: t("learned policy, failed", "배운 정책, 실패")},
             ]}/>
@@ -123,18 +123,18 @@ const line = (points: number[]): string => Array.from({length: points.length / 2
     (_, i) => `${(points[2 * i] * K).toFixed(1)},${((Pillar.WIDTH - points[2 * i + 1]) * K).toFixed(1)}`).join(" ")
 
 // 속도 명령 묶음을 출발점에서 이어 붙여 위치로 바꾼다.
-const integrate = (chunk: number[]): number[] => {
+const integrate = (sequence: number[]): number[] => {
     const out = [...Pillar.START] as number[]
-    for (let i = 0; i < chunk.length; i += 2) {
-        out.push(out[i] + Pillar.SPEED * chunk[i], out[i + 1] + Pillar.SPEED * chunk[i + 1])
+    for (let i = 0; i < sequence.length; i += 2) {
+        out.push(out[i] + Pillar.SPEED * sequence[i], out[i + 1] + Pillar.SPEED * sequence[i + 1])
     }
     return out
 }
 
-const SAMPLES = 12     // 엔진이 잡음 단계마다 내보내는 표본 수
+const SAMPLES = 12     // 엔진이 noise 단계마다 내보내는 sample 수
 const PANELS = 5
 
-// Diffusion Policy: 시험 주행과, 출발점에서 뽑은 행동 묶음의 잡음이 걷히는 과정.
+// Diffusion Policy: evaluation rollout과, 출발점에서 뽑은 action sequence의 noise가 걷히는 과정.
 export const DenoisingScene = ({frame, params}: SceneProps) => {
     const t = useTr()
     const {trails, lengths, success, demos, demo_lengths: demoLengths, denoise} = frame.arrays
@@ -153,13 +153,13 @@ export const DenoisingScene = ({frame, params}: SceneProps) => {
                 ))}
             </PillarFloor>
             <Legend items={[
-                {color: "var(--muted)", faint: true, label: t("demonstrations", "시범")},
+                {color: "var(--muted)", faint: true, label: t("demonstrations", "demonstration")},
                 {color: "var(--accent)", label: t("policy, arrived", "정책, 도착")},
                 {color: FAILED, label: t("policy, collision or timeout", "정책, 충돌 또는 시간 초과")},
             ]}/>
             <div className="grid gap-1.5 mt-3" style={{gridTemplateColumns: `repeat(${Math.max(3, shown.length)}, minmax(0, 1fr))`}}>
                 {shown.map((h) => (
-                    <Panel key={h} title={count === 1 ? t("predicted chunk", "예측한 행동 묶음") : `k = ${count - 1 - h}`}>
+                    <Panel key={h} title={count === 1 ? t("predicted action sequence", "예측한 action sequence") : `k = ${count - 1 - h}`}>
                         <PillarFloor label={`denoising step ${h}`}>
                             {Array.from({length: SAMPLES}, (_, s) => {
                                 const at = (h * SAMPLES + s) * size

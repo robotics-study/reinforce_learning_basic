@@ -70,9 +70,9 @@ def test_policy_learns_from_imagined_rewards_alone() -> None:
     assert last > 1.5 * first
 
 
-def test_dream_approaches_reality(train: Train) -> None:
+def test_open_loop_prediction_approaches_reality(train: Train) -> None:
     frames = train("world_model", episodes=60, train_steps=6)
-    error = [f.metrics["dream_error"] for f in frames]
+    error = [f.metrics["open_loop_error"] for f in frames]
     assert np.mean(error[-10:]) < 0.6 * np.mean(error[:10])
     assert frames[-1].metrics["image_loss"] < 0.5 * frames[10].metrics["image_loss"]
 
@@ -81,4 +81,4 @@ def test_ablation_switches_run(train: Train) -> None:
     frames = train(
         "world_model", episodes=3, warmup=1, train_steps=1, stochastic=False, recurrent=False
     )
-    assert len(frames[-1].arrays["dream"]) == 30 * 30
+    assert len(frames[-1].arrays["predicted"]) == 30 * 30

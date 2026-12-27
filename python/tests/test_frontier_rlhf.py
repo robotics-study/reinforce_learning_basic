@@ -27,8 +27,8 @@ def test_kl_penalty_separates_improvement_from_overoptimization(train: Train) ->
     free = train("rlhf", seed=1, iters=60, beta=0.0)
     start = held[0].metrics
     assert abs(start["kl"]) < 1e-9
-    assert held[-1].metrics["true"] > start["true"] + 1.0
+    assert held[-1].metrics["gold"] > start["gold"] + 1.0
     # Without the penalty the learned reward goes higher and the true one collapses.
     assert free[-1].metrics["proxy"] > 2 * held[-1].metrics["proxy"]
-    assert free[-1].metrics["true"] < start["true"] - 2.0
+    assert free[-1].metrics["gold"] < start["gold"] - 2.0
     assert free[-1].metrics["kl"] > 10.0

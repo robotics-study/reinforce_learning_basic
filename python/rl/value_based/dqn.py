@@ -27,7 +27,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
 
     # Value of a policy that never falls, the reference for the learned values.
     fall_only = p.s("reward") == "fall"
-    perfect_q = 0.0 if fall_only or gamma == 1.0 else 1.0 / (1.0 - gamma)
+    no_failure_value = 0.0 if fall_only or gamma == 1.0 else 1.0 / (1.0 - gamma)
 
     obs = scaled(env.reset(rng))
     ret, updates, loss, mean_q = 0.0, 0, 0.0, 0.0
@@ -70,7 +70,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
                 t=step,
                 metrics={
                     "return": ret, "epsilon": epsilon, "loss": loss,
-                    "mean_q": mean_q, "perfect_q": perfect_q,
+                    "mean_q": mean_q, "no_failure_value": no_failure_value,
                 },
                 arrays={"poses": poses},
             )

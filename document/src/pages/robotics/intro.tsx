@@ -7,8 +7,7 @@ const RoboticsIntro = () => {
         <>
             <T
                 en={<p>
-                    The earlier sections used small tasks so that one idea could be seen at a time. Here the same ideas control a
-                    robots with twelve or more motors, whose feet hit and leave the ground many times per second. The robots are simulated in
+                    The earlier sections used small tasks so that one idea could be seen at a time. Here the same ideas control robots with twelve or more motors, whose feet hit and leave the ground many times per second. The robots are simulated in
                     three dimensions while the page is open.
                 </p>}
                 ko={<p>
@@ -26,10 +25,10 @@ const RoboticsIntro = () => {
                     <li><strong>A mistake ends the attempt.</strong> After a fall there is nothing more to learn from that
                         rollout.</li>
                     <li><strong>The reward does not describe the motion.</strong> It says how fast to move, not which leg to lift.
-                        Standing still can be a tempting local optimum.</li>
+                        Standing still can be a local optimum.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>몸통에는 모터가 없다.</strong> 몸통의 위치와 자세를 정하는 자유도 6개는 발로 땅을 밀어야만 움직인다.</li>
+                    <li><strong>몸통에는 모터가 없다.</strong> 몸통의 위치와 자세를 정하는 6 DoF는 발로 땅을 밀어야만 움직인다.</li>
                     <li><strong>접촉이 바뀐다.</strong> 발이 닿거나 떨어질 때마다 운동 방정식이 달라진다. 그래서 정책을 조금만 바꿔도
                         rollout의 결과가 완전히 달라질 수 있다.</li>
                     <li><strong>실수하면 거기서 끝난다.</strong> 넘어진 뒤에는 그 rollout에서 더 배울 것이 없다.</li>
@@ -62,7 +61,7 @@ const RoboticsIntro = () => {
                     differences between simulation and hardware.
                 </p>}
                 ko={<p>
-                    <Link to="/algo/go2_walk">ARS로 배우는 Go2 보행</Link>에서는 작은 선형 정책과 무작위 탐색을 쓴다. 사족보행 로봇이
+                    <Link to="/algo/go2_walk">ARS로 배우는 Go2 보행</Link>에서는 작은 선형 정책과 random search를 쓴다. 사족보행 로봇이
                     평지를 걷는 데에는 이것으로 충분하고 브라우저에서도 돌아간다. 휴머노이드는 훨씬 쉽게 넘어진다.{" "}
                     <Link to="/algo/g1_walk">PPO로 배운 G1 휴머노이드 보행</Link>에서는 신경망과 시뮬레이션 로봇 수백 대,{" "}
                     <Link to="/algo/ppo">PPO</Link>를 쓴다. 연구에서도 보통 이렇게 한다. 실제 로봇에 올릴 때는 시뮬레이션과 다른 점을 견디도록{" "}

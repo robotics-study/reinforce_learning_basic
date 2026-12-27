@@ -14,6 +14,7 @@ from rl.offline.common import (
     JUNCTION,
     ROUTES,
     ROUTES_WITH_SHORTCUT,
+    behaviour_episodes,
     crossing_walks,
     decayed,
     discounted_success,
@@ -26,7 +27,6 @@ from rl.offline.common import (
     rollout,
     steer,
     transitions,
-    wander,
 )
 
 
@@ -62,8 +62,8 @@ def test_nearest_heading() -> None:
     assert nearest_heading((-0.1, 1.0)) == 2
 
 
-def test_logged_drives_become_transitions_with_a_sparse_reward() -> None:
-    data = wander(Rng(1), 0.1, 30)
+def test_logged_trajectories_become_transitions_with_a_sparse_reward() -> None:
+    data = behaviour_episodes(Rng(1), 0.1, 30)
     successes = sum(ep.success for ep in data)
     assert 0 < successes < 30
     buffer = transitions(data)

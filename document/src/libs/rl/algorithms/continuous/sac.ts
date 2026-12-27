@@ -15,7 +15,7 @@ const LOG_STD_MAX = 2
 const makeEnv = (name: string): ControlEnv => (name === "pointnav" ? new PointNav() : new Pendulum())
 
 // The robot trains from anywhere on the floor and is evaluated from the lower left. From the
-// lower left alone it hardly ever meets the goal by chance, and it settles for waiting in
+// lower left alone it hardly ever meets the goal by chance, and it learns to wait in
 // front of the gap between the obstacles.
 function trainingStart(env: ControlEnv, rng: Rng): number[] {
     if (!(env instanceof PointNav)) return env.reset(rng)
@@ -71,9 +71,9 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         if (env instanceof Pendulum) arrays.policy = pendulumMap(meanPolicy)
         else {
             // Sampled actions from one start show how much randomness the policy kept.
-            const fans = Array.from({length: 6}, () => new PointNav())
+            const sampleEnvs = Array.from({length: 6}, () => new PointNav())
             const sampled: Policy = (o) => noGrad(() => sampleAction(actor, o, evalRng).act)
-            rollout(fans, fans.map((e) => e.resetTo(1, 1)), sampled)
+            rollout(sampleEnvs, sampleEnvs.map((e) => e.resetTo(1, 1)), sampled)
                 .forEach((r, k) => { arrays[`sample${k}`] = r.poses })
             runs.forEach((r, k) => { arrays[`mean${k}`] = r.poses })
         }

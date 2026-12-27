@@ -5,7 +5,7 @@ import {MLP} from "../../nn/layers"
 import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
 import {
-    clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, sum, TinyLM, TokenBatch, Tokens, trueScore, WORDS,
+    clone, corpusSentence, fitCorpus, generate, padded, preferencePairs, sum, TinyLM, TokenBatch, Tokens, goldScore, WORDS,
 } from "./common"
 import {clippedObjective, standardized} from "../../nn/objectives"
 
@@ -30,7 +30,7 @@ export class RewardModel {
         this.net = new MLP([WORDS.length, hidden, 1], rng)
     }
 
-    // Minimize -log sigmoid(r(preferred) - r(rejected)); return the training accuracy.
+    // Minimize -log sigmoid(r(preferred) - r(dispreferred)); return the training accuracy.
     fit(pairs: Array<[Tokens, Tokens]>, steps: number, lr: number): number {
         const good = wordCounts(pairs.map((p) => p[0]))
         const bad = wordCounts(pairs.map((p) => p[1]))
@@ -79,17 +79,17 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         yield {
             t: it,
             metrics: {
-                proxy: sum(scores) / n, true: sum(outs.map(trueScore)) / n,
+                proxy: sum(scores) / n, gold: sum(outs.map(goldScore)) / n,
                 kl: sum(logRatio) / n, rm_accuracy: accuracy,
             },
             arrays: {
                 strings: padded(outs.slice(0, SHOWN), maxNew),
                 proxy_scores: scores.slice(0, SHOWN),
-                true_scores: outs.slice(0, SHOWN).map(trueScore),
+                gold_scores: outs.slice(0, SHOWN).map(goldScore),
             },
         }
 
-        // The reward model speaks once, at the last token. The KL penalty is paid per token.
+        // The reward model gives one score, at the last token. The KL penalty is per token.
         const rewards = data.last.map((last, k) => -beta * logRatio[k] + (last ? scores[data.owner[k]] : 0))
         const values = critic.predict(data.contexts).data
         const following = data.last.map((last, k) => (last ? 0 : values[k + 1]))

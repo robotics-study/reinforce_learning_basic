@@ -26,8 +26,8 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             a = epsilon_greedy([x + y for x, y in zip(qa[s], qb[s], strict=True)], epsilon, rng)
             s2, r, terminated = world.step(a, rng)
 
-            # Double Q-learning flips a coin for the table to update. That table picks the
-            # next action and the other one scores it, so one lucky estimate cannot do both.
+            # Double Q-learning updates each table with probability 1/2. That table picks the
+            # next action and the other one scores it, so one overestimated value cannot do both.
             upd, other = (qa, qb) if not double or rng.uniform() < 0.5 else (qb, qa)
             bootstrap = 0.0 if terminated else other[s2][argmax(upd[s2])]
             upd[s][a] += alpha * (r + gamma * bootstrap - upd[s][a])

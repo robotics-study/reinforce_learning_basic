@@ -83,7 +83,7 @@ const DdpgPage = () => {
                     <Terms items={[
                         ["J(\\theta)", "정책이 얻는 discounted return의 기댓값"],
                         ["p_0(s)", "초기 상태의 확률밀도"],
-                        ["V^{\\mu}, Q^{\\mu}", "이 정책을 따를 때의 실제 가치"],
+                        ["V^{\\mu}, Q^{\\mu}", "이 정책을 따를 때의 true value"],
                         ["\\mu_\\theta(s)", <><strong>새로 추가된 항</strong>. 상태 s에서 무작위성 없이 고르는 행동</>],
                         ["\\theta", "정책의 가중치"],
                         ["\\rho^{\\mu}(s)", <>discount를 적용한 방문 밀도. t번째 스텝에 s에 있을 밀도에 <InlineMath math="\gamma^t"/>을 곱해 모든 t에 대해 더한 값</>],
@@ -93,11 +93,11 @@ const DdpgPage = () => {
                     <p>
                         <InlineMath math="\theta"/>를 바꾸면 행동이 바뀌고, 그 때문에 나중에 방문하는 상태도 바뀐다. 그런데 이 식에는{" "}
                         <InlineMath math="\rho^\mu"/>의 미분이 없다. 방문하는 상태가 바뀌는 효과는 <InlineMath math="Q^\mu"/>에 이미 들어
-                        있기 때문이다. 아래 유도에서 확인할 수 있다. stochastic policy의 기울기와 비교하면 행동에 대한 평균도,{" "}
+                        있기 때문이다. 아래 유도에서 확인할 수 있다. Stochastic policy의 기울기와 비교하면 행동에 대한 평균도,{" "}
                         <InlineMath math="\log \pi"/>도 나오지 않는다.
                     </p>
                     <p>
-                        이 정리에는 조건이 있다. 상태 공간이 콤팩트하고, transition <em>density</em> <InlineMath math="p(s' \mid s, a)"/>와 보상,
+                        이 정리에는 조건이 있다. 상태 공간이 compact하고, transition <em>density</em> <InlineMath math="p(s' \mid s, a)"/>와 보상,
                         정책, 그리고 이들의 일차 미분이 연속이어야 한다. 밀도와 보상, 그리고 행동에 대한 이들의 미분은 유계여야 한다. 진자의
                         운동은 deterministic해서 transition density가 없고, ReLU 신경망에는 꺾이는 점이 있다. 정리는 이 방법이 왜 나왔는지를 설명해 주지만,
                         엄밀히 말하면 이 데모에 그대로 적용되지는 않는다.
@@ -159,7 +159,7 @@ const DdpgPage = () => {
                             ["r(s, a)", "보상의 기댓값"],
                             ["p(s' \\mid s, a)", "transition density"],
                             ["\\gamma", "discount factor"],
-                            ["V^\\mu, Q^\\mu", "이 정책의 가치"],
+                            ["V^\\mu, Q^\\mu", "이 정책의 value"],
                             ["g(s)", "s에서 하는 행동만 바꿨을 때의 효과"],
                         ]}/>
                         <p>
@@ -213,7 +213,7 @@ const DdpgPage = () => {
                         gradient of <InlineMath math="J"/>.
                     </p>
                     <p>
-                        DQN copies the weights to the target network once in a while. DDPG moves the targets a little at every
+                        DQN copies the weights to the target network periodically. DDPG moves the targets a little at every
                         update:
                     </p>
                     <BlockMath math="w' \leftarrow \tau\, w + (1 - \tau)\, w', \qquad \theta' \leftarrow \tau\, \theta + (1 - \tau)\, \theta'"/>
@@ -223,7 +223,7 @@ const DdpgPage = () => {
                         ["w', \\theta'", "target weights, an exponential average of the trained ones"],
                     ]}/>
                     <p>
-                        The average reaches back about <InlineMath math="1/\tau"/> updates. The target then has no jumps, but it lags.
+                        The average has a time constant of about <InlineMath math="1/\tau"/> updates. The target then has no jumps, but it lags.
                         A small <InlineMath math="\tau"/> slows learning, because reward information travels through the target
                         network. With <InlineMath math="\tau = 1"/> the targets are the trained networks themselves.
                     </p>
@@ -244,10 +244,10 @@ const DdpgPage = () => {
                         ["L(w), L(\\theta)", "critic과 actor의 손실"],
                     ]}/>
                     <p>
-                        <InlineMath math="L(\theta)"/>를 연쇄법칙으로 미분하면 정리에 나온{" "}
+                        <InlineMath math="L(\theta)"/>를 chain rule로 미분하면 정리에 나온{" "}
                         <InlineMath math="\nabla_\theta \mu_\theta(s)\, \nabla_a Q_w(s, a)"/>에 음의 부호가 붙은 식이 된다. 다만 정리와
                         다른 점이 둘 있다. 기울기를 <InlineMath math="Q^\mu"/>가 아니라 <InlineMath math="Q_w"/>에서 얻는다. 또 상태를
-                        buffer에서 뽑으므로, 그 분포는 <InlineMath math="\rho^\mu"/>가 아니라 잡음을 섞어 행동하던 예전 정책들의 분포다. 쓸
+                        buffer에서 뽑으므로, 그 분포는 <InlineMath math="\rho^\mu"/>가 아니라 noise를 섞어 행동하던 예전 정책들의 분포다. 쓸
                         만한 방향이기는 하지만 <InlineMath math="J"/>의 unbiased 기울기는 아니다.
                     </p>
                     <p>
@@ -257,10 +257,10 @@ const DdpgPage = () => {
                     <Terms items={[
                         ["\\tau", <><strong>새로 추가된 항</strong>. 갱신할 때마다 섞는 비율. 0과 1 사이의 값이다</>],
                         ["w, \\theta", "학습하는 가중치"],
-                        ["w', \\theta'", "target의 가중치. 학습하는 가중치의 지수 이동 평균이다"],
+                        ["w', \\theta'", "target의 가중치. 학습하는 가중치의 exponential moving average다"],
                     ]}/>
                     <p>
-                        이 평균에는 최근 <InlineMath math="1/\tau"/>번 정도의 갱신이 반영된다. target이 갑자기 튀지 않는 대신 뒤처진다.
+                        이 평균에는 최근 <InlineMath math="1/\tau"/>번 정도의 갱신이 반영된다. Target이 갑자기 튀지 않는 대신 뒤처진다.
                         보상 정보는 target network를 거쳐 퍼지므로 <InlineMath math="\tau"/>가 작으면 학습이 느려진다.{" "}
                         <InlineMath math="\tau = 1"/>이면 학습하는 신경망을 그대로 target으로 쓰는 것과 같다.
                     </p>
@@ -271,7 +271,7 @@ const DdpgPage = () => {
             <T
                 en={<>
                     <p>
-                        A deterministic policy never tries anything else. DDPG explores by adding noise to the action during
+                        A deterministic policy always takes the same action in a given state. DDPG explores by adding noise to the action during
                         training. This is allowed because the critic is learned off-policy: the target uses{" "}
                         <InlineMath math="\mu_{\theta'}(s')"/>, whatever the action in the buffer was. The paper used
                         Ornstein-Uhlenbeck noise, whose consecutive values are correlated:
@@ -293,22 +293,22 @@ const DdpgPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        deterministic policy는 스스로 다른 행동을 해 보지 않는다. 그래서 DDPG는 학습하는 동안 행동에 잡음을 더해 exploration을 한다. critic을
-                        off-policy로 배우기 때문에 이렇게 해도 된다. buffer에 든 행동이 무엇이든 target에는{" "}
-                        <InlineMath math="\mu_{\theta'}(s')"/>를 쓴다. 논문은 이웃한 값끼리 상관이 있는 Ornstein-Uhlenbeck 잡음을 썼다.
+                        Deterministic policy는 스스로 다른 행동을 해 보지 않는다. 그래서 DDPG는 학습하는 동안 행동에 noise를 더해 exploration을 한다. Critic을
+                        off-policy로 배우기 때문에 이렇게 해도 된다. Buffer에 든 행동이 무엇이든 target에는{" "}
+                        <InlineMath math="\mu_{\theta'}(s')"/>를 쓴다. 논문은 이웃한 값끼리 상관이 있는 Ornstein-Uhlenbeck noise를 썼다.
                     </p>
                     <BlockMath math="a_t = \operatorname{clip}\big(\mu_\theta(s_t) + n_t,\, -1,\, 1\big), \qquad n_t = (1 - \kappa)\, n_{t-1} + c\,\varepsilon_t"/>
                     <Terms items={[
                         ["a_t", "환경에 보내는 행동. [-1, 1]로 맞춘 값이다"],
-                        ["n_t", <><strong>새로 추가된 항</strong>. exploration noise. episode를 시작할 때 0으로 되돌린다</>],
+                        ["n_t", <><strong>새로 추가된 항</strong>. exploration noise. Episode를 시작할 때 0으로 되돌린다</>],
                         ["\\kappa", "스텝마다 0으로 되돌아가는 비율. 논문처럼 0.15를 쓴다"],
                         ["\\varepsilon_t", "서로 독립인 표준정규 난수"],
-                        ["c", <>잡음이 한 스텝에 변하는 크기. 코드는 <InlineMath math="c = \sigma \sqrt{1 - (1-\kappa)^2}"/>로 두어 장기적인 표준편차가 <InlineMath math="\sigma"/>가 되게 한다</>],
+                        ["c", <>noise가 한 스텝에 변하는 크기. 코드는 <InlineMath math="c = \sigma \sqrt{1 - (1-\kappa)^2}"/>로 두어 장기적인 표준편차가 <InlineMath math="\sigma"/>가 되게 한다</>],
                     ]}/>
                     <p>
-                        <InlineMath math="\kappa = 1"/>이면 서로 독립인 Gaussian 잡음이 된다. 상관이 있는 잡음은 관절을 여러 스텝 동안 같은
+                        <InlineMath math="\kappa = 1"/>이면 서로 독립인 Gaussian noise가 된다. 상관이 있는 noise는 관절을 여러 스텝 동안 같은
                         방향으로 민다. 여기서는 <InlineMath math="1/\kappa \approx 7"/>스텝 정도다. 그래서 방향이 매번 바뀌어 상쇄되는
-                        잡음보다 무거운 기구를 멀리 움직인다. TD3의 저자들은 벤치마크 과제에서 두 잡음을 비교했고, 상관이 있는 쪽이 더
+                        noise보다 무거운 기구를 멀리 움직인다. TD3의 저자들은 벤치마크 과제에서 두 noise를 비교했고, 상관이 있는 쪽이 더
                         낫지는 않았다고 보고했다.
                     </p>
                 </>}
@@ -330,16 +330,16 @@ const DdpgPage = () => {
                         of choosing an action does not grow exponentially with the number of joints.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>수렴이 보장되지 않는다.</strong> 정리는 실제 value를 알 때의 정확한 기울기에 관한 것이다. off-policy
+                    <li><strong>수렴이 보장되지 않는다.</strong> 정리는 실제 value를 알 때의 정확한 기울기에 관한 것이다. Off-policy
                         데이터로 두 신경망이 서로를 기준 삼아 학습하면 성능이 진동하거나 무너질 수 있다.</li>
-                    <li><strong>critic이 overestimation을 일으키는 경향이 있다.</strong> actor는 critic이 지나치게 높게 매긴 행동 쪽으로 움직인다. TD3
+                    <li><strong>Critic이 overestimation을 일으키는 경향이 있다.</strong> Actor는 critic이 지나치게 높게 매긴 행동 쪽으로 움직인다. TD3
                         페이지에서 이 현상을 측정하고 줄인다.</li>
-                    <li><strong>데이터를 아껴 쓴다.</strong> transition 하나를 여러 번 쓸 수 있고, 환경을 한 스텝 진행할 때마다 한 번씩
+                    <li><strong>데이터를 아껴 쓴다.</strong> Transition 하나를 여러 번 쓸 수 있고, 환경을 한 스텝 진행할 때마다 한 번씩
                         갱신한다.</li>
-                    <li><strong>국소 최적화다.</strong> actor는 <InlineMath math="Q_w"/>의 기울기를 따르므로 좋지 않은 극대점에 머무를
+                    <li><strong>Local search다.</strong> Actor는 <InlineMath math="Q_w"/>의 기울기를 따르므로 좋지 않은 local maximum에 머무를
                         수 있다.</li>
                     <li><strong>갱신 한 번의 비용</strong>은 batch 크기가 <InlineMath math="B"/>일 때{" "}
-                        <InlineMath math="O(B\,|w| + B\,|\theta|)"/>다. critic을 한 번 회귀하고, actor를 위해 두 신경망을 순전파와 역전파로
+                        <InlineMath math="O(B\,|w| + B\,|\theta|)"/>다. Critic을 한 번 회귀하고, actor를 위해 두 신경망을 forward pass와 backward pass로
                         한 번씩 지난다. 행동을 고르는 비용이 관절 수에 따라 지수적으로 늘지 않는다.</li>
                 </ul>}
             />
@@ -365,17 +365,16 @@ const DdpgPage = () => {
                     <li>Both networks in the target are target networks. Using the trained actor here is a common slip.</li>
                     <li>Regress the critic on the actions that were taken.</li>
                     <li>Now the action comes from the actor and the critic&apos;s weights stay fixed. The sign is negative because the
-                        optimizer minimizes. An optimizer that also updates <InlineMath math="w"/> here would teach the critic to
-                        report large values.</li>
+                        optimizer minimizes. An optimizer that also updates <InlineMath math="w"/> here would train the critic to output large values.</li>
                     <li>Move both targets by the fraction <InlineMath math="\tau"/>.</li>
                 </ol>}
                 ko={<ol>
-                    <li>현재 actor의 출력에 잡음을 더하고 허용 범위로 자른다. 환경이 실제로 실행한 것은 잘린 행동이므로 buffer에도 그 값을
+                    <li>현재 actor의 출력에 noise를 더하고 허용 범위로 자른다. 환경이 실제로 실행한 것은 잘린 행동이므로 buffer에도 그 값을
                         저장한다.</li>
                     <li>진짜 종료만 기록한다. 진자는 종료하는 일이 없으므로, 200스텝의 시간 제한에 걸렸다고 종료로 표시하면 안 된다.</li>
-                    <li>target에 쓰는 신경망은 둘 다 target network다. 여기에 학습 중인 actor를 넣는 실수가 흔하다.</li>
+                    <li>Target에 쓰는 신경망은 둘 다 target network다. 여기에 학습 중인 actor를 넣는 실수가 흔하다.</li>
                     <li>실제로 한 행동에 대해 critic을 회귀한다.</li>
-                    <li>이번에는 행동이 actor에서 나오고 critic의 가중치는 고정한다. optimizer가 최소화를 하므로 부호가 음수다. 이때{" "}
+                    <li>이번에는 행동이 actor에서 나오고 critic의 가중치는 고정한다. Optimizer가 최소화를 하므로 부호가 음수다. 이때{" "}
                         <InlineMath math="w"/>까지 함께 갱신하면 critic은 무조건 큰 값을 내놓도록 배운다.</li>
                     <li>두 target을 <InlineMath math="\tau"/>의 비율만큼 옮긴다.</li>
                 </ol>}
@@ -401,13 +400,13 @@ const DdpgPage = () => {
                         the solution at the end of the run. With 0.001, the value used in the paper for far longer runs, the critic
                         lags so much that 12,000 steps are not enough. Turning the noise off does little here: all five seeds still
                         learned, because the random warmup and the random starting angles already visit the whole state space. The
-                        two kinds of noise also gave similar curves. Tasks with sparse rewards are less forgiving.
+                        two kinds of noise also gave similar curves. Tasks with sparse rewards are more sensitive to these settings.
                     </p>
                 </>}
                 ko={<>
                     <p>
                         모터가 내는 토크는 최대 2 N·m인데, 진자를 수평으로 들고 있는 데만 5 N·m가 필요하다. 그래서 앞뒤로 흔들어 에너지를
-                        모아야 한다. 보상은 각도, 속도, 토크에 대한 벌점이다. 200스텝마다 잡음을 끄고 정해진 네 상태에서 출발해 actor를
+                        모아야 한다. 보상은 각도, 속도, 토크에 대한 penalty다. 200스텝마다 noise를 끄고 정해진 네 상태에서 출발해 actor를
                         평가한다. 지도는 각도와 각속도에 따라 actor가 내는 토크를 색으로 나타내고, 검은 선은 가장 최근에 진자가 움직인
                         경로다.
                     </p>
@@ -419,8 +418,8 @@ const DdpgPage = () => {
                     <p>
                         <code>tau</code>를 1로 두면 target network가 없는 것과 같다. 이때는 return이 계속 진동했고, 끝까지 진자를 세운 seed가
                         하나도 없었다. 0.001은 논문이 훨씬 긴 학습에 쓴 값이다. 여기서는 critic이 너무 뒤처져서 12,000스텝으로는 모자란다.
-                        반면 잡음은 꺼도 별 차이가 없었다. 다섯 seed 모두 학습에 성공했다. 처음의 무작위 행동과 무작위 출발 각도만으로도 상태
-                        공간 전체를 돌아보기 때문이다. 두 가지 잡음의 학습 곡선도 비슷했다. 보상이 드물게 주어지는 과제에서는 사정이 다르다.
+                        반면 noise는 꺼도 별 차이가 없었다. 다섯 seed 모두 학습에 성공했다. 처음의 무작위 행동과 무작위 출발 각도만으로도 상태
+                        공간 전체를 돌아보기 때문이다. 두 가지 noise의 학습 곡선도 비슷했다. 보상이 드물게 주어지는 과제에서는 사정이 다르다.
                     </p>
                 </>}
             />
@@ -435,7 +434,7 @@ const DdpgPage = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "Return without noise", ko: "잡음 없이 얻은 return"}, yRange: [-180, 0],
+                        title: {en: "Return without noise", ko: "noise 없이 얻은 return"}, yRange: [-180, 0],
                         series: [{metric: "return", label: {en: "return", ko: "return"}}],
                     },
                     {
@@ -459,8 +458,8 @@ const DdpgPage = () => {
                 </p>}
                 ko={<p>
                     평가 코드와 고정한 critic을 통과하는 코드는 <code>common.py</code>와 <code>common.ts</code>에 있고 TD3, SAC와 함께 쓴다.
-                    논문과 다른 점은 다음과 같다. 신경망이 작다(400과 300 대신 32개짜리 두 층). 행동을 critic의 첫 층에 넣는다. batch
-                    normalization과 weight decay를 쓰지 않는다. step size와 <InlineMath math="\tau"/>가 크고,{" "}
+                    논문과 다른 점은 다음과 같다. 신경망이 작다(400과 300 대신 32개짜리 두 layer). 행동을 critic의 첫 layer에 넣는다. Batch
+                    normalization과 weight decay를 쓰지 않는다. Step size와 <InlineMath math="\tau"/>가 크고,{" "}
                     <InlineMath math="\gamma"/>는 0.99 대신 0.98이다.
                 </p>}
             />

@@ -1,4 +1,4 @@
-"""Diffusion Policy (Chi et al., 2023): action chunks sampled by DDPM (Ho et al., 2020)."""
+"""Diffusion Policy (Chi et al., 2023): action sequences sampled by DDPM (Ho et al., 2020)."""
 
 from __future__ import annotations
 
@@ -15,11 +15,13 @@ from rl.nn.optim import Adam
 from rl.nn.tensor import Tensor
 from rl.offline.common import decayed, one_hot, pack, stack
 
-SHOWN = 12  # chunks drawn from the start state for the picture of the denoising steps
+SHOWN = 12  # action sequences drawn from the start state for the picture of the denoising steps
 
 
-def expert_drive(env: Pillar, rng: Rng) -> tuple[list[list[float]], list[list[float]], list[float]]:
-    """One demonstration: a coin decides the side, then waypoint steering with a little noise."""
+def demonstration(
+    env: Pillar, rng: Rng
+) -> tuple[list[list[float]], list[list[float]], list[float]]:
+    """One demonstration: a random side, then waypoint steering with a little noise."""
     y_pass = 5.2 if rng.uniform() < 0.5 else 0.8
     route = [(4.3, y_pass), (5.7, y_pass), env.GOAL]
     obs = [env.reset_to(env.START[0], env.START[1] + rng.uniform(-0.1, 0.1))]
@@ -56,7 +58,7 @@ def gaussians(rows: int, cols: int, rng: Rng) -> np.ndarray:
 def denoise(
     net: MLP, obs: np.ndarray, size: int, alpha_bar: np.ndarray, rng: Rng
 ) -> list[np.ndarray]:
-    """Reverse process. Returns the chunks at every level, pure noise first."""
+    """Reverse process. Returns the action sequences at every level, pure noise first."""
     levels = len(alpha_bar) - 1
     x = gaussians(len(obs), size, rng)
     history = [x]
@@ -64,7 +66,7 @@ def denoise(
         ab, ab_prev = alpha_bar[k], alpha_bar[k - 1]
         alpha = ab / ab_prev
         eps = net.predict(np.concatenate([obs, x, one_hot([k - 1] * len(obs), levels)], axis=1))
-        # Commands lie in [-1, 1], so the estimate of the clean chunk is clipped to that range.
+        # Commands lie in [-1, 1], so the estimate of the clean sequence is clipped too.
         clean = np.clip((x - math.sqrt(1.0 - ab) * eps) / math.sqrt(ab), -1.0, 1.0)
         mean = (
             math.sqrt(ab_prev) * (1.0 - alpha) * clean + math.sqrt(alpha) * (1.0 - ab_prev) * x
@@ -75,22 +77,22 @@ def denoise(
     return history
 
 
-def drive_all(
+def rollout_all(
     predict: Callable[[np.ndarray], np.ndarray], starts: list[float], execute: int
 ) -> tuple[list[list[float]], list[bool]]:
-    """Receding horizon control: predict a chunk, execute its first actions, predict again."""
+    """Receding horizon control: predict a sequence, execute its first actions, repeat."""
     envs = [Pillar() for _ in starts]
     obs = [env.reset_to(env.START[0], y) for env, y in zip(envs, starts, strict=True)]
     points = [env.pose() for env in envs]
     success = [False] * len(envs)
     active = list(range(len(envs)))
     while active:
-        chunks = predict(stack([obs[i] for i in active]))
+        sequences = predict(stack([obs[i] for i in active]))
         still = []
-        for i, chunk in zip(active, chunks, strict=True):
+        for i, sequence in zip(active, sequences, strict=True):
             over = False
             for j in range(execute):
-                out = envs[i].step([float(chunk[2 * j]), float(chunk[2 * j + 1])])
+                out = envs[i].step([float(sequence[2 * j]), float(sequence[2 * j + 1])])
                 obs[i], over = out.obs, out.over
                 points[i] += envs[i].pose()
                 if over:
@@ -110,15 +112,15 @@ def run(ctx: RunContext) -> Iterator[Frame]:
     diffusion = p.s("policy") == "diffusion"
 
     all_obs: list[list[float]] = []
-    all_chunks: list[list[float]] = []
+    all_sequences: list[list[float]] = []
     demos: list[list[float]] = []
     for _ in range(p.i("demos")):
-        obs, actions, driven = expert_drive(env, rng)
-        demos.append(driven)
+        obs, actions, path = demonstration(env, rng)
+        demos.append(path)
         padded = [min(1.0, max(-1.0, v)) for a in actions for v in a] + [0.0] * size
         all_obs += obs
-        all_chunks += [padded[2 * t : 2 * t + size] for t in range(len(obs))]
-    x_obs, x_chunk = stack(all_obs), stack(all_chunks)
+        all_sequences += [padded[2 * t : 2 * t + size] for t in range(len(obs))]
+    x_obs, x_seq = stack(all_obs), stack(all_sequences)
 
     h = p.i("hidden")
     inputs = env.obs_dim + (size + levels if diffusion else 0)
@@ -137,23 +139,23 @@ def run(ctx: RunContext) -> Iterator[Frame]:
 
     for step in range(1, p.i("updates") + 1):
         idx = [rng.integer(len(x_obs)) for _ in range(batch)]
-        obs_b, chunk_b = x_obs[idx], x_chunk[idx]
+        obs_b, seq_b = x_obs[idx], x_seq[idx]
         if diffusion:
             ks = [1 + rng.integer(levels) for _ in range(batch)]
             eps = gaussians(batch, size, rng)
             ab = alpha_bar[ks][:, None]
-            noisy = np.sqrt(ab) * chunk_b + np.sqrt(1.0 - ab) * eps
+            noisy = np.sqrt(ab) * seq_b + np.sqrt(1.0 - ab) * eps
             level = one_hot([k - 1 for k in ks], levels)
             guess, want = net(Tensor(np.concatenate([obs_b, noisy, level], axis=1))), eps
         else:
-            guess, want = net(Tensor(obs_b)), chunk_b
+            guess, want = net(Tensor(obs_b)), seq_b
         loss = guess.sub(Tensor(want)).square().mean()
         opt.lr = decayed(p.f("lr"), step, p.i("updates"))
         opt.step(loss)
         soft_update(smooth.params, net.params, p.f("averaging"))
 
         if step % p.i("eval_every") == 0:
-            points, success = drive_all(predict, starts, execute)
+            points, success = rollout_all(predict, starts, execute)
             trails, lengths = pack(points)
             history = denoise(smooth, here, size, alpha_bar, rng) if diffusion else [predict(here)]
             above = [max(t[1::2]) - 3.0 > 3.0 - min(t[1::2]) for t in points]

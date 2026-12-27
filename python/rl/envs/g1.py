@@ -1,8 +1,8 @@
 """Unitree G1 humanoid on flat ground, simulated by MuJoCo.
 
-The policy moves the 12 leg joints around a stepping rhythm. The waist is held still and the
-arms swing with the rhythm. Observation and action follow the layout of Unitree's own G1
-training code: 47 numbers that a real robot can measure, and 12 joint targets.
+The policy moves the 12 leg joints around a reference stepping motion. The waist is held
+still and the arms swing at the same gait phase. Observation and action follow the layout of
+Unitree's own G1 training code: 47 numbers that a real robot can measure, and 12 joint targets.
 """
 
 from __future__ import annotations
@@ -25,13 +25,13 @@ SUBSTEPS = 5  # simulation steps of 4 ms per control step
 DT = 0.02
 STEP_HZ = 1.25
 SWING = 0.45  # share of the cycle a foot spends in the air
-LIFT = 0.25  # radians of hip and ankle motion in the rhythm; the knee moves twice as far
+LIFT = 0.25  # radians of hip and ankle motion in the reference; the knee moves twice as far
 ACTION_SCALE = 0.25  # radians per unit of action
 SHOULDERS = (15, 22)
 
 
 def swing(phase: float) -> float:
-    """Zero while the foot should stand, a smooth bump to 1 while it should be in the air."""
+    """Zero while the foot should stand, rising smoothly to 1 while it should be in the air."""
     return math.sin(math.pi * phase / SWING) ** 2 if phase < SWING else 0.0
 
 
@@ -56,7 +56,7 @@ class G1:
 
     @property
     def standing(self) -> bool:
-        """Without a command the rhythm stops and the robot stands on both feet."""
+        """Without a command the gait phase stops and the robot stands on both feet."""
         return sum(abs(c) for c in self.command) < 0.05
 
     def push(self, dx: float, dy: float) -> None:
@@ -91,7 +91,7 @@ class G1:
     def observe(self) -> list[float]:
         q, v = self.data.qpos.tolist(), self.data.qvel.tolist()
         angle = 2 * math.pi * self.phase
-        # A clock that kept running would make a robot that should stand march on the spot.
+        # A gait phase that kept running would make a robot that should stand march on the spot.
         beat = 0.0 if self.standing else 1.0
         return [
             *(0.25 * w for w in v[3:6]),

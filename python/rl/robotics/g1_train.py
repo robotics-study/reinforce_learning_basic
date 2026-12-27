@@ -66,7 +66,7 @@ def mirror_state(s: np.ndarray) -> np.ndarray:
     return np.concatenate(parts, axis=1)
 
 
-class Trainee:
+class TrainingEnv:
     """The robot with everything only the simulator knows: reward, pushes, new commands."""
 
     def __init__(self, robot: G1, rng: np.random.Generator) -> None:
@@ -108,7 +108,7 @@ class Trainee:
         self.age += 1
         if self.age % 250 == 0:
             self.new_command()
-        # The rhythm that this step follows, before the robot advances it.
+        # The reference foot heights that this step follows, before the robot advances it.
         aim = [self._foot_target(robot.phase), self._foot_target((robot.phase + 0.5) % 1.0)]
         before = np.array(robot.last)
         _, fell = robot.step(action.tolist())
@@ -130,12 +130,12 @@ class Trainee:
         dw = v[5] - robot.command[2]
         height = self.feet[:, 2]
         leg = q[7 : 7 + N_LEG]
-        # Speed: the straight part pulls from far away, the bump rewards precision.
+        # Speed: the straight part still has a gradient far away, the exponential rewards precision.
         r = 1.5 * math.exp(-(dx * dx + dy * dy) / 0.2) + 0.8 * math.exp(-dw * dw / 0.25)
         r -= 2 * abs(dx) + 1.4 * abs(dy) + 0.8 * abs(dw)
-        # Staying up must be worth more than the penalties, or falling early pays off.
+        # The survival bonus must be worth more than the penalties, or falling early pays off.
         r += 1.2
-        # Feet: follow the rhythm, do not drag the swing foot, do not slide the other one.
+        # Feet: track the reference height, do not drag the swing foot or slide the other one.
         r += math.exp(-float(((height - aim) ** 2).sum()) / 0.008)
         r -= float(((aim > 0.03) & (height < 0.015)).sum())
         r -= 0.15 * float((slide**2 * (aim == 0.0)).sum())
@@ -167,7 +167,7 @@ class Batch:
     lengths: list[int]  # of the episodes that ended
 
 
-class Crew:
+class VectorEnv:
     """Robots that share one simulated body with its own friction and torso mass."""
 
     def __init__(self, size: int, seed: int) -> None:
@@ -176,39 +176,39 @@ class Crew:
         body.model.pair_friction[:, :2] = self.rng.uniform(0.5, 1.2)
         body.model.body("torso_link").mass *= self.rng.uniform(0.9, 1.15)
         robots = [G1(body.model) for _ in range(size)]
-        self.members = [Trainee(robot, self.rng) for robot in robots]
+        self.members = [TrainingEnv(robot, self.rng) for robot in robots]
         for m in self.members:
             m.age = int(self.rng.integers(EPISODE))  # episodes end at different times
 
     def collect(self, w: Weights) -> Batch:
-        rng, crew = self.rng, self.members
-        for m in crew:
+        rng, envs = self.rng, self.members
+        for m in envs:
             m.level = w.level
-        shape = (HORIZON, len(crew))
+        shape = (HORIZON, len(envs))
         reward, value, nxt = np.zeros(shape), np.zeros(shape), np.zeros(shape)
         fell, over = np.zeros(shape, bool), np.zeros(shape, bool)
         states, actions, lengths = [], [], []
-        state = np.array([m.state() for m in crew])
+        state = np.array([m.state() for m in envs])
         for t in range(HORIZON):
             mean = w.actor.predict(state[:, :OBS_DIM])
             action = mean + np.exp(w.log_std) * rng.standard_normal(mean.shape)
             states.append(state)
             actions.append(action)
             value[t] = w.critic.predict(state)[:, 0]
-            for i, m in enumerate(crew):
+            for i, m in enumerate(envs):
                 reward[t, i], fell[t, i] = m.step(action[i])
-            state = np.array([m.state() for m in crew])
+            state = np.array([m.state() for m in envs])
             nxt[t] = w.critic.predict(state)[:, 0]
-            for i, m in enumerate(crew):
+            for i, m in enumerate(envs):
                 over[t, i] = fell[t, i] or m.age >= EPISODE
                 if over[t, i]:
                     lengths.append(m.age)
                     m.reset()
                     state[i] = m.state()
         advantage = np.zeros(shape)
-        running = np.zeros(len(crew))
+        running = np.zeros(len(envs))
         for t in reversed(range(HORIZON)):
-            # A fall is worth nothing afterwards; an episode cut by the clock goes on.
+            # A fall is worth nothing afterwards; an episode cut by the time limit goes on.
             delta = reward[t] + GAMMA * nxt[t] * ~fell[t] - value[t]
             running = delta + GAMMA * LAMBDA * running * ~over[t]
             advantage[t] = running
@@ -223,9 +223,9 @@ class Crew:
 
 def serve(pipe: Connection, size: int, seed: int) -> None:
     """Loop of a simulating process: weights in, batch out, None ends it."""
-    crew = Crew(size, seed)
+    envs = VectorEnv(size, seed)
     while (weights := pipe.recv()) is not None:
-        pipe.send(crew.collect(weights))
+        pipe.send(envs.collect(weights))
 
 
 class Learner:

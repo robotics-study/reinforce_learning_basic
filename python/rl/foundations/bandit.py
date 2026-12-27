@@ -167,7 +167,7 @@ def draw_means(k: int, gap: float, rng: Rng) -> list[float]:
 
 
 def bernoulli_kl(p: float, q: float) -> float:
-    """Relative entropy kl(p, q) between two coins with success probabilities in (0, 1)."""
+    """kl(p, q) between Bernoulli variables with success probabilities in (0, 1)."""
     return p * math.log(p / q) + (1.0 - p) * math.log((1.0 - p) / (1.0 - q))
 
 
@@ -205,7 +205,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
                     optimal += means[a] == best
                     if i == 0:
                         first_pulls[name][a] += 1
-            # Regret counts means, not sampled rewards, which removes the noise of the coins.
+            # Regret counts means, not sampled rewards, which removes the sampling noise.
             regret = sum((best - m) * n for m, n in zip(means, pulls[name], strict=True)) / runs
             metrics[f"regret_{name}"] = regret
             metrics[f"optimal_{name}"] = optimal / (runs * every)

@@ -6,12 +6,12 @@ import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
 import {decayed, mean, oneHot, pack, Point} from "./common"
 
-const SHOWN = 12    // chunks drawn from the start state for the picture of the denoising steps
+const SHOWN = 12    // action sequences drawn from the start state for the picture of the denoising steps
 
 const clip = (x: number) => Math.min(1, Math.max(-1, x))
 
-// One demonstration: a coin decides the side, then waypoint steering with a little noise.
-function expertDrive(env: Pillar, rng: Rng): {obs: number[][]; actions: number[][]; points: number[]} {
+// One demonstration: a random side, then waypoint steering with a little noise.
+function demonstration(env: Pillar, rng: Rng): {obs: number[][]; actions: number[][]; points: number[]} {
     const yPass = rng.uniform() < 0.5 ? 5.2 : 0.8
     const route: Point[] = [[4.3, yPass], [5.7, yPass], Pillar.GOAL]
     const obs = [env.resetTo(Pillar.START[0], Pillar.START[1] + rng.uniform(-0.1, 0.1))]
@@ -44,7 +44,7 @@ function gaussians(rows: number, cols: number, rng: Rng): Tensor {
     return out
 }
 
-// Reverse process. Returns the chunks at every level, pure noise first.
+// Reverse process. Returns the action sequences at every level, pure noise first.
 function denoise(net: MLP, obs: Tensor, size: number, alphaBar: number[], rng: Rng): Tensor[] {
     const levels = alphaBar.length - 1
     let x = gaussians(obs.rows, size, rng)
@@ -57,7 +57,7 @@ function denoise(net: MLP, obs: Tensor, size: number, alphaBar: number[], rng: R
         const std = Math.sqrt((1 - abPrev) / (1 - ab) * (1 - alpha))
         const noise = k > 1 ? gaussians(obs.rows, size, rng).data : null
         x = new Tensor(obs.rows, size, x.data.map((v, i) => {
-            // Commands lie in [-1, 1], so the estimate of the clean chunk is clipped to that range.
+            // Commands lie in [-1, 1], so the estimate of the clean action sequence is clipped to that range.
             const clean = clip((v - Math.sqrt(1 - ab) * eps[i]) / Math.sqrt(ab))
             const center = (Math.sqrt(abPrev) * (1 - alpha) * clean + Math.sqrt(alpha) * (1 - abPrev) * v) / (1 - ab)
             return center + (noise ? std * noise[i] : 0)
@@ -67,19 +67,19 @@ function denoise(net: MLP, obs: Tensor, size: number, alphaBar: number[], rng: R
     return history
 }
 
-// Receding horizon control: predict a chunk, execute its first actions, predict again.
-function driveAll(predict: (obs: Tensor) => Tensor, starts: number[], execute: number) {
+// Receding horizon control: predict an action sequence, execute its first actions, predict again.
+function rolloutAll(predict: (obs: Tensor) => Tensor, starts: number[], execute: number) {
     const envs = starts.map(() => new Pillar())
     const obs = envs.map((env, i) => env.resetTo(Pillar.START[0], starts[i]))
     const points = envs.map((env) => env.pose())
     const success = envs.map(() => false)
     let active = envs.map((_, i) => i)
     while (active.length) {
-        const chunks = predict(Tensor.fromRows(active.map((i) => obs[i])))
+        const sequences = predict(Tensor.fromRows(active.map((i) => obs[i])))
         active = active.filter((i, row) => {
-            const chunk = chunks.row(row)
+            const sequence = sequences.row(row)
             for (let j = 0; j < execute; j++) {
-                const out = envs[i].step([chunk[2 * j], chunk[2 * j + 1]])
+                const out = envs[i].step([sequence[2 * j], sequence[2 * j + 1]])
                 obs[i] = out.obs
                 points[i].push(envs[i].x, envs[i].y)
                 if (out.over) {
@@ -103,15 +103,15 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
     const diffusion = p.s("policy") === "diffusion"
 
     const allObs: number[][] = []
-    const allChunks: number[][] = []
+    const allSequences: number[][] = []
     const demos: number[][] = []
     for (let k = 0; k < p.n("demos"); k++) {
-        const {obs, actions, points} = expertDrive(env, rng)
+        const {obs, actions, points} = demonstration(env, rng)
         demos.push(points)
         const padded = actions.flat().map(clip).concat(new Array<number>(size).fill(0))
         obs.forEach((o, t) => {
             allObs.push(o)
-            allChunks.push(padded.slice(2 * t, 2 * t + size))
+            allSequences.push(padded.slice(2 * t, 2 * t + size))
         })
     }
 
@@ -136,15 +136,15 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
     for (let step = 1; step <= p.n("updates"); step++) {
         const idx = Array.from({length: batch}, () => rng.integer(allObs.length))
         const obsB = Tensor.fromRows(idx.map((i) => allObs[i]))
-        const chunkB = Tensor.fromRows(idx.map((i) => allChunks[i]))
+        const seqB = Tensor.fromRows(idx.map((i) => allSequences[i]))
         let input = obsB
-        let want = chunkB
+        let want = seqB
         if (diffusion) {
             const ks = idx.map(() => 1 + rng.integer(levels))
             want = gaussians(batch, size, rng)
             const signal = Tensor.column(ks.map((k) => Math.sqrt(alphaBar[k])))
             const spread = Tensor.column(ks.map((k) => Math.sqrt(1 - alphaBar[k])))
-            const noisy = chunkB.mul(signal).add(want.mul(spread))
+            const noisy = seqB.mul(signal).add(want.mul(spread))
             input = Tensor.concat([obsB, noisy, oneHot(ks.map((k) => k - 1), levels)])
         }
         const loss = net.forward(input).sub(want).square().mean()
@@ -153,7 +153,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         softUpdate(smooth.params, net.params, p.n("averaging"))
 
         if (step % p.n("eval_every") === 0) {
-            const {points, success} = driveAll(predict, starts, execute)
+            const {points, success} = rolloutAll(predict, starts, execute)
             const [trails, lengths] = pack(points)
             const history = diffusion ? denoise(smooth, here, size, alphaBar, rng) : [predict(here)]
             const passed = points.filter((_, i) => success[i]).map((t) => {

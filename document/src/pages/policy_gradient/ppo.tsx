@@ -34,13 +34,13 @@ const PpoPage = () => {
                 en={<p>
                     TRPO limits each update with a constraint, and solving it takes conjugate gradient and a line search. Proximal
                     policy optimization (Schulman et al., 2017) asks for something similar with ordinary Adam steps. It changes the
-                    objective so that moving the policy too far no longer pays off. One batch can then be used for several epochs.
+                    objective so that moving the policy too far no longer increases it. One batch can then be used for several epochs.
                     The method is short and tolerant of its settings, and it is a common choice for training robot controllers in
                     simulation.
                 </p>}
                 ko={<p>
-                    TRPO는 갱신마다 제약을 걸고, 그 제약을 푸느라 conjugate gradient와 line search를 쓴다. proximal policy
-                    optimization(Schulman et al., 2017)은 비슷한 효과를 평범한 Adam 갱신으로 얻는다. 정책을 너무 멀리 옮겨도 이득이
+                    TRPO는 갱신마다 제약을 걸고, 그 제약을 푸느라 conjugate gradient와 line search를 쓴다. Proximal policy
+                    optimization(Schulman et al., 2017)은 비슷한 효과를 평범한 Adam 갱신으로 얻는다. 정책을 너무 멀리 옮겨도 objective에 이득이
                     없도록 objective를 바꾸는 것이다. 그러면 batch 하나를 여러 epoch 동안 쓸 수 있다. 구현이 짧고 설정에 크게 예민하지
                     않아서, 시뮬레이션에서 로봇 제어기를 학습할 때 흔히 쓰인다.
                 </p>}
@@ -90,19 +90,19 @@ const PpoPage = () => {
                         ["\\hat A", "GAE로 추정한 advantage"],
                         ["\\varepsilon", <><strong>새로 추가된 항</strong>. clip 범위. 기본값은 0.2다</>],
                         ["\\mathrm{clip}(x, l, u)", <><strong>새로 추가된 항</strong>. x를 l 이상 u 이하로 제한한 값</>],
-                        ["\\hat{\\mathbb{E}}", "표본에 대한 평균"],
+                        ["\\hat{\\mathbb{E}}", "sample에 대한 평균"],
                     ]}/>
                     <ClipFigure/>
                     <p>
                         좋은 행동이라면 확률을 높일수록 objective가 커지다가 probability ratio가 <InlineMath math="1 + \varepsilon"/>에 이르면
-                        평평해진다. 그 뒤로 이 표본의 기울기는 0이다. 나쁜 행동은 <InlineMath math="1 - \varepsilon"/> 아래에서
-                        평평하다. 최솟값을 취하는 것은 반대 경우에 필요하다. 앞선 갱신이 probability ratio를 잘못된 방향으로 옮겨 놓았다면, 그 표본은
+                        평평해진다. 그 뒤로 이 sample의 기울기는 0이다. 나쁜 행동은 <InlineMath math="1 - \varepsilon"/> 아래에서
+                        평평하다. 최솟값을 취하는 것은 반대 경우에 필요하다. 앞선 갱신이 probability ratio를 잘못된 방향으로 옮겨 놓았다면, 그 sample은
                         기울기를 그대로 유지해서 정책을 되돌린다.
                     </p>
                     <p>
-                        clipping은 더 움직일 동기를 없앨 뿐 움직임을 막지는 않는다. 표본들이 가중치를 공유하므로, 한 표본의 기울기가 다른
-                        표본의 probability ratio를 범위 밖으로 멀리 밀어낼 수 있다. 데모가 이 비율을 보여 준다. 학습 초기의 갱신에서는
-                        평균 13~15%의 표본이 clip 범위 밖에서 끝나고, 30%를 넘는 갱신도 있다.
+                        Clipping은 더 움직일 동기를 없앨 뿐 움직임을 막지는 않는다. Sample들이 가중치를 공유하므로, 한 sample의 기울기가 다른
+                        sample의 probability ratio를 범위 밖으로 멀리 밀어낼 수 있다. 데모가 이 비율을 보여 준다. 학습 초기의 갱신에서는
+                        평균 13~15%의 sample이 clip 범위 밖에서 끝나고, 30%를 넘는 갱신도 있다.
                     </p>
                 </>}
             />
@@ -159,7 +159,7 @@ const PpoPage = () => {
                     <ul>
                         <li><strong>Advantage normalization.</strong> Each minibatch is shifted to mean 0 and scaled to standard
                             deviation 1. The step size then does not depend on the size of the rewards.</li>
-                        <li><strong>Time limits.</strong> An episode cut off by the clock is not a failure. Its last TD error keeps the
+                        <li><strong>Time limits.</strong> An episode cut off by the time limit is not a failure. Its last TD error keeps the
                             value of the state that was reached. Only a true termination sets that value to 0.</li>
                         <li><strong>Gradient clipping.</strong> The norm of the actor's gradient is limited to 0.5.</li>
                         <li><strong>Small last layer.</strong> The output weights of the policy start 100 times smaller than usual, so
@@ -177,16 +177,16 @@ const PpoPage = () => {
                         왔다는 것을 보였다. Huang et al.(2022)은 이런 세부 사항을 37개로 정리했다. 이 페이지의 코드에는 다음이 들어 있다.
                     </p>
                     <ul>
-                        <li><strong>Advantage 정규화.</strong> minibatch마다 평균을 0, 표준편차를 1로 맞춘다. 그러면 step size가 보상의
+                        <li><strong>Advantage 정규화.</strong> Minibatch마다 평균을 0, 표준편차를 1로 맞춘다. 그러면 step size가 보상의
                             크기에 좌우되지 않는다.</li>
                         <li><strong>시간 제한.</strong> 시간이 다 되어 끊긴 episode는 실패가 아니다. 마지막 TD error에 도달한 상태의 value를
                             남긴다. 이 value를 0으로 두는 것은 진짜 종료뿐이다.</li>
-                        <li><strong>기울기 제한.</strong> actor 기울기의 norm을 0.5 이하로 제한한다.</li>
-                        <li><strong>작은 마지막 층.</strong> 정책의 출력층 가중치를 보통보다 100배 작게 시작한다. 그래서 첫 정책은 모든
+                        <li><strong>Gradient clipping.</strong> Actor 기울기의 norm을 0.5 이하로 제한한다.</li>
+                        <li><strong>작은 마지막 layer.</strong> 정책의 output layer 가중치를 보통보다 100배 작게 시작한다. 그래서 첫 정책은 모든
                             상태에서 균등 분포에 가깝다.</li>
                         <li><strong>보상의 크기.</strong> 보상에 상수를 곱해 critic의 target이 1 근처에 오게 한다.</li>
                         <li><strong>연속 행동.</strong> 정책은 Gaussian이고, 표준편차는 상태와 무관한 학습 파라미터다. 토크는 환경이 제한한다.
-                            이때 log 확률은 제한하기 <em>전</em>의 표본으로 계산해야 한다.</li>
+                            이때 log 확률은 제한하기 <em>전</em>의 sample로 계산해야 한다.</li>
                     </ul>
                 </>}
             />
@@ -205,14 +205,14 @@ const PpoPage = () => {
                         is fast, the poor use of data matters less than simple parallel execution.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>개선이 보장되지 않는다.</strong> clipping을 쓴 objective는 clipping이 없는 surrogate objective의 하한이다. 아래에서
+                    <li><strong>개선이 보장되지 않는다.</strong> Clipping을 쓴 objective는 clipping이 없는 surrogate objective의 하한이다. 아래에서
                         증명한다. 실제 return의 하한은 아니다.</li>
-                    <li><strong>거의 on-policy다.</strong> batch 하나를 10 epoch쯤 다시 쓰고 버린다. A2C보다는 데이터를 잘 쓰고, SAC 같은
+                    <li><strong>거의 on-policy다.</strong> Batch 하나를 10 epoch쯤 다시 쓰고 버린다. A2C보다는 데이터를 잘 쓰고, SAC 같은
                         off-policy 방법보다는 훨씬 많이 쓴다.</li>
-                    <li><strong>일차 미분만 쓴다.</strong> 갱신 한 번에 두 신경망의 순전파와 역전파를 batch 전체에 대해{" "}
+                    <li><strong>일차 미분만 쓴다.</strong> 갱신 한 번에 두 신경망의 forward pass와 backward pass를 batch 전체에 대해{" "}
                         <InlineMath math="K"/>번 한다.</li>
                     <li><strong>이산 행동과 연속 행동</strong>에 모두 쓸 수 있다. log 확률만 바꾸면 된다.</li>
-                    <li><strong>시뮬레이션과 함께 확장된다.</strong> 환경 사본 여러 개로 batch 하나를 채울 수 있다. 시뮬레이터가 빠르면
+                    <li><strong>시뮬레이션과 함께 확장된다.</strong> 병렬 환경 여러 개로 batch 하나를 채울 수 있다. 시뮬레이터가 빠르면
                         데이터를 많이 쓰는 단점보다 병렬화가 쉽다는 장점이 크다.</li>
                 </ul>}
             />
@@ -240,13 +240,13 @@ const PpoPage = () => {
                         weight.</li>
                 </ol>}
                 ko={<ol>
-                    <li>환경 사본 8개가 128스텝씩 진행한다. episode는 batch가 바뀌어도 이어진다.</li>
-                    <li>advantage, target, 예전 log 확률은 한 번만 계산해 상수로 저장한다. 학습 중인 신경망에서 <code>old_logp</code>를
+                    <li>병렬 환경 8개가 128스텝씩 진행한다. Episode는 batch가 바뀌어도 이어진다.</li>
+                    <li>Advantage, target, 예전 log 확률은 한 번만 계산해 상수로 저장한다. 학습 중인 신경망에서 <code>old_logp</code>를
                         구하면 probability ratio가 항상 1이 되어 clipping이 작동하지 않는다. 오류도 나지 않는 버그다.</li>
-                    <li>epoch마다 순서를 새로 섞는다.</li>
-                    <li>advantage만 정규화한다. critic의 target은 크기를 그대로 둔다.</li>
-                    <li>최솟값은 표본마다 구하고, 그다음에 평균한다.</li>
-                    <li>여기서는 critic에 별도의 신경망과 optimizer를 쓴다. 층을 공유한다면 두 손실에 가중치를 주어 더한다.</li>
+                    <li>Epoch마다 순서를 새로 섞는다.</li>
+                    <li>Advantage만 정규화한다. Critic의 target은 크기를 그대로 둔다.</li>
+                    <li>최솟값은 sample마다 구하고, 그다음에 평균한다.</li>
+                    <li>여기서는 critic에 별도의 신경망과 optimizer를 쓴다. Layer를 공유한다면 두 손실에 가중치를 주어 더한다.</li>
                 </ol>}
             />
 
@@ -292,12 +292,12 @@ const PpoPage = () => {
                             <InlineMath math="L(\theta) = \hat{\mathbb{E}}[r(\theta) \hat A]"/>라 하자. <InlineMath math="r"/>은{" "}
                             <InlineMath math="\theta"/>로 미분할 수 있고 <InlineMath math="\varepsilon > 0"/>이다.
                         </p>
-                        <p><strong>1단계.</strong> 두 수의 최솟값은 첫 번째 수를 넘지 않는다. 표본마다 성립하므로 평균에도 성립한다.</p>
+                        <p><strong>1단계.</strong> 두 수의 최솟값은 첫 번째 수를 넘지 않는다. Sample마다 성립하므로 평균에도 성립한다.</p>
                         <BlockMath math="L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}\big[\min(r \hat A,\, \mathrm{clip}(r, 1-\varepsilon, 1+\varepsilon)\hat A)\big] \le \hat{\mathbb{E}}\big[r \hat A\big] = L(\theta)"/>
                         <Terms items={[
                             ["L^{\\mathrm{CLIP}}, L", "clipping을 쓴 objective와 쓰지 않은 surrogate objective"],
-                            ["r", "표본의 probability ratio. 가중치의 함수다"],
-                            ["\\hat A", "표본의 advantage. 고정된 값이다"],
+                            ["r", "sample의 probability ratio. 가중치의 함수다"],
+                            ["\\hat A", "sample의 advantage. 고정된 값이다"],
                             ["\\varepsilon", "clip 범위"],
                             ["\\hat{\\mathbb{E}}", "batch에 대한 평균"],
                             ["\\theta", "정책의 가중치"],
@@ -329,12 +329,12 @@ const PpoPage = () => {
                         within about 25,000 steps and stayed there. Set <code>objective</code> to <code>none</code> and the KL
                         divergence per update becomes 50 to 100 times larger or more. The return rises faster at first and then becomes
                         unstable. Two of the five seeds had collapsed to about 60 by the end. With <code>epochs</code> at 1 the batch is barely
-                        used: the return climbs later and keeps swinging between about 120 and 200.
+                        used: the return climbs later and keeps varying between about 120 and 200.
                     </p>
                     <p>
-                        The value chart shows the effect of the time limit. The network cannot see the clock, so the consistent value
+                        The value chart shows the effect of the time limit. The network cannot see the remaining time, so the consistent value
                         of a pole that never falls is <InlineMath math="1 / (1 - \gamma) = 100"/>, and the critic settles there. With{" "}
-                        <code>bootstrap_timeout</code> off, the end of the clock counts as a fall. Upright states then receive
+                        <code>bootstrap_timeout</code> off, the time limit counts as a fall. Upright states then receive
                         contradictory targets, and the mean value stays at roughly 60 to 85. The return hardly suffers on this
                         easy task.
                     </p>
@@ -342,12 +342,12 @@ const PpoPage = () => {
                 ko={<>
                     <p>
                         <strong>cart-pole.</strong> 기본 설정에서는 seed 다섯 개 모두 약 25,000스텝 안에 최고 return인 200에 도달했고 끝까지
-                        유지했다. <code>objective</code>를 <code>none</code>으로 바꾸면 갱신마다 KL divergence가 50~100배 이상 커진다. return은
+                        유지했다. <code>objective</code>를 <code>none</code>으로 바꾸면 갱신마다 KL divergence가 50~100배 이상 커진다. Return은
                         처음에 더 빨리 오르지만 곧 불안정해지고, 다섯 seed 중 둘은 끝에 60 근처까지 무너졌다. <code>epochs</code>를 1로 두면
-                        batch를 제대로 써먹지 못한다. return이 늦게 오르고, 그 뒤로도 120과 200 사이를 오르내린다.
+                        batch를 제대로 써먹지 못한다. Return이 늦게 오르고, 그 뒤로도 120과 200 사이를 오르내린다.
                     </p>
                     <p>
-                        value 그래프에서는 시간 제한의 영향을 볼 수 있다. 신경망은 남은 시간을 모른다. 그래서 쓰러지지 않는 막대에 일관되게 줄 수
+                        Value 그래프에서는 시간 제한의 영향을 볼 수 있다. 신경망은 남은 시간을 모른다. 그래서 쓰러지지 않는 막대에 일관되게 줄 수
                         있는 value는 <InlineMath math="1 / (1 - \gamma) = 100"/>이고, critic은 이 값에 자리 잡는다.{" "}
                         <code>bootstrap_timeout</code>을 끄면 시간이 다 된 것을 쓰러진 것으로 친다. 똑바로 선 상태에 서로 모순되는 target이
                         주어지고, 평균 value는 대략 60~85에 머문다. 이 쉬운 과제에서는 return이 거의 나빠지지 않는다.
@@ -380,7 +380,7 @@ const PpoPage = () => {
                     },
                     {
                         title: {en: "Share of ratios outside the clip range", ko: "clip 범위를 벗어난 probability ratio의 비율"},
-                        series: [{metric: "outside", label: {en: "share", ko: "비율"}}],
+                        series: [{metric: "clip_fraction", label: {en: "clip fraction", ko: "clip fraction"}}],
                     },
                 ]}
                 scene={({frame}) => <CartPoleScene poses={frame.arrays.poses}/>}
@@ -391,13 +391,13 @@ const PpoPage = () => {
                     lift it directly. The orange arc is the torque. An episode of 200 steps costs about 120 with the first policy.
                     After 40,000 to 50,000 steps the return of all five seeds was above −30, which means that the pendulum swings up
                     and stays upright. Without the limit (<code>none</code>) none of the seeds learned the task. The
-                    time limit matters more here, because every episode ends by the clock. With <code>bootstrap_timeout</code> off
+                    time limit matters more here, because every episode ends by the time limit. With <code>bootstrap_timeout</code> off
                     all five seeds still learned, but later: between 40,000 and 50,000 steps four of them were still around −70.
                 </p>}
                 ko={<p>
                     <strong>진자.</strong> 같은 코드에 Gaussian 정책을 써서 진자를 휘둘러 세운다. 모터가 약해서 한 번에 들어 올릴 수는 없다.
-                    주황색 호가 토크다. 첫 정책으로는 200스텝짜리 episode의 return이 −120쯤 된다. seed 다섯 개 모두 40,000~50,000스텝 뒤에는
-                    return이 −30을 넘었다. 진자가 올라가서 선 채로 버틴다는 뜻이다. 제한을 없애면(<code>none</code>) 어떤 seed도 이 과제를
+                    주황색 호가 토크다. 첫 정책으로는 200스텝짜리 episode의 return이 −120쯤 된다. Seed 다섯 개 모두 40,000~50,000스텝 뒤에는
+                    return이 −30을 넘었다. 진자가 올라가서 선 채로 버틴다는 뜻이다. Clipping을 없애면(<code>none</code>) 어떤 seed도 이 과제를
                     배우지 못했다. 여기서는 모든 episode가 시간 제한으로 끝나므로 그 처리가 더 중요하다.{" "}
                     <code>bootstrap_timeout</code>을 꺼도 다섯 seed 모두 배우기는 했지만 더 늦었다. 40,000~50,000스텝 구간에서 넷은
                     아직 −70 근처였다.
@@ -433,8 +433,8 @@ const PpoPage = () => {
                     and the critic's loss is not clipped.
                 </p>}
                 ko={<p>
-                    파일 하나로 두 과제를 모두 다룬다. 분포와 rollout 수집은 <code>common.py</code>와 <code>common.ts</code>에 있다. actor와
-                    critic은 32개짜리 층 두 개를 쓰는 별도의 작은 신경망이다. step size는 일정하게 두고, critic의 손실에는 clipping을 쓰지
+                    파일 하나로 두 과제를 모두 다룬다. 분포와 rollout 수집은 <code>common.py</code>와 <code>common.ts</code>에 있다. Actor와
+                    critic은 32개짜리 layer 두 개를 쓰는 별도의 작은 신경망이다. Step size는 일정하게 두고, critic의 손실에는 clipping을 쓰지
                     않는다.
                 </p>}
             />

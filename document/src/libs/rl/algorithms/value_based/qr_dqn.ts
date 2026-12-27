@@ -99,7 +99,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         return {
             t: step,
             metrics: {
-                return: sum(returns) / m, predicted: sum(learned) / n, worst_quarter: sum(worst) / worst.length,
+                return: sum(returns) / m, predicted: sum(learned) / n, cvar_25: sum(worst) / worst.length,
                 falls: falls / m, w1: sum(gaps) / m,
             },
             arrays: {

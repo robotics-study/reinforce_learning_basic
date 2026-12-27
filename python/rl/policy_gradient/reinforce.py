@@ -26,7 +26,7 @@ def gradient(loss: Tensor, params: Sequence[Tensor]) -> np.ndarray:
     return np.concatenate([p.grad.ravel() for p in params if p.grad is not None])
 
 
-def gradient_noise(grads: Sequence[np.ndarray]) -> float:
+def gradient_std(grads: Sequence[np.ndarray]) -> float:
     """Root of the total variance of one episode's gradient, summed over all weights."""
     stack = np.stack(grads)
     return float(np.sqrt(stack.var(axis=0, ddof=1).sum()))
@@ -66,7 +66,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         for obs_arr, _, g in episodes:
             weight = g if p.b("reward_to_go") else np.full_like(g, g[0, 0])
             weights.append(weight - critic.predict(obs_arr) if p.b("baseline") else weight)
-        noise = gradient_noise([
+        noise = gradient_std([
             gradient(surrogate(policy, e[0], e[1], w), policy.params)
             for e, w in zip(episodes, weights, strict=True)
         ])
@@ -83,7 +83,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
         yield Frame(
             t=steps,
             metrics={
-                "return": mean(returns), "grad_noise": noise, "grad_norm": norm,
+                "return": mean(returns), "grad_std": noise, "grad_norm": norm,
                 "entropy": entropy,
             },
             arrays={"poses": poses},

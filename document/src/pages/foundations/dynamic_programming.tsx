@@ -55,8 +55,8 @@ const DynamicProgrammingPage = () => {
                     evaluating a policy and making it greedy, reappear in almost every learning algorithm on this site.
                 </p>}
                 ko={<p>
-                    지도를 알고 바퀴가 미끄러질 확률도 안다고 하자. 그러면 시행착오로 배울 것이 없다. Bellman 방정식에서 가장 좋은 정책을
-                    계산하면 된다. dynamic programming은 모든 상태의 value를 저장해 두고 sweep을 되풀이하며 한꺼번에 고친다. 이렇게 완전한
+                    지도를 알고 바퀴가 미끄러질 확률도 안다고 하자. 그러면 시행착오로 배울 것이 없다. Bellman equation에서 가장 좋은 정책을
+                    계산하면 된다. Dynamic programming은 모든 상태의 value를 저장해 두고 sweep을 되풀이하며 한꺼번에 고친다. 이렇게 완전한
                     모델을 가진 로봇은 드물다. 그래도 정책을 평가하는 단계와 정책을 greedy하게 바꾸는 단계는 이 사이트의 학습 알고리즘
                     대부분에 다시 나온다.
                 </p>}
@@ -114,7 +114,7 @@ const DynamicProgrammingPage = () => {
                         ["v_\\pi, v_{\\pi'}", "옛 정책과 새 정책의 value"],
                     ]}/>
                     <p>
-                        greedy policy가 <InlineMath math="\pi"/>보다 나아지지 않았다면 모든 상태에서{" "}
+                        Greedy policy가 <InlineMath math="\pi"/>보다 나아지지 않았다면 모든 상태에서{" "}
                         <InlineMath math="v_\pi(s) = \max_a q_\pi(s, a)"/>이다. 이 식이 바로 Bellman optimality equation이므로{" "}
                         <InlineMath math="\pi"/>는 이미 최적이다.
                     </p>
@@ -158,7 +158,7 @@ const DynamicProgrammingPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 유한 MDP이고 <InlineMath math="0 \le \gamma < 1"/>이다. value vector 사이의 부등식은 모든
+                            <strong>가정.</strong> 유한 MDP이고 <InlineMath math="0 \le \gamma < 1"/>이다. Value vector 사이의 부등식은 모든
                             상태에서 성립한다는 뜻이다.
                         </p>
                         <p>
@@ -168,7 +168,7 @@ const DynamicProgrammingPage = () => {
                         </p>
                         <BlockMath math={P_MONO}/>
                         <Terms items={[
-                            ["T_\\pi", <>정책 π의 Bellman expectation operator. fixed point는 <InlineMath math="v_\pi"/> 하나뿐이다</>],
+                            ["T_\\pi", <>정책 π의 Bellman expectation operator. Fixed point는 <InlineMath math="v_\pi"/> 하나뿐이다</>],
                             ["u, v", "두 value vector"],
                             ["\\lVert \\cdot \\rVert_\\infty", "절댓값이 가장 큰 원소"],
                             ["\\gamma", "discount factor"],
@@ -222,7 +222,7 @@ const DynamicProgrammingPage = () => {
                         ["\\pi_*", "optimal policy"],
                     ]}/>
                     <p>
-                        평가가 정확하면, 매 라운드에서 정책은 적어도 한 상태에서 더 좋아지거나 optimal policy에서 멈춘다. deterministic policy는{" "}
+                        평가가 정확하면, 매 라운드에서 정책은 적어도 한 상태에서 더 좋아지거나 optimal policy에서 멈춘다. Deterministic policy는{" "}
                         <InlineMath math="|A|^{|S|}"/>개뿐이고 같은 정책이 다시 나올 수 없으므로 유한한 라운드 안에 끝난다. 실제로는 몇
                         라운드 걸리지 않는다. 아래 미로에서는 greedy 단계 10번으로 끝난다. <InlineMath math="\gamma"/>를 고정하면 라운드 수는{" "}
                         <InlineMath math="|S|"/>와 <InlineMath math="|A|"/>의 다항식을 넘지 않는다(Ye, 2011).
@@ -257,14 +257,14 @@ const DynamicProgrammingPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        다음 greedy 단계에서 곧 바뀔 정책을 정확히 평가하는 것은 낭비다. value iteration은 정책을 따로 두지 않고 optimality equation의
+                        다음 greedy 단계에서 곧 바뀔 정책을 정확히 평가하는 것은 낭비다. Value iteration은 정책을 따로 두지 않고 optimality equation의
                         우변을 바로 적용한다.
                     </p>
                     <BlockMath math={VI}/>
                     <Terms items={[
                         ["v_k", <>임의의 <InlineMath math="v_0"/>에서 시작해 sweep을 k번 한 뒤의 value</>],
-                        ["T", <>Bellman optimality operator. fixed point는 <InlineMath math="v_*"/> 하나뿐이다</>],
-                        ["\\max_a", "greedy 단계와 evaluation backup 한 번을 동시에 한다"],
+                        ["T", <>Bellman optimality operator. Fixed point는 <InlineMath math="v_*"/> 하나뿐이다</>],
+                        ["\\max_a", "Greedy 단계와 evaluation backup 한 번을 동시에 한다"],
                         ["p(s', r \\mid s, a), \\gamma", "모델과 discount factor"],
                     ]}/>
                     <p>
@@ -322,7 +322,7 @@ const DynamicProgrammingPage = () => {
                             ["\\gamma", "1보다 작은 discount factor"],
                         ]}/>
                         <p>
-                            <strong>2단계.</strong> <InlineMath math="u = v_{k}"/>, <InlineMath math="v = v_* = T v_*"/>를 넣는다. sweep마다
+                            <strong>2단계.</strong> <InlineMath math="u = v_{k}"/>, <InlineMath math="v = v_* = T v_*"/>를 넣는다. Sweep마다
                             오차가 <InlineMath math="\gamma"/>배 이하가 되므로 귀납법으로 첫째 한계를 얻는다.
                         </p>
                         <p><strong>3단계.</strong> 둘째 한계에는 삼각 부등식을 쓴다.</p>
@@ -344,7 +344,7 @@ const DynamicProgrammingPage = () => {
                 en={<>
                     <p>
                         A greedy backup evaluates all <InlineMath math="|A|"/> actions, an evaluation backup only the chosen one. Modified
-                        policy iteration (Puterman &amp; Shin, 1978) uses the cheap kind to do part of the work. After each greedy sweep it
+                        policy iteration (Puterman &amp; Shin, 1978) replaces part of the greedy backups by evaluation backups. After each greedy sweep it
                         runs <InlineMath math="m"/> evaluation sweeps, without waiting for convergence:
                     </p>
                     <BlockMath math={MPI}/>
@@ -356,8 +356,7 @@ const DynamicProgrammingPage = () => {
                         ["p(s', r \\mid s, \\pi(s)), \\gamma", "model for the action of the policy, and discount factor"],
                     ]}/>
                     <p>
-                        It converges to <InlineMath math="v_*"/> for every <InlineMath math="m"/>. The second improvement changes the
-                        bookkeeping. The sweeps above compute a new vector from the old one, so a value written early in the sweep is not
+                        It converges to <InlineMath math="v_*"/> for every <InlineMath math="m"/>. The second improvement concerns how the values are stored. The sweeps above compute a new vector from the old one, so a value written early in the sweep is not
                         used until the next. <strong>Gauss-Seidel</strong> value iteration keeps one vector and overwrites it:
                     </p>
                     <BlockMath math={GS}/>
@@ -374,8 +373,8 @@ const DynamicProgrammingPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        greedy backup은 행동 <InlineMath math="|A|"/>개를 모두 계산하고, evaluation backup은 고른 행동 하나만 계산한다. modified policy
-                        iteration(Puterman &amp; Shin, 1978)은 값싼 evaluation backup에 일을 나눠 맡긴다. greedy sweep을 한 번 할 때마다 evaluation sweep을 <InlineMath math="m"/>번 하고, 수렴할 때까지 기다리지 않는다.
+                        Greedy backup은 행동 <InlineMath math="|A|"/>개를 모두 계산하고, evaluation backup은 고른 행동 하나만 계산한다. modified policy
+                        iteration(Puterman &amp; Shin, 1978)은 값싼 evaluation backup에 일을 나눠 맡긴다. Greedy sweep을 한 번 할 때마다 evaluation sweep을 <InlineMath math="m"/>번 하고, 수렴할 때까지 기다리지 않는다.
                     </p>
                     <BlockMath math={MPI}/>
                     <Terms items={[
@@ -397,8 +396,8 @@ const DynamicProgrammingPage = () => {
                         ["p(s', r \\mid s, a), \\gamma", "모델과 discount factor"],
                     ]}/>
                     <p>
-                        sweep마다 오차가 <InlineMath math="\gamma"/>배 이하가 된다는 보장은 그대로이고, 이제 방문 순서가 중요해진다. 목표에
-                        가까운 상태를 먼저 방문하면 목표의 보상이 sweep 한 번에 여러 상태를 거쳐 전해진다. deterministic한 최단 경로 문제에서는
+                        Sweep마다 오차가 <InlineMath math="\gamma"/>배 이하가 된다는 보장은 그대로이고, 이제 방문 순서가 중요해진다. 목표에
+                        가까운 상태를 먼저 방문하면 목표의 보상이 sweep 한 번에 여러 상태를 거쳐 전해진다. Deterministic한 최단 경로 문제에서는
                         Dijkstra 알고리즘이 극단적인 예다. 순서를 맞게 정하면 한 번만 훑어도 된다.
                     </p>
                 </>}
@@ -450,7 +449,7 @@ const DynamicProgrammingPage = () => {
                         <p>
                             <strong>Gauss-Seidel.</strong> sweep 전의 오차를 <InlineMath math="\varepsilon = \lVert v - v_* \rVert_\infty"/>,
                             sweep 뒤의 value를 <InlineMath math="v^+"/>라고 하자. <InlineMath math="s_i"/>의 backup은 먼저 방문한 상태에서는 새
-                            값을, 나머지에서는 옛 값을 읽는다. contraction의 증명과 같은 방법으로 다음을 얻는다.
+                            값을, 나머지에서는 옛 값을 읽는다. Contraction의 증명과 같은 방법으로 다음을 얻는다.
                         </p>
                         <BlockMath math={P_GS}/>
                         <Terms items={[
@@ -481,7 +480,7 @@ const DynamicProgrammingPage = () => {
                             <strong>3단계.</strong> 다른 <InlineMath math="v_0"/>에서는 모든 상태의 값에서 상수 <InlineMath math="c"/>를
                             뺀다. 이 단계에서는 episode가 끝나지 않는다고 가정한다. 그러면 greedy 행동은 그대로이고, <InlineMath math="c"/>가
                             충분히 크면 <InlineMath math="T(v_0 - c) = T v_0 - \gamma c \ge v_0 - c"/>이다. 두 실행의 차이는{" "}
-                            <InlineMath math="c"/>의 상수배이고 sweep마다 <InlineMath math="\gamma"/>배로 줄어든다. terminal state가 있는 과제는 각
+                            <InlineMath math="c"/>의 상수배이고 sweep마다 <InlineMath math="\gamma"/>배로 줄어든다. Terminal state가 있는 과제는 각
                             terminal state를, 보상 0으로 자기 자신에게 돌아오고 값이 0에서 시작하는 상태로 바꾸면 이 경우가 된다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
@@ -516,7 +515,7 @@ const DynamicProgrammingPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        계획을 세울 때는 value가 정확해지기 전에 멈추고, 학습하는 agent는 정확한 value를 가져 본 적이 없다. 근사값{" "}
+                        Planning에서는 value가 정확해지기 전에 멈추고, 학습하는 agent는 정확한 value를 가져 본 적이 없다. 근사값{" "}
                         <InlineMath math="v"/>에 대해 greedy하게 행동하는 정책은 얼마나 나쁠 수 있을까? <InlineMath math="\gamma < 1"/>이면
                         다음이 성립한다(Singh &amp; Yee, 1994).
                     </p>
@@ -530,7 +529,7 @@ const DynamicProgrammingPage = () => {
                         ["\\lVert \\cdot \\rVert_\\infty", "절댓값이 가장 큰 원소"],
                     ]}/>
                     <p>
-                        작은 실수가 매 스텝 되풀이될 수 있으므로 멀리 내다볼수록 배율이 커진다. 이 한계는 최악의 경우를 다룬다. greedy
+                        작은 실수가 매 스텝 되풀이될 수 있으므로 멀리 내다볼수록 배율이 커진다. 이 한계는 최악의 경우를 다룬다. Greedy
                         선택에는 action value의 순서만 중요하다. 그래서 유한 MDP에서는 오차가 가장 좋은 행동과 그다음 행동의 value 차이의 절반보다
                         작아지면 정책이 정확히 최적이 된다. 데모의 미로에서는 value iteration의 sweep 63번 가운데 30번째에 이미 optimal policy가
                         나온다. 그때 가장 큰 오차는 아직 0.15다.
@@ -576,7 +575,7 @@ const DynamicProgrammingPage = () => {
                             <InlineMath math="v"/>에 대해 greedy하므로 <InlineMath math="T_\pi v = T v"/>이다.
                         </p>
                         <p>
-                            <strong>1단계.</strong> fixed point <InlineMath math="v_* = T v_*"/>와 <InlineMath math="v_\pi = T_\pi v_\pi"/>를
+                            <strong>1단계.</strong> Fixed point <InlineMath math="v_* = T v_*"/>와 <InlineMath math="v_\pi = T_\pi v_\pi"/>를
                             넣고 <InlineMath math="T v = T_\pi v"/>를 더하고 뺀다.
                         </p>
                         <BlockMath math={P_LOSS1}/>
@@ -624,7 +623,7 @@ const DynamicProgrammingPage = () => {
                         </tbody>
                     </table>
                     <p>
-                        Policy iteration looks bad here because our engine evaluates each policy by sweeps to the same tolerance. With a linear
+                        Policy iteration needs the most backups here because our engine evaluates each policy by sweeps to the same tolerance. With a linear
                         solver a round costs <InlineMath math="O(|S|^3)"/> instead, which is attractive for small state sets and for{" "}
                         <InlineMath math="\gamma"/> close to 1. All methods need the full model and a table over all states. The number of
                         states grows exponentially with the number of state variables, and Bellman named this the curse of
@@ -633,7 +632,7 @@ const DynamicProgrammingPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        상태 하나와 행동 하나에서 <InlineMath math="\sum p\,[r + \gamma v]"/>를 계산하는 것을 backup 한 번으로 센다. greedy
+                        상태 하나와 행동 하나에서 <InlineMath math="\sum p\,[r + \gamma v]"/>를 계산하는 것을 backup 한 번으로 센다. Greedy
                         sweep은 backup <InlineMath math="|S||A|"/>번, evaluation sweep은 <InlineMath math="|S|"/>번이다. 오른쪽 세 열은 데모의 기본
                         설정으로 미로에서 잰 값이다(<InlineMath math="\gamma = 0.95"/>, slip 0.2, 변화가{" "}
                         <InlineMath math="10^{-6}"/> 이하이면 정지).
@@ -664,7 +663,7 @@ const DynamicProgrammingPage = () => {
                     the method.
                 </p>}
                 ko={<p>
-                    반복문 하나로 모든 방법을 쓸 수 있다. greedy sweep 뒤에 하는 evaluation sweep의 수 <InlineMath math="m"/>이 방법을 정한다.
+                    반복문 하나로 모든 방법을 쓸 수 있다. Greedy sweep 뒤에 하는 evaluation sweep의 수 <InlineMath math="m"/>이 방법을 정한다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -681,13 +680,13 @@ const DynamicProgrammingPage = () => {
                     <li>Evaluation sweeps improve the values of a fixed policy at <InlineMath math="1/|A|"/> of the cost.</li>
                 </ol>}
                 ko={<ol>
-                    <li>greedy sweep은 새 정책을 구하면서 <InlineMath math="v \leftarrow Tv"/>도 함께 한다. terminal state의 value는 0이다.</li>
+                    <li>Greedy sweep은 새 정책을 구하면서 <InlineMath math="v \leftarrow Tv"/>도 함께 한다. Terminal state의 value는 0이다.</li>
                     <li>지금 행동이 가장 좋은 행동과 동점이면 바꾸지 않는다. 동점을 반올림 오차나 난수로 정하면 policy iteration이 똑같이 좋은
                         정책 사이를 오가면서 끝난 줄 모를 수 있다.</li>
-                    <li>greedy sweep에서 어떤 값도 <code>tol</code>보다 크게 바뀌지 않으면 멈춘다. 남은 오차는{" "}
+                    <li>Greedy sweep에서 어떤 값도 <code>tol</code>보다 크게 바뀌지 않으면 멈춘다. 남은 오차는{" "}
                         <InlineMath math="\gamma\,\mathrm{tol}/(1 - \gamma)"/> 이하다. 정책이 그대로라는 사실은 그 정책을 정확히 평가했을 때만
-                        정지 조건이 된다. value iteration에서는 greedy policy가 몇 sweep 동안 그대로 있다가 나중에 바뀌기도 한다.</li>
-                    <li>evaluation sweep은 고정된 정책의 value를 <InlineMath math="1/|A|"/>의 비용으로 개선한다.</li>
+                        정지 조건이 된다. Value iteration에서는 greedy policy가 몇 sweep 동안 그대로 있다가 나중에 바뀌기도 한다.</li>
+                    <li>Evaluation sweep은 고정된 정책의 value를 <InlineMath math="1/|A|"/>의 비용으로 개선한다.</li>
                 </ol>}
             />
 
@@ -720,21 +719,21 @@ const DynamicProgrammingPage = () => {
                         −6에 그린다.
                     </p>
                     <ul>
-                        <li>미로에서 value iteration은 sweep을 절반쯤 했을 때 optimal policy를 찾는다. value의 오차가 아직 남아 있는데도 손실은
+                        <li>미로에서 value iteration은 sweep을 절반쯤 했을 때 optimal policy를 찾는다. Value의 오차가 아직 남아 있는데도 손실은
                             −6으로 떨어진다.</li>
                         <li><code>modified</code>는 <code>value_iteration</code>보다 sweep은 많지만 backup은 적다. 여기서{" "}
                             <code>eval_sweeps</code> 20은 너무 많다.</li>
-                        <li>open 지도에서 <code>slip</code>을 0으로, <code>method</code>를 <code>gauss_seidel</code>로 바꿔 보자. 기본 순서로는
+                        <li>open 지도에서 <code>slip</code>을 0으로, <code>method</code>를 <code>gauss_seidel</code>로 바꾼 경우다. 기본 순서로는
                             sweep이 13번 필요하다. <code>reverse</code>를 켜면 목표 쪽 상태를 먼저 방문하므로 2번이면 된다. 한 번은 value를
                             계산하고 한 번은 더 바뀌지 않는다는 것을 확인한다.</li>
-                        <li>cliff 지도에서 <code>slip</code> 0과 0.2를 비교해 보자. 미끄러지지 않으면 절벽을 따라가고, 미끄러지면 절벽 옆의
+                        <li>cliff 지도에서 <code>slip</code> 0과 0.2를 비교한 경우다. 미끄러지지 않으면 절벽을 따라가고, 미끄러지면 절벽 옆의
                             화살표가 절벽 반대쪽을 가리킨다.</li>
                     </ul>
                 </>}
             />
             <TrainingLab
                 slug="dynamic_programming" fps={10} editableGrid
-                label={t("Planning on a grid world", "격자 세계에서 계획하기")}
+                label={t("Planning on a grid world", "grid world에서의 planning")}
                 xLabel={{en: "backups", ko: "backup"}}
                 controls={[
                     {name: "grid", values: ["maze", "classic", "open", "cliff"]},

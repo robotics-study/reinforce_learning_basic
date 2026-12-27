@@ -28,14 +28,13 @@ const ReinforcePage = () => {
             <T
                 en={<p>
                     Value methods learn numbers and derive the policy from them. REINFORCE (Williams, 1992) skips that step. The
-                    policy itself is a neural network that outputs action probabilities, and its weights climb the expected
-                    return. The only information needed is a set of episodes played by the current policy. No model of the
+                    policy itself is a neural network that outputs action probabilities, and its weights follow the gradient of the expected return. The only information needed is a set of episodes played by the current policy. No model of the
                     dynamics appears anywhere, even though the return depends on the dynamics.
                 </p>}
                 ko={<p>
                     Value-based 방법은 값을 배운 뒤 그 값에서 정책을 끌어낸다. REINFORCE(Williams, 1992)는 이 단계를 거치지 않는다. 행동의
                     확률을 출력하는 신경망이 곧 정책이고, 그 가중치를 기대 return이 커지는 쪽으로 움직인다. 필요한 정보는 현재 정책으로
-                    실행한 episode 몇 개뿐이다. return은 환경의 동역학에 따라 달라지는데도 계산에는 동역학 모델이 나오지 않는다.
+                    실행한 episode 몇 개뿐이다. Return은 환경의 dynamics에 따라 달라지는데도 계산에는 dynamics model이 나오지 않는다.
                 </p>}
             />
 
@@ -80,7 +79,7 @@ const ReinforcePage = () => {
                 </>}
                 ko={<>
                     <p>
-                        cart-pole에서는 신경망이 상태 변수 네 개를 받아 logit 두 개를 내고, softmax가 이를 왼쪽과 오른쪽으로 밀 확률로
+                        Cart-pole에서는 신경망이 상태 변수 네 개를 받아 logit 두 개를 내고, softmax가 이를 왼쪽과 오른쪽으로 밀 확률로
                         바꾼다. 연속 행동이라면 Gaussian의 평균을 출력하면 된다. 어느 쪽이든 최대화할 양은 episode 하나의 기대
                         return이다.
                     </p>
@@ -95,14 +94,14 @@ const ReinforcePage = () => {
                     ]}/>
                     <p>
                         가중치는 기댓값 아래에 있는 <em>분포</em>를 바꾼다. 그래서 기울기를 기댓값 안으로 그냥 넣을 수 없다. 항등식{" "}
-                        <InlineMath math="\nabla p = p\,\nabla \log p"/>를 쓰면 기울기가 다시 기댓값 꼴이 되고, 표본으로 추정할 수
-                        있다. episode 확률의 로그는 합으로 풀리는데, 환경에서 온 항은 <InlineMath math="\theta"/>와 무관하므로
+                        <InlineMath math="\nabla p = p\,\nabla \log p"/>를 쓰면 기울기가 다시 기댓값 꼴이 되고, sample로 추정할 수
+                        있다. Episode 확률의 로그는 합으로 풀리는데, 환경에서 온 항은 <InlineMath math="\theta"/>와 무관하므로
                         사라진다.
                     </p>
                     <BlockMath math={`\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim p_\\theta}\\Big[\\, G(\\tau) \\sum_{t=0}^{T-1} ${GRAD} \\Big]`}/>
                     <Terms items={[
                         ["J(\\theta)", "episode의 기대 return"],
-                        ["\\tau \\sim p_\\theta", "정책을 실행해 얻은 episode 표본"],
+                        ["\\tau \\sim p_\\theta", "정책을 실행해 얻은 episode sample"],
                         ["G(\\tau)", "그 episode의 discounted return"],
                         ["\\pi_\\theta(a_t \\mid s_t)", "실제로 한 행동에 정책이 준 확률"],
                         ["\\nabla_\\theta \\log \\pi_\\theta", <><strong>새로 추가된 항</strong>. score function. 이 행동의 확률을 높이는 가중치 방향이다</>],
@@ -134,8 +133,7 @@ const ReinforcePage = () => {
                     <p>
                         In cart-pole every reward is <InlineMath math="+1"/>, so without a baseline every action is reinforced,
                         good or bad, and only the difference between the pushes carries information. With{" "}
-                        <InlineMath math="b(s) \approx V^\pi(s)"/> the weight asks whether things went better than usual from this
-                        state. It is positive for good actions and negative for bad ones. The code learns this value function by
+                        <InlineMath math="b(s) \approx V^\pi(s)"/> the weight measures whether the return was better than average for this state. It is positive for good actions and negative for bad ones. The code learns this value function by
                         regression on the observed returns.
                     </p>
                     <p>
@@ -147,7 +145,7 @@ const ReinforcePage = () => {
                 </>}
                 ko={<>
                     <p>
-                        위의 추정량은 평균은 맞지만 잡음이 아주 크다. 모든 행동이 return 전체를 자기 몫으로 받는다. 그 행동보다 먼저 받은
+                        위의 추정량은 평균은 맞지만 noise가 아주 크다. 모든 행동이 return 전체를 자기 몫으로 받는다. 그 행동보다 먼저 받은
                         보상까지 들어 있다. 앞선 보상은 평균적으로 0만큼 기여하면서 분산만 키우므로 빼도 된다. 여기에 더해 상태에만
                         의존하는 값을 하나 뺀다.
                     </p>
@@ -160,7 +158,7 @@ const ReinforcePage = () => {
                         ["\\mathbb{E}", "현재 정책으로 얻은 episode에 대한 평균"],
                     ]}/>
                     <p>
-                        cart-pole의 보상은 언제나 <InlineMath math="+1"/>이다. baseline이 없으면 좋은 행동이든 나쁜 행동이든 모두
+                        Cart-pole의 보상은 언제나 <InlineMath math="+1"/>이다. Baseline이 없으면 좋은 행동이든 나쁜 행동이든 모두
                         확률을 높이려 하고, 높이는 정도의 차이에만 정보가 담긴다. <InlineMath math="b(s) \approx V^\pi(s)"/>로 두면
                         이 상태에서 평소보다 잘됐는지가 가중치가 된다. 좋은 행동에는 양수, 나쁜 행동에는 음수가 붙는다. 코드는 관측한
                         return에 회귀해 이 value function을 배운다.
@@ -189,16 +187,16 @@ const ReinforcePage = () => {
                         regression of the baseline. Memory holds the current episodes only.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>편향이 없고 분산이 크다.</strong> <InlineMath math="\gamma^t"/>를 남기고 baseline이 표본으로 뽑힌
+                    <li><strong>편향이 없고 분산이 크다.</strong> <InlineMath math="\gamma^t"/>를 남기고 baseline이 sample로 뽑힌
                         행동에 의존하지 않으면 갱신의 기댓값은 정확한 기울기다. <InlineMath math="G_t"/>에는 이후 모든 스텝의
                         무작위성이 더해지므로 분산은 episode가 길수록 커진다.</li>
-                    <li><strong>기껏해야 지역 최적점을 찾는다.</strong> 기울기가 정확하고 step을 줄여 가면{" "}
-                        <InlineMath math="J"/>의 정류점에 가까워진다. 그 점이 전역 최적이라는 보장은 없다.</li>
+                    <li><strong>기껏해야 local optimum을 찾는다.</strong> 기울기가 정확하고 step을 줄여 가면{" "}
+                        <InlineMath math="J"/>의 stationary point에 가까워진다. 그 점이 전역 최적이라는 보장은 없다.</li>
                     <li><strong>On-policy다.</strong> 기댓값은 현재 정책의 episode에 대한 것이다. 한 번 갱신하면 데이터가 낡아서
                         버려야 하고, 그만큼 episode가 많이 필요하다.</li>
-                    <li><strong>연속 행동과 확률적 정책을 다룬다.</strong> 행동에 대한 최댓값이 없다. 표본을 뽑고 미분할 수 있는
+                    <li><strong>연속 행동과 stochastic policy를 다룬다.</strong> 행동에 대한 최댓값이 없다. Sample을 뽑고 미분할 수 있는
                         밀도만 있으면 된다.</li>
-                    <li><strong>갱신 한 번의 비용</strong>은 모은 스텝 전체에 대한 순전파와 역전파 한 번에 baseline 회귀를 더한 것이다.
+                    <li><strong>갱신 한 번의 비용</strong>은 모은 스텝 전체에 대한 forward pass와 backward pass 한 번에 baseline 회귀를 더한 것이다.
                         메모리에는 지금 모은 episode만 둔다.</li>
                 </ul>}
             />
@@ -209,7 +207,7 @@ const ReinforcePage = () => {
                     Collect a batch of episodes, compute the weights, take one gradient step, and start over with new episodes.
                 </p>}
                 ko={<p>
-                    episode를 한 묶음 모아 가중치를 계산하고, 기울기를 따라 한 번 움직인 뒤 새 episode로 다시 시작한다.
+                    Episode를 한 묶음 모아 가중치를 계산하고, 기울기를 따라 한 번 움직인 뒤 새 episode로 다시 시작한다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -230,14 +228,14 @@ const ReinforcePage = () => {
                 ko={<ol>
                     <li>행동은 확률에 따라 뽑는다. 확률이 가장 높은 행동만 고르면 exploration이 사라지고,{" "}
                         <InlineMath math="a \sim \pi"/>를 가정한 유도도 성립하지 않는다.</li>
-                    <li>reward-to-go는 뒤에서 앞으로 한 번 훑어 계산한다.</li>
-                    <li>baseline을 빼고 그 결과를 상수로 취급한다. 여기서 기울기가 <InlineMath math="V"/>로 흐르게 두는 버그가
+                    <li>Reward-to-go는 뒤에서 앞으로 한 번 훑어 계산한다.</li>
+                    <li>Baseline을 빼고 그 결과를 상수로 취급한다. 여기서 기울기가 <InlineMath math="V"/>로 흐르게 두는 버그가
                         흔하다.</li>
                     <li>자동미분에는 스칼라가 필요하므로 코드는{" "}
                         <InlineMath math="-\tfrac1N \sum_t w_t \log \pi(a_t \mid s_t)"/>를 미분한다. 이 값 자체에는 뜻이 없고
-                        학습이 잘되는지도 알려 주지 않는다. return을 봐야 한다.</li>
+                        학습이 잘되는지도 알려 주지 않는다. Return을 봐야 한다.</li>
                     <li>한 번만 움직인다. 이 데이터는 새 정책에서 나온 것이 아니다.</li>
-                    <li>baseline은 쓰고 <em>난 뒤</em>에 맞춘다. 같은 return에 먼저 맞춘 baseline은 뽑힌 행동에 의존하게 되어 아래
+                    <li>Baseline은 쓰고 <em>난 뒤</em>에 맞춘다. 같은 return에 먼저 맞춘 baseline은 뽑힌 행동에 의존하게 되어 아래
                         증명이 성립하지 않는다.</li>
                 </ol>}
             />
@@ -295,7 +293,7 @@ const ReinforcePage = () => {
                     </>}
                     ko={<>
                         <p>
-                            episode는 최대 <InlineMath math="T"/>스텝이고(짧은 episode는 보상 0으로 채운다) 보상은 유계라고 가정한다.
+                            Episode는 최대 <InlineMath math="T"/>스텝이고(짧은 episode는 보상 0으로 채운다) 보상은 유계라고 가정한다.
                             정책은 양수이고 <InlineMath math="\theta"/>로 미분할 수 있으며 도함수가 유계여서 합과 기울기의 순서를 바꿀 수
                             있다고 하자.
                         </p>
@@ -305,20 +303,20 @@ const ReinforcePage = () => {
                         <Terms items={[
                             ["J", "기대 return"],
                             ["p_\\theta(\\tau)", "episode의 확률. 연속 공간이면 합 대신 적분이다"],
-                            ["G(\\tau)", "episode의 return. episode가 정해지면 가중치와는 무관하다"],
+                            ["G(\\tau)", "episode의 return. Episode가 정해지면 가중치와는 무관하다"],
                             ["\\theta", "정책의 가중치"],
                         ]}/>
-                        <p><strong>2단계.</strong> episode의 확률을 인수로 나누고 로그를 취한다.{" "}
+                        <p><strong>2단계.</strong> Episode의 확률을 인수로 나누고 로그를 취한다.{" "}
                             <InlineMath math="\theta"/>에 의존하는 것은 정책의 항뿐이다.</p>
                         <BlockMath math="\begin{gathered} p_\theta(\tau) = \rho_0(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\, P(s_{t+1} \mid s_t, a_t) \\[4pt] \nabla_\theta \log p_\theta(\tau) = \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \end{gathered}"/>
                         <Terms items={[
                             ["\\rho_0", "첫 상태의 분포"],
-                            ["P", "환경의 전이 확률. agent는 알지 못한다"],
+                            ["P", "환경의 transition probability. Agent는 알지 못한다"],
                             ["\\pi_\\theta", "정책"],
                             ["\\tau, T", "episode와 그 스텝 수"],
                         ]}/>
                         <p>두 단계를 합치면 본문의 첫 번째 꼴이 나온다.</p>
-                        <p><strong>3단계.</strong> <InlineMath math="k < t"/>인 보상 <InlineMath math="r_k"/>를 보자.{" "}
+                        <p><strong>3단계.</strong> <InlineMath math="k < t"/>인 보상 <InlineMath math="r_k"/>를 생각한다.{" "}
                             <InlineMath math="s_t"/>를 포함한 그때까지의 기록 <InlineMath math="h_t"/>가 주어지면 이 보상은 이미
                             정해진 값이다. 이 기록을 조건으로 두면 다음이 성립한다.</p>
                         <BlockMath math="\begin{gathered} \mathbb{E}\big[r_k\, \nabla_\theta \log \pi_\theta(a_t \mid s_t)\big] = \mathbb{E}\Big[r_k \sum_a \pi_\theta(a \mid s_t)\, \nabla_\theta \log \pi_\theta(a \mid s_t)\Big] \\[4pt] = \mathbb{E}\Big[r_k\, \nabla_\theta \sum_a \pi_\theta(a \mid s_t)\Big] = \mathbb{E}\big[r_k\, \nabla_\theta 1\big] = 0 \end{gathered}"/>
@@ -389,9 +387,9 @@ const ReinforcePage = () => {
                             ["\\pi_\\theta(a \\mid s)", "정책. 확률을 모두 더하면 1이다"],
                             ["\\theta", "정책의 가중치"],
                         ]}/>
-                        <p>baseline을 빼면 표본 하나하나는 달라지지만 평균은 그대로다.</p>
-                        <p><strong>2단계 (분산).</strong> 신경망의 가중치 하나와 상태 하나만 놓고 보자. 그 가중치에 대한 score를{" "}
-                            <InlineMath math="z"/>라 한다. 평균은 <InlineMath math="b"/>와 무관하므로 이차 모멘트만 줄이면 된다.</p>
+                        <p>Baseline을 빼면 sample 하나하나는 달라지지만 평균은 그대로다.</p>
+                        <p><strong>2단계 (분산).</strong> 신경망의 가중치 하나와 상태 하나만 생각한다. 그 가중치에 대한 score를{" "}
+                            <InlineMath math="z"/>라 한다. 평균은 <InlineMath math="b"/>와 무관하므로 second moment만 줄이면 된다.</p>
                         <BlockMath math="\frac{d}{db}\, \mathbb{E}\big[z^2 (G - b)^2\big] = -2\,\mathbb{E}\big[z^2 G\big] + 2b\,\mathbb{E}\big[z^2\big] = 0 \;\Rightarrow\; b^* = \frac{\mathbb{E}[z^2 G]}{\mathbb{E}[z^2]}"/>
                         <Terms items={[
                             ["z", "가중치 하나로 미분한 log 확률"],
@@ -432,17 +430,17 @@ const ReinforcePage = () => {
                 ko={<>
                     <p>
                         갱신 한 번에 episode 8개를 쓴다. 오른쪽 그래프는 한 묶음 안에서 episode마다 기울기가 얼마나 다른지를 나타낸다.
-                        episode를 하나씩 따로 미분해 계산한 값이다. 기본 설정으로는 seed 다섯 개 모두 갱신 55번쯤 안에 return이 180을
+                        Episode를 하나씩 따로 미분해 계산한 값이다. 기본 설정으로는 seed 다섯 개 모두 갱신 55번쯤 안에 return이 180을
                         넘었고, 끝날 때는 195 이상이었다.
                     </p>
                     <p>
-                        <code>baseline</code>을 꺼 본다. 학습 후반의 흩어짐이 대략 서너 배로 커지고, 다섯 seed 중 넷에서 잘하던 정책이
+                        <code>baseline</code>을 꺼 본다. 학습 후반의 표준편차가 대략 서너 배로 커지고, 다섯 seed 중 넷에서 잘하던 정책이
                         한동안 무너졌다. 이어서 <code>reward_to_go</code>까지 끄면 학습이 훨씬 느려진다. 이때 끝까지 180을 넘긴
-                        것은 seed 다섯 개 중 하나뿐이었다. 기울기의 흩어짐은 return이 커질수록 함께 커진다. 더 긴 합이 가중치가 되기
+                        것은 seed 다섯 개 중 하나뿐이었다. 기울기의 표준편차는 return이 커질수록 함께 커진다. 더 긴 합이 가중치가 되기
                         때문이다. 그래서 실행끼리 비교할 때는 return이 비슷한 구간을 봐야 한다.
                     </p>
                     <p>
-                        episode는 200스텝에서 끝난다. 여기서는 이 제한을 과제의 일부로 본다. return은 최대 200스텝까지의 합이고
+                        Episode는 200스텝에서 끝난다. 여기서는 이 제한을 과제의 일부로 본다. Return은 최대 200스텝까지의 합이고
                         bootstrap은 쓰지 않는다.
                     </p>
                 </>}
@@ -458,12 +456,12 @@ const ReinforcePage = () => {
                 ]}
                 charts={[
                     {
-                        title: {en: "Mean return of the batch", ko: "묶음의 평균 return"}, smooth: 5, yRange: [0, 210],
+                        title: {en: "Mean return of the batch", ko: "batch의 평균 return"}, smooth: 5, yRange: [0, 210],
                         series: [{metric: "return", label: {en: "return", ko: "return"}}],
                     },
                     {
-                        title: {en: "Spread of the per-episode gradient", ko: "episode별 기울기의 흩어짐"}, smooth: 5,
-                        series: [{metric: "grad_noise", label: {en: "standard deviation", ko: "표준편차"}}],
+                        title: {en: "Standard deviation of the per-episode gradient", ko: "episode별 기울기의 표준편차"}, smooth: 5,
+                        series: [{metric: "grad_std", label: {en: "standard deviation", ko: "표준편차"}}],
                     },
                 ]}
                 scene={({frame}) => <CartPoleScene poses={frame.arrays.poses}/>}
@@ -478,7 +476,7 @@ const ReinforcePage = () => {
                 </p>}
                 ko={<p>
                     정책 클래스와 critic 회귀는 같은 디렉토리의 <code>common.py</code>와 <code>common.ts</code>에 있다. 원 논문은 평범한
-                    확률적 gradient 갱신을 쓰고, 이 코드는 Adam을 쓴다.
+                    stochastic gradient 갱신을 쓰고, 이 코드는 Adam을 쓴다.
                 </p>}
             />
             <Source section="policy_gradient" slug="reinforce" python={python} typescript={typescript}/>

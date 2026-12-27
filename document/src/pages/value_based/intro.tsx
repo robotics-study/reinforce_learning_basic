@@ -10,7 +10,7 @@ const ValueBasedIntro = () => {
     const link = (slug: string, title: string) => <a onClick={() => go(slug)} className="cursor-pointer">{title}</a>
     const rows: Array<[ReactNode, string, string, string]> = [
         [link("function_approximation", "Function Approximation"),
-            t("the value itself, with fixed features", "정해 둔 특징으로 계산한 value"),
+            t("the value itself, with fixed features", "정해 둔 feature로 계산한 value"),
             t("TD error, semi-gradient", "TD error, semi-gradient"),
             "mountain car, Baird"],
         [link("dqn", "Deep Q-Network"),
@@ -19,7 +19,7 @@ const ValueBasedIntro = () => {
             "cart-pole"],
         [link("dqn_extensions", "Double, Dueling, Prioritized"),
             t("state value plus advantages", "state value와 advantage"),
-            t("the same loss, with a less biased target and weighted samples", "같은 손실. target의 편향을 줄이고 표본에 가중치를 준다"),
+            t("the same loss, with a less biased target and weighted samples", "같은 손실. Target의 편향을 줄이고 sample에 가중치를 준다"),
             "cart-pole"],
         [link("qr_dqn", "Distributional RL"),
             t("N quantiles of the return per action", "행동마다 return의 quantile N개"),
@@ -36,12 +36,12 @@ const ValueBasedIntro = () => {
                 </p>}
                 ko={<p>
                     Q-table에는 상태와 행동의 쌍마다 칸이 하나씩 필요하다. 로봇의 상태는 실수 벡터이거나 이미지여서 똑같은 칸을 다시 방문하는
-                    일이 없다. 이 갈래의 방법들은 Q-learning의 갱신식을 그대로 쓰되 value를 매개변수가 있는 함수에 저장한다. 먼저 선형
+                    일이 없다. 이 갈래의 방법들은 Q-learning의 갱신식을 그대로 쓰되 value를 파라미터가 있는 함수에 저장한다. 먼저 선형
                     함수를 쓰고 그다음에 신경망을 쓴다.
                 </p>}
             />
 
-            <h2>{t("Shared Weights and Their Side Effects", "가중치 공유와 그 부작용")}</h2>
+            <h2>{t("Generalization with Shared Weights", "가중치 공유와 generalization")}</h2>
             <T
                 en={<>
                     <p>
@@ -94,7 +94,7 @@ const ValueBasedIntro = () => {
                 </p>}
                 ko={<p>
                     차례대로 읽는 것이 좋다. Function Approximation 페이지는 갱신이 언제 안정적인지 설명하고 그렇지 않은 예를 보여 준다. DQN은
-                    replay buffer와 target network를 더한다. 나머지 두 페이지는 DQN의 루프를 바탕으로 신경망이 예측하는 대상과 표본을 쓰는
+                    replay buffer와 target network를 더한다. 나머지 두 페이지는 DQN의 루프를 바탕으로 신경망이 예측하는 대상과 sample을 쓰는
                     방식을 바꾼다.
                 </p>}
             />
@@ -146,19 +146,19 @@ const ValueBasedIntro = () => {
                     </p>
                 </>}
                 ko={<>
-                    <p>여기 나오는 방법은 모두 표본으로 뽑은 전이에서 다음 오차를 어떤 형태로든 줄인다.</p>
+                    <p>여기 나오는 방법은 모두 sample로 뽑은 transition에서 다음 오차를 어떤 형태로든 줄인다.</p>
                     <BlockMath math="\delta = r + \gamma\,(1 - d)\,\max_{a'} Q(s', a'; \theta^-) - Q(s, a; \theta)"/>
                     <Terms items={[
                         ["\\delta", "TD error"],
-                        ["(s, a, r, s')", "전이. 상태, 행동, 보상, 다음 상태"],
+                        ["(s, a, r, s')", "transition. 상태, 행동, 보상, 다음 상태"],
                         ["d", "s'에서 episode가 종료되면 1. 시간 제한으로 끊긴 것은 0이다"],
                         ["\\gamma", "discount factor"],
                         ["\\theta", "학습하는 가중치. 선형일 때는 w로 쓴다"],
                         ["\\theta^-", "target을 계산하는 가중치. 예전 사본이거나, target network가 없으면 같은 가중치다"],
                     ]}/>
                     <p>
-                        기울기는 <InlineMath math="Q(s, a; \theta)"/>로만 구하고 target은 상수로 본다. tabular 갈래의 Q-learning과 TD
-                        학습을 알고 있으면 읽을 수 있다. 신경망에는 미분의 연쇄 법칙이 필요하다.
+                        기울기는 <InlineMath math="Q(s, a; \theta)"/>로만 구하고 target은 상수로 본다. Tabular 갈래의 Q-learning과 TD
+                        학습을 알고 있으면 읽을 수 있다. 신경망에는 미분의 chain rule이 필요하다.
                     </p>
                 </>}
             />
