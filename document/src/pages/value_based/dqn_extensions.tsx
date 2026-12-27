@@ -44,7 +44,7 @@ const DqnExtensionsPage = () => {
                     replay and n-step returns, and puts each behind a switch so that you can measure it.
                 </p>}
                 ko={<p>
-                    DQN에는 약점이 몇 가지 남아 있었다. target의 최댓값이 value를 실제보다 높게 추정하고, 모든 transition을 똑같은 빈도로 다시 쓰고,
+                    DQN에는 약점이 몇 가지 남아 있었다. Target의 최댓값이 value를 실제보다 높게 추정하고, 모든 transition을 똑같은 빈도로 다시 쓰고,
                     보상은 target마다 한 스텝씩만 앞으로 전해진다. 2015년에서 2017년 사이에 이 문제들을 하나씩 다룬 논문이 나왔다. 이
                     페이지는 그중 Double DQN, dueling network, prioritized replay, n-step return을 유도한다. 데모에서는 스위치로 하나씩
                     켜고 끄면서 효과를 잴 수 있다.
@@ -78,7 +78,7 @@ const DqnExtensionsPage = () => {
                     <p>
                         DQN의 target은 다음 행동의 선택(selection)과 평가(evaluation)에 같은 신경망을 쓴다. 우연히 높게 추정된 행동이 뽑히므로
                         오차가 양의 편향으로 바뀐다(Q-learning 페이지 참고). Double DQN(van Hasselt et al., 2016)은 DQN이 이미 가지고 있는
-                        두 신경망을 나눠 쓴다. online network가 선택하고 target network가 평가한다.
+                        두 신경망을 나눠 쓴다. Online network가 선택하고 target network가 평가한다.
                     </p>
                     <BlockMath math="y = r + \gamma\,(1 - d)\, Q\big(s', \arg\max_{a'} Q(s', a'; \theta);\, \theta^-\big)"/>
                     <Terms items={[
@@ -89,7 +89,7 @@ const DqnExtensionsPage = () => {
                         ["d", "s'에서 episode가 정말로 끝났으면 1, 아니면 0"],
                     ]}/>
                     <p>
-                        target network는 online network의 예전 사본이라 둘의 오차는 서로 상관이 있다. 그래서 편향이 줄어들 뿐 없어지지는
+                        Target network는 online network의 예전 사본이라 둘의 오차는 서로 상관이 있다. 그래서 편향이 줄어들 뿐 없어지지는
                         않는다. Double Q-learning의 두 표는 서로 다른 sample을 보므로 이보다 독립에 가깝다.
                     </p>
                 </>}
@@ -121,7 +121,7 @@ const DqnExtensionsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        어떤 행동을 하든 거의 차이가 없는 상태가 많다. 빈 도로를 달리는 차는 왼쪽으로 붙든 오른쪽으로 붙든 별 차이가 없다. dueling network(Wang et
+                        어떤 행동을 하든 거의 차이가 없는 상태가 많다. 빈 도로를 달리는 차는 왼쪽으로 붙든 오른쪽으로 붙든 별 차이가 없다. Dueling network(Wang et
                         al., 2016)는 상태의 value를 한 번만 배우고 행동 사이의 차이를 따로 배운다.
                     </p>
                     <BlockMath math="Q(s, a) = V(s) + \Big(A(s, a) - \frac{1}{|\mathcal{A}|} \sum_{a'} A(s, a')\Big)"/>
@@ -133,7 +133,7 @@ const DqnExtensionsPage = () => {
                     ]}/>
                     <p>
                         평균을 빼지 않으면 <InlineMath math="V"/>와 <InlineMath math="A"/>가 상수를 마음대로 주고받을 수 있어 둘로 나누는
-                        방법이 정해지지 않는다. 평균을 빼면 <InlineMath math="V(s)"/>는 모든 행동의 Q-value 평균이 된다. greedy policy의
+                        방법이 정해지지 않는다. 평균을 빼면 <InlineMath math="V(s)"/>는 모든 행동의 Q-value 평균이 된다. Greedy policy의
                         state value와는 다르지만 행동의 순위는 바뀌지 않는다. 이제 어느 행동을 갱신하든 공유하는{" "}
                         <InlineMath math="V"/>가 함께 학습된다. 비슷한 행동이 많을수록 도움이 된다.
                     </p>
@@ -171,7 +171,7 @@ const DqnExtensionsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        균등하게 뽑으면 신경망이 이미 잘 맞히는 transition에 갱신을 대부분 쓰게 된다. prioritized replay(Schaul et al., 2016)는
+                        균등하게 뽑으면 신경망이 이미 잘 맞히는 transition에 갱신을 대부분 쓰게 된다. Prioritized replay(Schaul et al., 2016)는
                         transition마다 마지막으로 계산한 TD error에 비례해 뽑는다.
                     </p>
                     <BlockMath math="P(i) = \frac{p_i^{\,\alpha}}{\sum_k p_k^{\,\alpha}}, \quad p_i = |\delta_i| + \epsilon, \qquad w_i = \frac{\big(N\, P(i)\big)^{-\beta}}{\max_j w_j}"/>
@@ -190,7 +190,7 @@ const DqnExtensionsPage = () => {
                         자주 뽑으면 target의 평균이 한쪽으로 치우친다. <InlineMath math="\beta = 1"/>이고 최댓값으로 나누기 전이면 기울기{" "}
                         <InlineMath math="g_i"/>에 대해{" "}
                         <InlineMath math="\sum_i P(i) \cdot \tfrac{1}{N P(i)}\, g_i = \tfrac1N \sum_i g_i"/>이므로 기댓값이 균등하게 뽑을
-                        때와 같아진다. 최댓값으로 나누는 것은 step을 줄이기만 한다. sampling과 priority 갱신은 sum tree로 한다. 자식의
+                        때와 같아진다. 최댓값으로 나누는 것은 step을 줄이기만 한다. Sampling과 priority 갱신은 sum tree로 한다. 자식의
                         합을 노드에 적어 둔 이진 트리이고, 두 연산 모두 <InlineMath math="O(\log N)"/>에 끝난다.
                     </p>
                 </>}
@@ -238,7 +238,7 @@ const DqnExtensionsPage = () => {
                         ["\\theta^-", "target network의 가중치"],
                     ]}/>
                     <p>
-                        학습 초기의 틀린 value에 덜 의존하는 대신 분산이 커진다. off-policy 데이터에서는 약간 틀린 target이기도 하다. 중간의
+                        학습 초기의 틀린 value에 덜 의존하는 대신 분산이 커진다. Off-policy 데이터에서는 약간 틀린 target이기도 하다. 중간의
                         행동은 예전의 behaviour policy가 골랐는데, 그 보상을 보정 없이 <InlineMath math="a_t"/>의 몫으로 더하기 때문이다. 실제로는{" "}
                         <InlineMath math="n"/>을 3 정도로 작게 두고 이 편향을 무시한다.
                     </p>
@@ -270,7 +270,7 @@ const DqnExtensionsPage = () => {
                     <li><strong>Double DQN</strong>은 다음 상태에 대한 online network의 forward pass가 한 번 더 든다.</li>
                     <li><strong>Dueling</strong>은 두 stream이 원래 layer의 폭을 나눠 쓰면 추가 비용이 거의 없다. 우리 구현이 그렇다.</li>
                     <li><strong>Prioritized replay</strong>는 크기 <InlineMath math="B"/>인 minibatch마다{" "}
-                        <InlineMath math="O(B \log N)"/>이 더 들고, 맞춰야 할 지수가 두 개 생긴다. transition의 오차는 뽑혔을 때만 다시
+                        <InlineMath math="O(B \log N)"/>이 더 들고, 맞춰야 할 지수가 두 개 생긴다. Transition의 오차는 뽑혔을 때만 다시
                         계산하므로 priority는 늘 조금 낡은 값이다.</li>
                     <li><strong>N-step return</strong>은 비용이 거의 없지만 <InlineMath math="n"/>이 크면 off-policy 편향이 심해진다.</li>
                 </ul>}
@@ -303,8 +303,8 @@ const DqnExtensionsPage = () => {
                 </ol>}
                 ko={<ol>
                     <li>공유하는 hidden layer 뒤에 stream이 둘 있다. 논문은 공유하는 layer로 들어가는 기울기의 크기도 조절하는데 여기서는 뺐다.</li>
-                    <li>episode 끝에서는 n보다 짧은 합도 저장한다. 버리면 넘어지기 직전의 상태 <InlineMath math="n - 1"/>개를 배우지 못한다.
-                        discount의 지수가 sample마다 다르므로 함께 저장해 둔다.</li>
+                    <li>Episode 끝에서는 n보다 짧은 합도 저장한다. 버리면 넘어지기 직전의 상태 <InlineMath math="n - 1"/>개를 배우지 못한다.
+                        Discount의 지수가 sample마다 다르므로 함께 저장해 둔다.</li>
                     <li>전체 priority를 똑같은 크기의 <InlineMath math="B"/>개 구간으로 나누고 구간마다 하나씩 뽑는다. 새 transition은 아직 오차를
                         모르므로 지금까지 나온 가장 큰 priority로 넣는다.</li>
                     <li>가중치는 손실에 곱한다. Huber 손실 안의 오차에 곱하면 안 된다.</li>
@@ -354,7 +354,7 @@ const DqnExtensionsPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            van Hasselt et al.(2016)의 정리 1이다. 행동이 <InlineMath math="m \ge 2"/>개이고 참 optimal value가 모두{" "}
+                            Van Hasselt et al.(2016)의 정리 1이다. 행동이 <InlineMath math="m \ge 2"/>개이고 참 optimal value가 모두{" "}
                             <InlineMath math="V_*(s)"/>로 같은 상태를 생각한다. 오차 <InlineMath math="e_a = Q(s, a) - V_*(s)"/>를 모두
                             더하면 0이고, 즉 전체로는 치우치지 않았고, 제곱의 평균은 <InlineMath math="C > 0"/>이라고 하자. 그러면 다음이
                             성립한다.
@@ -401,7 +401,7 @@ const DqnExtensionsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        과제와 학습 신호는 DQN 페이지와 같다. cart-pole에서 넘어지면 −1, 나머지는 모두 0이다. 학습 속도의 차이가 보이도록 전체
+                        과제와 학습 신호는 DQN 페이지와 같다. Cart-pole에서 넘어지면 −1, 나머지는 모두 0이다. 학습 속도의 차이가 보이도록 전체
                         스텝은 20,000으로 줄였다. 이 보상에서는 true value가 0보다 클 수 없으므로, 예측이 양수이면 모두 overestimation이다.
                         표의 값은 seed 다섯 개의 평균이다.
                     </p>
@@ -454,8 +454,8 @@ const DqnExtensionsPage = () => {
                             낮게 끝났다. 예측은 여전히 0보다 크다. 두 신경망의 오차가 서로 상관이 있으니 예상한 결과다.</li>
                         <li><strong>Prioritized replay</strong>는 학습 중반 이후로 DQN보다 조금 나았다. 마지막 2천 스텝에서 seed 하나가
                             177로 떨어졌다.</li>
-                        <li><strong>Dueling network</strong>는 도움이 되지 않았다. seed 하나는 120에서 끝났고 예측 평균은 0.70까지 올랐다.
-                            cart-pole은 행동이 둘뿐이어서 공유할 것이 별로 없기 때문으로 보인다. stream마다 유닛이 절반인 것도 원인일 수 있다.</li>
+                        <li><strong>Dueling network</strong>는 도움이 되지 않았다. Seed 하나는 120에서 끝났고 예측 평균은 0.70까지 올랐다.
+                            Cart-pole은 행동이 둘뿐이어서 공유할 것이 별로 없기 때문으로 보인다. Stream마다 유닛이 절반인 것도 원인일 수 있다.</li>
                         <li><strong>네 가지를 모두 켜도</strong> 3-step return만 켠 것보다 낫지 않았고 계산은 더 오래 걸렸다.</li>
                     </ul>
                     <p>
@@ -497,7 +497,7 @@ const DqnExtensionsPage = () => {
                 </p>}
                 ko={<p>
                     논문과 다른 점은 다음과 같다. 신경망이 작은 fully connected network이고, dueling에서 기울기 크기를 조절하는 단계가 없고,
-                    importance weight는 minibatch 안에서 정규화한다. step size는 DQN 페이지처럼 0까지 일정하게 줄인다.
+                    importance weight는 minibatch 안에서 정규화한다. Step size는 DQN 페이지처럼 0까지 일정하게 줄인다.
                 </p>}
             />
 

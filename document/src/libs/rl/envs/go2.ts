@@ -5,15 +5,15 @@ import {physics} from "./physics"
 
 // 평지 위의 Unitree Go2. python/rl/envs/go2.py의 미러.
 // 행동은 관절 12개의 위치 제어 목표를 기준 동작에서 얼마나 옮길지 정한다. 기준 동작은 서 있는
-// 자세이거나, 대각선 다리를 함께 드는 trot 리듬이다.
+// 자세이거나, 대각선 다리를 함께 드는 trot reference motion이다.
 const STAND = [0, 0.9, -1.8]                    // 다리마다 hip, thigh, calf
 const LEG_PHASE = [0, Math.PI, Math.PI, 0]      // FL, FR, RL, RR
 const SUBSTEPS = 5                              // 제어 한 번에 4 ms 시뮬레이션 다섯 번
 const STEP_HZ = 2
 const ACTION_SCALE = 0.4
-const LIFT = 0.2                                // 리듬이 thigh를 돌리는 각도(rad). calf는 두 배로 굽힌다
+const LIFT = 0.2                                // reference motion이 thigh를 돌리는 각도(rad). calf는 두 배로 굽힌다
 // thigh가 든 발은 앞으로, 디딘 발은 뒤로 보내는 각도(rad). 발을 들기만 하면 로봇이 뒤로 밀린다. 이만큼 저으면
-// 학습하지 않은 리듬이 제자리걸음이 된다.
+// reference motion만으로 제자리걸음이 된다.
 const SWEEP = 0.15
 export const N_JOINTS = 12
 const FEET = ["FL_foot", "FR_foot", "RL_foot", "RR_foot"]
@@ -107,7 +107,7 @@ export class Go2 {
                 out[start + RIGHT[k]] = SIDE[k] * obs[start + left]
             })
         }
-        out[this.obsDim - 3] *= -1        // 반 주기 뒤의 시계
+        out[this.obsDim - 3] *= -1        // 반 주기 뒤의 phase
         out[this.obsDim - 2] *= -1
         return out
     }

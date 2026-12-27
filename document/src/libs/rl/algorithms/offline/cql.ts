@@ -4,11 +4,11 @@ import {PointNav} from "../../envs/control"
 import {copyParams, MLP, softUpdate} from "../../nn/layers"
 import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
-import {decayed, discountedSuccess, DOCK, drawNear, HEADINGS, mean, pack, rollout, transitions, wander} from "./common"
+import {decayed, discountedSuccess, DOCK, drawNear, HEADINGS, mean, pack, rollout, transitions, behaviourEpisodes} from "./common"
 
 // Mean of T logsumexp_a(Q(s, a) / T) - Q(s, a_data). This is T times the cross-entropy between
 // the logged action and the policy softmax(Q / T).
-function conservativeGap(q: Tensor, actions: ArrayLike<number>, temperature: number): Tensor {
+function cqlRegularizer(q: Tensor, actions: ArrayLike<number>, temperature: number): Tensor {
     return q.mul(1 / temperature).logSoftmax().gather(actions).mean().mul(-temperature)
 }
 
@@ -17,7 +17,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
     const p = ctx.params
     const rng = ctx.rng
     const env = new PointNav()
-    const data = wander(rng, p.n("noise"), p.n("episodes"))
+    const data = behaviourEpisodes(rng, p.n("noise"), p.n("episodes"))
     const buffer = transitions(data)
     const [logged, loggedLengths] = pack(data.map((ep) => ep.points))
     const starts = Array.from({length: p.n("tests")}, () => drawNear(DOCK, rng))
@@ -46,9 +46,9 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         const y = batch.rew.data.map((r, i) => r + gamma * (1 - batch.done.data[i]) * next[i])
         const q = qNet.forward(batch.obs)
         const bellman = q.gather(actions).sub(Tensor.column(y)).square().mean().mul(0.5)
-        const gap = conservativeGap(q, actions, temperature)
+        const regularizer = cqlRegularizer(q, actions, temperature)
         opt.lr = decayed(p.n("lr"), step, p.n("updates"))
-        opt.step(bellman.add(gap.mul(alpha)))
+        opt.step(bellman.add(regularizer.mul(alpha)))
         softUpdate(target.params, qNet.params, p.n("tau"))
 
         if (step % p.n("eval_every") === 0) {
@@ -63,7 +63,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
                     actual: mean(tests.map((ep) => discountedSuccess(ep, gamma))),
                     predicted: mean(Array.from(stateValue(qNet, first))),
                     bellman: bellman.item(),
-                    gap: gap.item(),
+                    regularizer: regularizer.item(),
                     data_success: mean(data.map((ep) => Number(ep.success))),
                 },
                 arrays: {trails, lengths, success, logged, logged_lengths: loggedLengths},

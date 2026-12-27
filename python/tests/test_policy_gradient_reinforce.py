@@ -6,7 +6,7 @@ from conftest import Train
 from rl.core.rng import Rng
 from rl.envs.control import CartPole
 from rl.policy_gradient.common import Policy
-from rl.policy_gradient.reinforce import gradient, gradient_noise, surrogate
+from rl.policy_gradient.reinforce import gradient, gradient_std, surrogate
 
 
 def _toy() -> tuple[Policy, np.ndarray]:
@@ -46,8 +46,8 @@ def test_exact_expectation_matches_the_finite_difference_and_ignores_the_baselin
     np.testing.assert_allclose(expected(2.5), numeric, atol=1e-7)
 
 
-def test_gradient_noise_is_the_root_of_the_summed_variance() -> None:
-    assert np.isclose(gradient_noise([np.array([0.0, 1.0]), np.array([2.0, 1.0])]), np.sqrt(2.0))
+def test_gradient_std_is_the_root_of_the_summed_variance() -> None:
+    assert np.isclose(gradient_std([np.array([0.0, 1.0]), np.array([2.0, 1.0])]), np.sqrt(2.0))
 
 
 def test_learns_to_balance(train: Train) -> None:
@@ -56,7 +56,7 @@ def test_learns_to_balance(train: Train) -> None:
     assert np.mean(returns[-5:]) > 150
 
 
-def test_baseline_reduces_the_gradient_noise(train: Train) -> None:
+def test_baseline_reduces_the_gradient_std(train: Train) -> None:
     on = train("reinforce", seed=2, updates=60)
     off = train("reinforce", seed=2, updates=60, baseline=False)
     late = [np.mean([f.metrics["grad_std"] for f in run[-15:]]) for run in (on, off)]

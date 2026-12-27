@@ -152,7 +152,7 @@ def is_grammatical(s: Tokens) -> bool:
 
 
 def gold_score(s: Tokens) -> float:
-    """What the simulated annotator really wants. The learner never reads this function."""
+    """The gold score of the simulated annotator. The learner never reads this function."""
     words = [t for t in s if t != END]
     score = 1.5 * (SAFELY in words) + 1.0 * (s[0] == PLEASE) - 1.5 * (FAST in words)
     score -= 1.0 * (len(words) - len(set(words)))
@@ -160,7 +160,7 @@ def gold_score(s: Tokens) -> float:
 
 
 def annotate(a: Tokens, b: Tokens, rng: Rng) -> tuple[Tokens, Tokens]:
-    """(preferred, rejected), drawn from the Bradley-Terry model on the gold scores."""
+    """(preferred, dispreferred), drawn from the Bradley-Terry model on the gold scores."""
     p = 1.0 / (1.0 + float(np.exp(gold_score(b) - gold_score(a))))
     return (a, b) if rng.uniform() < p else (b, a)
 

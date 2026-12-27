@@ -15,8 +15,8 @@ for each gradient step:
     pi(. | s') = softmax(Q(s'; theta_target) / T)
     y = r + gamma * (1 - terminated) * sum_a' pi(a' | s') Q(s', a'; theta_target)  # 2
     bellman = mean of (Q(s, a; theta) - y)^2 / 2
-    gap = mean of T * logsumexp(Q(s; theta) / T) - Q(s, a; theta)             # 3
-    one Adam step on bellman + alpha * gap                                    # 4
+    regularizer = mean of T * logsumexp(Q(s; theta) / T) - Q(s, a; theta)             # 3
+    one Adam step on bellman + alpha * regularizer                                    # 4
     theta_target = (1 - tau) * theta_target + tau * theta
 drive with argmax Q(s; theta)                                                 # 5`
 
@@ -32,12 +32,11 @@ const CqlPage = () => {
                 en={<p>
                     A robot fleet leaves behind months of logs, and new experiments are expensive or unsafe. Offline RL asks for the
                     best policy that a fixed dataset supports, without a single new step in the environment. Q-learning is
-                    off-policy, so it looks ready for this. In practice its values can grow without bound and the policy
-                    drives into the wall. This page explains where the error comes from and how Conservative Q-Learning (CQL; Kumar et
+                    off-policy, so it can in principle be applied here. In practice its values can grow without bound and the policy runs into the wall. This page explains where the error comes from and how Conservative Q-Learning (CQL; Kumar et
                     al., 2020) adds one term to the loss that lowers the Q-values.
                 </p>}
                 ko={<p>
-                    로봇을 여러 대 굴리면 몇 달 치 기록이 쌓인다. 반면 새로 실험하는 것은 비싸거나 위험하다. offline RL은 환경과 한
+                    로봇을 여러 대 굴리면 몇 달 치 기록이 쌓인다. 반면 새로 실험하는 것은 비싸거나 위험하다. Offline RL은 환경과 한
                     번도 더 상호작용하지 않고, 고정된 데이터로 얻을 수 있는 가장 좋은 정책을 찾는 문제다. Q-learning은 off-policy이니
                     그대로 쓰면 될 것 같다. 하지만 실제로 돌려 보면 Q-value가 끝없이 커지고 정책은 벽으로 돌진하곤 한다. 이 페이지에서는 그
                     오차가 어디서 생기는지 설명하고, Conservative Q-Learning(CQL, Kumar et al., 2020)이 손실에 항 하나를 더해 Q-value를 낮추는 방법을 다룬다.
@@ -64,18 +63,18 @@ const CqlPage = () => {
                         The pair <InlineMath math="(s, a)"/> comes from the data, but <InlineMath math="a'"/> ranges over all
                         actions. If the log never contains <InlineMath math="a'"/> in <InlineMath math="s'"/>, no regression
                         target has ever corrected <InlineMath math="Q(s', a')"/>. Its value is whatever the network
-                        extrapolates. Some of these guesses are too high, and the policy prefers exactly those. The error enters
+                        extrapolates. Some of these estimates are too high, and the policy prefers exactly those. The error enters
                         the target, raises <InlineMath math="Q(s, a)"/>, and moves on to earlier states.
                     </p>
                     <p>
-                        An online agent has the same errors, but it tries the overestimated action, receives a lower return, and corrects the value. A fixed dataset never gives this answer. The effect is called extrapolation error (Fujimoto et al.,
+                        An online agent has the same errors, but it tries the overestimated action, receives a lower return, and corrects the value. A fixed dataset never gives this feedback. The effect is called extrapolation error (Fujimoto et al.,
                         2019) and concerns <em>out-of-distribution</em> actions. The states in the loss are not the problem here,
                         since training evaluates only states that occur in the log.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        Q-learning의 target을 값이 큰 행동을 선호하는 정책으로 쓴다. temperature <InlineMath math="T"/>가 0으로 가면
+                        Q-learning의 target을 값이 큰 행동을 선호하는 정책으로 쓴다. Temperature <InlineMath math="T"/>가 0으로 가면
                         평균은 최댓값이 된다.
                     </p>
                     <BlockMath math={TARGET}/>
@@ -94,7 +93,7 @@ const CqlPage = () => {
                         고른다. 이 오차가 target에 들어가 <InlineMath math="Q(s, a)"/>를 올리고, 다시 그 앞의 상태로 번진다.
                     </p>
                     <p>
-                        online agent에게도 같은 오차가 있다. 하지만 높게 잘못 평가한 행동을 직접 해 보고, 기대에 못 미치면 값을 고친다.
+                        Online agent에게도 같은 오차가 있다. 하지만 높게 잘못 평가한 행동을 직접 해 보고, 기대에 못 미치면 값을 고친다.
                         고정된 데이터에서는 이런 답을 얻을 수 없다. 이 현상을 extrapolation error라고 하고(Fujimoto et al., 2019), 문제가 되는
                         행동을 <em>out-of-distribution</em> action이라고 한다. 학습할 때 계산하는 상태는 모두 기록에 있는 상태라서, 여기서
                         문제가 되는 것은 상태가 아니라 행동이다.
@@ -107,7 +106,7 @@ const CqlPage = () => {
                 en={<>
                     <p>
                         CQL adds a term that lowers the values of actions chosen by a distribution <InlineMath math="\mu"/> and
-                        raises those of the logged actions. The adversary <InlineMath math="\mu"/> looks for overrated actions, and
+                        raises those of the logged actions. The distribution <InlineMath math="\mu"/> looks for overestimated actions, and
                         an entropy bonus keeps it spread out:
                     </p>
                     <BlockMath math={FAMILY}/>
@@ -136,7 +135,7 @@ const CqlPage = () => {
                     <p>
                         The difference of the two new terms equals <InlineMath math="-T \log \pi(a \mid s)"/>. The regularizer is
                         therefore the loss of behavior cloning, applied to the softmax policy. A large{" "}
-                        <InlineMath math="\alpha"/> imitates the data, a small one trusts the Bellman backup, and offline RL works
+                        <InlineMath math="\alpha"/> imitates the data, a small one follows the Bellman backup, and offline RL works
                         between the two. The paper uses <InlineMath math="T = 1"/>. Here all returns lie between 0 and 1, so a
                         temperature of 0.02 is needed for the policy to tell actions apart.
                     </p>
@@ -153,7 +152,7 @@ const CqlPage = () => {
                         ["\\mu", <><strong>새로 추가된 항</strong>. Q-value가 높은 행동을 찾는 분포</>],
                         ["\\hat\\pi_\\beta", "데이터에 나타난 behaviour policy"],
                         ["\\mathcal{H}(\\mu)", "그 분포의 entropy"],
-                        ["T", "temperature. entropy의 비중이다"],
+                        ["T", "temperature. Entropy의 비중이다"],
                         ["y", "앞 절의 target"],
                         ["D", "transition (s, a, r, s', d)를 모은 고정된 데이터"],
                     ]}/>
@@ -173,7 +172,7 @@ const CqlPage = () => {
                     <p>
                         새로 생긴 두 항의 차이는 <InlineMath math="-T \log \pi(a \mid s)"/>와 같다. 곧 이 regularizer는 softmax 정책에
                         behavior cloning의 손실을 준 것이다. <InlineMath math="\alpha"/>가 크면 데이터를 흉내 내고, 작으면 Bellman backup을
-                        믿는다. offline RL은 그 사이에서 움직인다. 원 논문은 <InlineMath math="T = 1"/>을 쓴다. 여기서는 return이 모두 0과 1
+                        믿는다. Offline RL은 그 사이에서 움직인다. 원 논문은 <InlineMath math="T = 1"/>을 쓴다. 여기서는 return이 모두 0과 1
                         사이에 있어서, temperature를 0.02로 낮춰야 정책이 행동을 구별할 수 있다.
                     </p>
                 </>}
@@ -203,10 +202,10 @@ const CqlPage = () => {
                         <InlineMath math="\alpha"/>가 sampling error를 상쇄할 만큼 커야 한다. 아래 증명은 sampling error가 없는 경우를 다룬다.
                         논문은 학습 중에 정책이 천천히 변하는 경우로도 결과를 넓혔다. 신경망에 대해서는 증명된 것이 없다.</li>
                     <li><strong>이 bound는 정책에 대한 평균에만 적용된다.</strong> 두 번째 항이 기록된 행동의 값을 올리므로, 행동 하나의
-                        Q-value는 참값보다 높아질 수 있다. 그래서 여기서는 target에서 <InlineMath math="\pi"/>에 대한 평균을 쓴다. target에
+                        Q-value는 참값보다 높아질 수 있다. 그래서 여기서는 target에서 <InlineMath math="\pi"/>에 대한 평균을 쓴다. Target에
                         최댓값을 그대로 썼을 때는 예측값이 가능한 최대 return인 1을 넘어 버렸다.</li>
                     <li><strong><InlineMath math="\alpha"/>에 민감하다.</strong> 알맞은 크기는 보상의 크기와 데이터에 따라 다르다. 환경에서
-                        시험해 보지 않고는 안전하게 고를 방법이 없다. offline RL 전반의 어려움이기도 하다.</li>
+                        시험해 보지 않고는 안전하게 고를 방법이 없다. Offline RL 전반의 어려움이기도 하다.</li>
                     <li><strong>비용</strong>은 DQN과 같다. 행동이 이산이면 이미 계산한 출력으로 log-sum-exp를 구한다. 연속이면 행동을
                         표집해 추정해야 한다.</li>
                 </ul>}
@@ -228,7 +227,7 @@ const CqlPage = () => {
                     <li>Sample uniformly. Nothing is ever added to <InlineMath math="D"/>.</li>
                     <li>Average over all actions of the policy. This is the place where unseen actions enter. As in DQN, only
                         true termination removes the bootstrap.</li>
-                    <li>Compute the gap on the states of the log. It is zero only when the policy is certain of the logged
+                    <li>Compute the regularizer on the states of the log. It is zero only when the policy is certain of the logged
                         action.</li>
                     <li>With <InlineMath math="\alpha = 0"/> this step is offline Q-learning. A frequent mistake is to tune{" "}
                         <InlineMath math="\alpha"/> by the Bellman error. That error can be small while every value is far too
@@ -240,10 +239,10 @@ const CqlPage = () => {
                     <li>균등하게 뽑는다. <InlineMath math="D"/>에는 아무것도 더하지 않는다.</li>
                     <li>정책이 고를 수 있는 모든 행동에 대해 평균을 낸다. 데이터에 없는 행동이 끼어드는 곳이 여기다. DQN처럼 정말로
                         종료됐을 때만 bootstrap을 뺀다.</li>
-                    <li>기록에 있는 상태에서 gap을 계산한다. 정책이 기록된 행동을 확신할 때만 0이 된다.</li>
+                    <li>기록에 있는 상태에서 regularizer를 계산한다. 정책이 기록된 행동을 확신할 때만 0이 된다.</li>
                     <li><InlineMath math="\alpha = 0"/>이면 offline Q-learning이다. Bellman error를 보고 <InlineMath math="\alpha"/>를 고르는
                         실수를 하기 쉽다. 모든 값이 터무니없이 커도 이 오차는 작을 수 있다.</li>
-                    <li>evaluation rollout에서는 확률이 가장 높은 방향으로 간다. 환경은 이렇게 성능을 잴 때만 쓰고 학습에는 쓰지 않는다.</li>
+                    <li>Evaluation rollout에서는 확률이 가장 높은 방향으로 간다. 환경은 이렇게 성능을 잴 때만 쓰고 학습에는 쓰지 않는다.</li>
                 </ol>}
             />
 

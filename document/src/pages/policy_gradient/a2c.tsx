@@ -28,14 +28,13 @@ const A2cPage = () => {
                 en={<p>
                     REINFORCE waits for the end of an episode and weights each action with everything that happened afterwards.
                     Actor-critic methods replace part of that sampled future with a learned value function. The <em>actor</em> is
-                    the policy, the <em>critic</em> estimates how good a state is, and learning can start after a few steps. The
-                    price is bias, since the critic is wrong at first. Generalized advantage estimation (GAE) has one parameter
-                    that sets how much to trust it.
+                    the policy, the <em>critic</em> estimates how good a state is, and learning can start after a few steps. The estimate is biased, since the critic is wrong at first. Generalized advantage estimation (GAE) has one parameter
+                    that sets the weight of the critic.
                 </p>}
                 ko={<p>
-                    REINFORCE는 episode가 끝나기를 기다렸다가, 행동마다 그 뒤에 일어난 일 전체를 가중치로 쓴다. actor-critic은 sample로
-                    얻은 미래의 일부를 학습한 value function으로 대신한다. <em>actor</em>는 정책이고 <em>critic</em>은 상태가 얼마나 좋은지
-                    추정한다. 몇 스텝만 모아도 바로 갱신할 수 있다. 대신 편향이 생긴다. 처음에는 critic이 틀리기 때문이다. generalized
+                    REINFORCE는 episode가 끝나기를 기다렸다가, 행동마다 그 뒤에 일어난 일 전체를 가중치로 쓴다. Actor-critic은 sample로
+                    얻은 미래의 일부를 학습한 value function으로 대신한다. <em>Actor</em>는 정책이고 <em>critic</em>은 상태가 얼마나 좋은지
+                    추정한다. 몇 스텝만 모아도 바로 갱신할 수 있다. 대신 편향이 생긴다. 처음에는 critic이 틀리기 때문이다. Generalized
                     advantage estimation(GAE)은 critic을 얼마나 믿을지 파라미터 하나로 정한다.
                 </p>}
             />
@@ -76,7 +75,7 @@ const A2cPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        value function을 baseline으로 쓰면, policy gradient에서 행동에 붙는 가중치는 평균적으로 <em>advantage</em>가 된다. 그
+                        Value function을 baseline으로 쓰면, policy gradient에서 행동에 붙는 가중치는 평균적으로 <em>advantage</em>가 된다. 그
                         상태에서 정책이 평균적으로 하는 행동보다 얼마나 나은지를 나타내는 값이다.
                     </p>
                     <BlockMath math="\begin{gathered} \nabla_\theta J \propto \mathbb{E}\big[\nabla_\theta \log \pi_\theta(a \mid s)\, A^\pi(s, a)\big] \\[4pt] A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s) \end{gathered}"/>
@@ -100,9 +99,9 @@ const A2cPage = () => {
                         ["V_w", "가중치 w를 쓰는 critic 신경망"],
                     ]}/>
                     <p>
-                        critic이 정확하다면 <InlineMath math="(s_t, a_t)"/>가 주어졌을 때 <InlineMath math="\delta_t"/>의 평균은
+                        Critic이 정확하다면 <InlineMath math="(s_t, a_t)"/>가 주어졌을 때 <InlineMath math="\delta_t"/>의 평균은
                         정확히 <InlineMath math="Q^\pi(s_t, a_t) - V^\pi(s_t)"/>이다. 한 스텝의 무작위성만 들어 있어서 분산도 작다.
-                        critic이 틀리면 이 값도 한쪽으로 치우쳐 틀리고, sample을 늘려도 나아지지 않는다.
+                        Critic이 틀리면 이 값도 한쪽으로 치우쳐 틀리고, sample을 늘려도 나아지지 않는다.
                     </p>
                 </>}
             />
@@ -172,7 +171,7 @@ const A2cPage = () => {
                     <GaeWeights/>
                     <p>
                         <InlineMath math="\lambda = 0"/>이면 TD error 하나만 남는다. <InlineMath math="\lambda = 1"/>이면 합이 정리되어
-                        sampled return에서 <InlineMath math="V_w(s_t)"/>를 뺀 값이 된다. baseline을 쓰는 REINFORCE의 가중치와 같다. 그
+                        sampled return에서 <InlineMath math="V_w(s_t)"/>를 뺀 값이 된다. Baseline을 쓰는 REINFORCE의 가중치와 같다. 그
                         사이에서는 먼 미래의 TD error가 작게 반영되어 noise가 제한되고, critic은 일부만 믿는다. 보통 0.95 근처의 값을
                         쓴다.
                     </p>
@@ -205,8 +204,8 @@ const A2cPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        policy gradient 방법은 정책 자신의 무작위성으로만 exploration을 한다. 확률이 너무 일찍 0이나 1에 가까워지면 다른 행동은 다시
-                        시도하지 않는다. objective에 정책의 entropy를 더하면 이 과정이 늦춰진다.
+                        Policy gradient 방법은 정책 자신의 무작위성으로만 exploration을 한다. 확률이 너무 일찍 0이나 1에 가까워지면 다른 행동은 다시
+                        시도하지 않는다. Objective에 정책의 entropy를 더하면 이 과정이 늦춰진다.
                     </p>
                     <BlockMath math="\begin{gathered} L(\theta) = \mathbb{E}\big[\log \pi_\theta(a \mid s)\, \hat A + c\, H\big(\pi_\theta(\cdot \mid s)\big)\big] \\[4pt] H(\pi) = -\sum_a \pi(a) \log \pi(a) \end{gathered}"/>
                     <Terms items={[
@@ -241,14 +240,14 @@ const A2cPage = () => {
                         the rest.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>critic이 정확하거나 <InlineMath math="\lambda = 1"/>일 때만 편향이 없다.</strong> 아래 증명은 편향의
+                    <li><strong>Critic이 정확하거나 <InlineMath math="\lambda = 1"/>일 때만 편향이 없다.</strong> 아래 증명은 편향의
                         크기를 critic의 최대 오차로 제한한다.</li>
                     <li><strong>여기서는 수렴이 보장되지 않는다.</strong> 두 신경망이 동시에 배우면서 서로의 문제를 바꾼다. 알려진
                         actor-critic 수렴 결과는 critic이 actor보다 빨리 배우고 function approximation의 꼴이 제한된 경우를 다룬다.</li>
-                    <li><strong>On-policy다.</strong> batch는 한 번 갱신에 쓰고 버린다.</li>
+                    <li><strong>On-policy다.</strong> Batch는 한 번 갱신에 쓰고 버린다.</li>
                     <li><strong>갱신 한 번의 비용</strong>은 <InlineMath math="N T"/>스텝에 대한 두 신경망의 forward pass와 backward pass 한 번씩이다.
                         GAE 계산은 뒤에서 앞으로 한 번 훑는 <InlineMath math="O(N T)"/>이다.</li>
-                    <li><strong>episode가 끝나지 않아도 배운다.</strong> 나머지를 critic이 채우므로 rollout을 episode 중간에서 끊어도
+                    <li><strong>Episode가 끝나지 않아도 배운다.</strong> 나머지를 critic이 채우므로 rollout을 episode 중간에서 끊어도
                         된다.</li>
                 </ul>}
             />
@@ -277,15 +276,15 @@ const A2cPage = () => {
                     <li>The target contains the critic itself. It is held fixed during the step, as in TD learning.</li>
                 </ol>}
                 ko={<ol>
-                    <li>모든 환경이 같은 가중치를 쓴다. episode가 끝난 환경은 바로 초기화하고 계속 진행한다. 그래서 batch는 언제나{" "}
+                    <li>모든 환경이 같은 가중치를 쓴다. Episode가 끝난 환경은 바로 초기화하고 계속 진행한다. 그래서 batch는 언제나{" "}
                         <InlineMath math="N T"/>행이다.</li>
                     <li>다음 상태의 value를 없애는 것은 진짜 종료일 때뿐이다. 시간 제한으로 끊겼을 때는 마지막에 도달한 상태의 value를
                         쓴다. 초기화한 뒤의 첫 상태의 value를 쓰면 안 된다. 둘을 혼동하는 버그가 흔하다.</li>
-                    <li>episode가 끝날 때마다, 그리고 환경마다 자기 구간이 끝날 때 합을 끊어야 한다. 그러지 않으면 관계없는 episode의
+                    <li>Episode가 끝날 때마다, 그리고 환경마다 자기 구간이 끝날 때 합을 끊어야 한다. 그러지 않으면 관계없는 episode의
                         TD error가 섞여 들어온다.</li>
-                    <li>actor에게 advantage는 상수다. 코드는 critic에 별도의 신경망을 쓴다. 그래서 두 손실의 크기를 맞출 필요가
+                    <li>Actor에게 advantage는 상수다. 코드는 critic에 별도의 신경망을 쓴다. 그래서 두 손실의 크기를 맞출 필요가
                         없다.</li>
-                    <li>target에는 critic 자신이 들어 있다. TD 학습처럼 갱신하는 동안에는 고정된 값으로 본다.</li>
+                    <li>Target에는 critic 자신이 들어 있다. TD 학습처럼 갱신하는 동안에는 고정된 값으로 본다.</li>
                 </ol>}
             />
 
@@ -392,7 +391,7 @@ const A2cPage = () => {
                     ko={<>
                         <p>
                             critic의 오차를 <InlineMath math="e(s) = V_w(s) - V^\pi(s)"/>라 하고, 모든 상태에서{" "}
-                            <InlineMath math="|e(s)| \le \epsilon"/>이라고 하자. terminal state의 value와 오차는 0이고, rollout은 중간에 끊기지
+                            <InlineMath math="|e(s)| \le \epsilon"/>이라고 하자. Terminal state의 value와 오차는 0이고, rollout은 중간에 끊기지
                             않을 만큼 길다고 가정한다.
                         </p>
                         <p><strong>1단계.</strong> <InlineMath math="n"/>스텝 추정값에서 <InlineMath math="V_w"/>를{" "}
@@ -406,7 +405,7 @@ const A2cPage = () => {
                             ["\\gamma", "discount factor"],
                         ]}/>
                         <p>
-                            <strong>2단계.</strong> <InlineMath math="e(s_t)"/>는 행동과 무관하다. baseline과 같은 역할을 하므로 기울기의
+                            <strong>2단계.</strong> <InlineMath math="e(s_t)"/>는 행동과 무관하다. Baseline과 같은 역할을 하므로 기울기의
                             기댓값에 영향을 주지 않는다. 첫 번째 항만 문제가 되고, 그 크기는{" "}
                             <InlineMath math="\gamma^n \epsilon"/>을 넘지 않는다.
                         </p>
@@ -437,13 +436,13 @@ const A2cPage = () => {
                     </p>
                     <p>
                         Compare values of <code>lam</code>. Early in the run the standard deviation grows with it, about 0.08 at 0, 0.19
-                        at 0.95, and 0.25 at 1. The quietest estimate learns worst. At 0, where the critic's errors enter directly,
+                        at 0.95, and 0.25 at 1. The estimate with the smallest standard deviation learns worst. At 0, where the critic's errors enter directly,
                         five seeds ended between 80 and 145, and at 0.5 the results varied from about 30 to 200. With 0.95 and 1
                         every seed ended near 200. Cart-pole has no randomness of its own and episodes are short, so a full return is not very
                         noisy here, and this task does not show a disadvantage of 1.
                     </p>
                     <p>
-                        Set <code>entropy_coef</code> to 0.1. The policy stays close to a coin flip and the return stops
+                        Set <code>entropy_coef</code> to 0.1. The policy stays close to uniform and the return stops
                         between roughly 130 and 170. With <code>envs</code> at 1 the curve rises after fewer steps, since the same number of
                         steps now gives eight times as many updates. The policy of three of the five seeds got
                         worse again for a while later in the run, and all recovered. Correlated batches do little harm on a task
@@ -461,15 +460,15 @@ const A2cPage = () => {
                         <code>lam</code>을 바꿔 비교해 본다. 학습 초기에 표준편차는 <code>lam</code>이 클수록 크다. 0일 때 약 0.08,
                         0.95일 때 0.19, 1일 때 0.25다. 그런데 noise가 가장 작은 추정값이 가장 못 배운다. 0에서는 critic의 오차가 그대로
                         들어가서 seed 다섯 개가 return 80~145로 끝났다. 0.5에서는 결과가 30과 200 사이로 들쭉날쭉했다. 0.95와 1에서는
-                        모든 seed가 200 근처로 끝났다. cart-pole은 환경 자체에 무작위성이 없고 episode도 짧아서 return 전체를 써도 noise가 크지
+                        모든 seed가 200 근처로 끝났다. Cart-pole은 환경 자체에 무작위성이 없고 episode도 짧아서 return 전체를 써도 noise가 크지
                         않다. 그래서 이 과제에서는 1의 단점이 드러나지 않는다.
                     </p>
                     <p>
-                        <code>entropy_coef</code>를 0.1로 올리면 정책이 동전 던지기에 가까운 상태에 머물고 return은 대략
+                        <code>entropy_coef</code>를 0.1로 올리면 정책이 uniform에 가까운 상태에 머물고 return은 대략
                         130과 170 사이에서 멈춘다. <code>envs</code>를 1로 두면 오히려 더 적은 스텝에서 곡선이 올라간다. 같은 스텝 수로 갱신을 여덟
-                        배 많이 하기 때문이다. seed 다섯 개 중 셋은 나중에 정책이 한동안 나빠졌다가 회복했다. 이렇게 작은 과제에서는 batch 안의
+                        배 많이 하기 때문이다. Seed 다섯 개 중 셋은 나중에 정책이 한동안 나빠졌다가 회복했다. 이렇게 작은 과제에서는 batch 안의
                         상관이 별로 해롭지 않다. 여기서 병렬 환경의 이점은
-                        계산에 있다. forward pass 한 번으로 모든 환경의 행동을 구한다.
+                        계산에 있다. Forward pass 한 번으로 모든 환경의 행동을 구한다.
                     </p>
                 </>}
             />
@@ -504,7 +503,7 @@ const A2cPage = () => {
                     multiplied by 0.02, because a small tanh critic has trouble producing values near 100.
                 </p>}
                 ko={<p>
-                    rollout 수집과 GAE 호출은 <code>common.py</code>와 <code>common.ts</code>에 있고 TRPO, PPO와 함께 쓴다. A3C 논문과
+                    Rollout 수집과 GAE 호출은 <code>common.py</code>와 <code>common.ts</code>에 있고 TRPO, PPO와 함께 쓴다. A3C 논문과
                     다른 점은 다음과 같다. 갱신을 동기화했고, actor와 critic에 신경망을 따로 쓰며, RMSProp 대신 Adam을 쓰고,{" "}
                     <InlineMath math="n"/>스텝 return 대신 GAE를 쓴다. 보상에는 0.02를 곱했다. 작은 tanh critic은 100 근처의 값을 내는
                     데 애를 먹기 때문이다.

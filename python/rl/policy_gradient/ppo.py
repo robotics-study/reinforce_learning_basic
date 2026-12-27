@@ -23,7 +23,7 @@ from rl.policy_gradient.common import (
 
 
 def clipped_objective(ratio: Tensor, adv: Tensor, clip: float) -> Tensor:
-    """min(r A, clip(r) A): moving r past the clip range earns nothing more."""
+    """min(r A, clip(r) A): moving r past the clip range does not increase the objective."""
     return ratio.mul(adv).minimum(ratio.clip(1.0 - clip, 1.0 + clip).mul(adv))
 
 

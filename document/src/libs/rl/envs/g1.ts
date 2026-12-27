@@ -3,7 +3,7 @@ import xml from "../../../../../configs/envs/g1.xml?raw"
 import {physics} from "./physics"
 
 // 평지 위의 Unitree G1. python/rl/envs/g1.py의 미러.
-// 정책은 제자리걸음 리듬을 기준으로 다리 관절 12개를 움직인다. 허리는 고정하고 팔은 리듬에 맞춰
+// 정책은 제자리걸음 reference motion을 기준으로 다리 관절 12개를 움직인다. 허리는 고정하고 팔은 gait phase에 맞춰
 // 흔든다. 관측 47개는 실제 로봇이 잴 수 있는 값이다.
 const STAND = [
     -0.312, 0, 0, 0.669, -0.363, 0, -0.312, 0, 0, 0.669, -0.363, 0,
@@ -14,7 +14,7 @@ const SUBSTEPS = 5
 export const DT = 0.02
 const STEP_HZ = 1.25
 const SWING = 0.45            // 한 주기에서 발이 떠 있는 비율
-const LIFT = 0.25             // 리듬이 고관절과 발목을 움직이는 폭(rad). 무릎은 두 배로 굽힌다
+const LIFT = 0.25             // reference motion이 고관절과 발목을 움직이는 폭(rad). 무릎은 두 배로 굽힌다
 const ACTION_SCALE = 0.25
 const SHOULDERS = [15, 22]
 
@@ -50,7 +50,7 @@ export class G1 {
         return this.observe()
     }
 
-    // 요청 속도가 없으면 리듬을 멈추고 두 발로 선다.
+    // 요청 속도가 없으면 gait phase를 멈추고 두 발로 선다.
     get standing(): boolean {
         return this.command.reduce((s, c) => s + Math.abs(c), 0) < 0.05
     }
@@ -98,7 +98,7 @@ export class G1 {
         const obs = [0.25 * v[3], 0.25 * v[4], 0.25 * v[5], ...this.up(), ...this.command]
         for (let i = 0; i < N_LEG; i++) obs.push(q[7 + i] - STAND[i])
         for (let i = 0; i < N_LEG; i++) obs.push(0.05 * v[6 + i])
-        // 서 있어야 할 때도 시계가 돌면 로봇이 제자리걸음을 한다.
+        // 서 있어야 할 때도 phase가 진행하면 로봇이 제자리걸음을 한다.
         const beat = this.standing ? 0 : 1
         const angle = 2 * Math.PI * this.phase
         obs.push(...this.last, beat * Math.sin(angle), beat * Math.cos(angle))

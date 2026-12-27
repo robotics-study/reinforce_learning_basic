@@ -4,7 +4,7 @@ import {Adam} from "../../nn/optim"
 import {Tensor} from "../../nn/tensor"
 import {advantages, Collector, makeCritic, mean, minibatches, normalized, Policy, valueLoss} from "./common"
 
-// min(r A, clip(r) A): moving r past the clip range earns nothing more.
+// min(r A, clip(r) A): moving r past the clip range does not increase the objective.
 const clippedObjective = (ratio: Tensor, adv: Tensor, clip: number): Tensor =>
     ratio.mul(adv).minimum(ratio.clip(1 - clip, 1 + clip).mul(adv))
 

@@ -24,7 +24,7 @@ export const ExplorationScene = ({visits, bonus, path, noisyTv}: {
                 <RobotGridScene grid={ROOMS} values={visits.map((n) => Math.log1p(n))} walks={[{states: path}]} marks={marks}/>
             </div>
             <div>
-                <Caption>{t("Bonus paid now for leaving each cell", "지금 칸마다 받을 수 있는 bonus")}</Caption>
+                <Caption>{t("Current bonus for leaving each cell", "지금 칸마다 받을 수 있는 bonus")}</Caption>
                 <GridScene grid={ROOMS} values={bonus} marks={marks} showNumbers={false}/>
             </div>
         </div>

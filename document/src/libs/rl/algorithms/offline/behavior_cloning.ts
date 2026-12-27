@@ -35,8 +35,8 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
     const labels: Point[] = []
     for (let episode = 1; episode <= p.n("episodes"); episode++) {
         // The first episode is always the expert's; an untrained learner visits nothing useful.
-        const learnerDrives = p.b("dagger") && episode > 1
-        const demo = rollout(env, drawNear(DOCK, rng), learnerDrives ? learner : expert)
+        const learnerActs = p.b("dagger") && episode > 1
+        const demo = rollout(env, drawNear(DOCK, rng), learnerActs ? learner : expert)
         states.push(...demo.obs.slice(0, -1))
         labels.push(...expertLabels(demo, clearance))
 

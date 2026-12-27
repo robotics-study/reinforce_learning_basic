@@ -135,14 +135,14 @@ export function isGrammatical(s: Tokens): boolean {
         && body.slice(3, -1).every((t) => ADVERBS.includes(t))
 }
 
-// What the simulated annotator really wants. The learner never reads this function.
+// The gold score of the simulated annotator. The learner never reads this function.
 export function goldScore(s: Tokens): number {
     const words = s.filter((t) => t !== END)
     const score = (words.includes(SAFELY) ? 1.5 : 0) + (s[0] === PLEASE ? 1 : 0) - (words.includes(FAST) ? 1.5 : 0)
     return score - (words.length - new Set(words).size) - (isGrammatical(s) ? 0 : 2)
 }
 
-// [preferred, rejected], drawn from the Bradley-Terry model on the gold scores.
+// [preferred, dispreferred], drawn from the Bradley-Terry model on the gold scores.
 export function annotate(a: Tokens, b: Tokens, rng: Rng): [Tokens, Tokens] {
     const p = 1 / (1 + Math.exp(goldScore(b) - goldScore(a)))
     return rng.uniform() < p ? [a, b] : [b, a]

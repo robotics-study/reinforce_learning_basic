@@ -77,14 +77,14 @@ const OfflineIntro = () => {
                     </p>
                 </>}
                 ko={<>
-                    <p>이 대분류에는 objective가 둘 나온다. imitation learning은 기록된 행동의 likelihood를 최대화한다.</p>
+                    <p>이 대분류에는 objective가 둘 나온다. Imitation learning은 기록된 행동의 likelihood를 최대화한다.</p>
                     <BlockMath math="\max_\pi\; \mathbb{E}_{(s,a) \sim D}\big[\log \pi(a \mid s)\big]"/>
                     <Terms items={[
                         ["\\pi", "배우려는 정책"],
                         ["D", "behaviour policy나 expert가 한 번 기록해 둔 데이터"],
                         ["(s, a)", "기록된 상태와 행동"],
                     ]}/>
-                    <p>offline RL은 return을 최대화한다. 다만 <InlineMath math="D"/>에 있는 보상과 transition만 쓸 수 있으므로 데이터 근처에
+                    <p>Offline RL은 return을 최대화한다. 다만 <InlineMath math="D"/>에 있는 보상과 transition만 쓸 수 있으므로 데이터 근처에
                         머물러야 한다.</p>
                     <BlockMath math="\max_\pi\; \mathbb{E}_\pi\Big[\sum_t \gamma^t r_t\Big] \quad \text{subject to } \pi \text{ staying close to } \pi_\beta"/>
                     <Terms items={[
@@ -95,7 +95,7 @@ const OfflineIntro = () => {
                     ]}/>
                     <p>
                         두 경우 모두 <strong>distribution shift</strong>를 겪는다. 데이터를 만든 정책과 다르게 행동하면 데이터에 없는 상태에
-                        들어가고, 데이터에 없는 행동을 따져 보게 된다. online agent라면 해 보고 알아낸다. 여기서는 오차가 그대로 남고, value
+                        들어가고, 데이터에 없는 행동을 따져 보게 된다. Online agent라면 해 보고 알아낸다. 여기서는 오차가 그대로 남고, value
                         function은 하필 지나치게 높게 평가한 행동을 고른다.
                     </p>
                 </>}
@@ -111,8 +111,8 @@ const OfflineIntro = () => {
                 </p>}
                 ko={<p>
                     기록된 trajectory 가운데 가장 좋은 것의 return이 한계는 아니다. 그림에서 한 trajectory는 S에서 출발해 실패로 끝나고, 다른 trajectory는
-                    엉뚱한 곳에서 출발해 G에 닿는다. 둘은 같은 지점을 지난다. bootstrap으로 value를 배우는 방법은 한쪽의 앞부분과 다른 쪽의
-                    뒷부분을 이을 수 있다. trajectory를 통째로 따라 하는 방법에는 그럴 이유가 없다. IQL과 Decision Transformer 페이지에서 같은
+                    엉뚱한 곳에서 출발해 G에 닿는다. 둘은 같은 지점을 지난다. Bootstrap으로 value를 배우는 방법은 한쪽의 앞부분과 다른 쪽의
+                    뒷부분을 이을 수 있다. Trajectory를 통째로 따라 하는 방법에는 그럴 이유가 없다. IQL과 Decision Transformer 페이지에서 같은
                     지도로 이 차이를 시험한다.
                 </p>}
             />
@@ -146,12 +146,12 @@ const OfflineIntro = () => {
                         <tr><td>{link("behavior_cloning", "Behavior cloning")}</td><td>아니요</td><td>없음</td><td>안 됨</td><td>신경 쓰지 않는다. DAgger는 expert에게 label을 더 받는다</td></tr>
                         <tr><td>{link("cql", "CQL")}</td><td>예</td><td>Q</td><td>됨</td><td>데이터에 없는 행동의 값을 내린다</td></tr>
                         <tr><td>{link("iql", "IQL")}</td><td>예</td><td>Q와 V</td><td>됨</td><td>그런 행동은 평가하지 않는다</td></tr>
-                        <tr><td>{link("decision_transformer", "Decision Transformer")}</td><td>예. 입력으로 쓴다</td><td>없음</td><td>안 됨</td><td>return을 조건으로 따라 한다</td></tr>
+                        <tr><td>{link("decision_transformer", "Decision Transformer")}</td><td>예. 입력으로 쓴다</td><td>없음</td><td>안 됨</td><td>Return을 조건으로 따라 한다</td></tr>
                         <tr><td>{link("diffusion_policy", "Diffusion Policy")}</td><td>아니요</td><td>없음</td><td>안 됨</td><td>행동의 분포 전체를 따라 한다</td></tr>
                         </tbody>
                     </table>
                     <p>
-                        demonstration이 좋으면 imitation learning이 더 간단하고 그것으로 충분할 때도 많다. 데이터의 질이 들쭉날쭉하고 보상이 적혀 있으면
+                        Demonstration이 좋으면 imitation learning이 더 간단하고 그것으로 충분할 때도 많다. 데이터의 질이 들쭉날쭉하고 보상이 적혀 있으면
                         offline RL을 쓸 만하다. 표에서 학습 도중에 데이터를 새로 모으는 방법은 DAgger뿐이다.
                     </p>
                 </>}

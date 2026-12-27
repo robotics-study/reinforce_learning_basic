@@ -19,7 +19,7 @@ const ValueBasedIntro = () => {
             "cart-pole"],
         [link("dqn_extensions", "Double, Dueling, Prioritized"),
             t("state value plus advantages", "state value와 advantage"),
-            t("the same loss, with a less biased target and weighted samples", "같은 손실. target의 편향을 줄이고 sample에 가중치를 준다"),
+            t("the same loss, with a less biased target and weighted samples", "같은 손실. Target의 편향을 줄이고 sample에 가중치를 준다"),
             "cart-pole"],
         [link("qr_dqn", "Distributional RL"),
             t("N quantiles of the return per action", "행동마다 return의 quantile N개"),
@@ -157,7 +157,7 @@ const ValueBasedIntro = () => {
                         ["\\theta^-", "target을 계산하는 가중치. 예전 사본이거나, target network가 없으면 같은 가중치다"],
                     ]}/>
                     <p>
-                        기울기는 <InlineMath math="Q(s, a; \theta)"/>로만 구하고 target은 상수로 본다. tabular 갈래의 Q-learning과 TD
+                        기울기는 <InlineMath math="Q(s, a; \theta)"/>로만 구하고 target은 상수로 본다. Tabular 갈래의 Q-learning과 TD
                         학습을 알고 있으면 읽을 수 있다. 신경망에는 미분의 chain rule이 필요하다.
                     </p>
                 </>}

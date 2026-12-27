@@ -12,7 +12,7 @@ import {noGrad, Tensor} from "../../nn/tensor"
 const DELTA_SCALE = [0.5, 1.5]
 const LOG_VAR_MIN = -10
 const LOG_VAR_MAX = 0.5
-const FAN = 20            // decisions in each open-loop prediction that is compared with reality
+const OPEN_LOOP_STEPS = 20            // decisions in each open-loop prediction that is compared with reality
 
 const clamp = (x: number, low: number, high: number) => Math.min(high, Math.max(low, x))
 const mean = (xs: ArrayLike<number>) => {
@@ -29,7 +29,7 @@ interface States {
 // (states of one particle per candidate, actions, step index, particle) -> next states
 type Dynamics = (s: States, action: Float64Array, t: number, particle: number) => States
 
-// Network input. Cosine and sine make a full turn invisible to the model.
+// Network input. Cosine and sine take the same value after a full turn.
 const features = (th: number, w: number, action: number): number[] => [Math.cos(th), Math.sin(th), w / 8, action]
 
 // The task's reward, which PETS assumes to be known.
@@ -87,7 +87,7 @@ export function trueDynamics(repeat: number): Dynamics {
 }
 
 // Trajectory sampling: each particle keeps its network for the whole rollout. All candidates
-// share noise[t][particle], so they are compared under the same luck.
+// share noise[t][particle], so they are compared with the same random numbers.
 function learnedDynamics(nets: MLP[], noise: number[][][]): Dynamics {
     return (s, action, t, particle) => {
         const {next, std} = predict(nets[particle], s, action)
@@ -141,26 +141,26 @@ export function plan(p: Params, score: (plans: number[][]) => number[], guess: n
     return mu
 }
 
-// Angles predicted open loop from every FAN-th state with the actions really taken, one row
+// Angles predicted open loop from every OPEN_LOOP_STEPS-th state with the actions really taken, one row
 // per (start, member), and the RMS angle error at each step ahead.
-function openLoop(nets: MLP[], exact: Dynamics, states: number[][], actions: number[]): {fans: number[]; error: number[]} {
-    const fans: number[] = []
-    const square = new Array<number>(FAN + 1).fill(0)
+function openLoop(nets: MLP[], exact: Dynamics, states: number[][], actions: number[]): {predicted: number[]; error: number[]} {
+    const predicted: number[] = []
+    const square = new Array<number>(OPEN_LOOP_STEPS + 1).fill(0)
     let rows = 0
-    for (let t0 = 0; t0 + FAN <= actions.length; t0 += FAN) {
+    for (let t0 = 0; t0 + OPEN_LOOP_STEPS <= actions.length; t0 += OPEN_LOOP_STEPS) {
         for (let e = 0; e < Math.max(1, nets.length); e++) {
             let s: States = {th: Float64Array.of(states[t0][0]), w: Float64Array.of(states[t0][1])}
-            for (let k = 0; k <= FAN; k++) {
-                fans.push(s.th[0])
+            for (let k = 0; k <= OPEN_LOOP_STEPS; k++) {
+                predicted.push(s.th[0])
                 square[k] += (s.th[0] - states[t0 + k][0]) ** 2
-                if (k === FAN) break
+                if (k === OPEN_LOOP_STEPS) break
                 const action = Float64Array.of(actions[t0 + k])
                 s = nets.length ? predict(nets[e], s, action).next : exact(s, action, k, 0)
             }
             rows++
         }
     }
-    return {fans, error: square.map((x) => Math.sqrt(x / rows))}
+    return {predicted, error: square.map((x) => Math.sqrt(x / rows))}
 }
 
 // Mirrors python/rl/model_based/cem_mpc.py.
@@ -213,7 +213,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         }
 
         // Compare open-loop predictions with what happened, before training on it.
-        const {fans, error} = openLoop(learned ? nets : [], trueDynamics(repeat), states, actions)
+        const {predicted, error} = openLoop(learned ? nets : [], trueDynamics(repeat), states, actions)
         const before: States = {
             th: Float64Array.from(actions, (_, i) => states[i][0]), w: Float64Array.from(actions, (_, i) => states[i][1]),
         }
@@ -225,11 +225,11 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
         yield {
             t: episode + 1,
             metrics: {
-                return: ret, error_first: error[1], error_last: error[FAN],
+                return: ret, error_first: error[1], error_last: error[OPEN_LOOP_STEPS],
                 epistemic: learned ? mean(spread) : 0,
                 aleatoric: learned ? mean(oneStep.map((o) => mean(o.std.w))) : 0,
             },
-            arrays: {poses, angles: states.map(([th]) => th), fans, error},
+            arrays: {poses, angles: states.map(([th]) => th), predicted, error},
         }
 
         if (!learned) continue

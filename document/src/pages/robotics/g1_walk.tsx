@@ -134,7 +134,7 @@ const G1WalkPage = () => {
                 ko={<>
                     <p>
                         정책은 실제 로봇의 센서로 얻을 수 있는 숫자 47개를 읽는다. 자기 속도는 보지 못한다. 걷는 로봇이 직접 잴 수 없는 값이기
-                        때문이다. critic은 학습할 때만 쓰므로 더 많은 것을 보아도 된다.
+                        때문이다. Critic은 학습할 때만 쓰므로 더 많은 것을 보아도 된다.
                     </p>
                     <BlockMath math="\begin{gathered} o_t = \big(\omega,\; g,\; c,\; q - \bar q,\; \dot q,\; a_{t-1},\; \sin 2\pi\phi_t,\; \cos 2\pi\phi_t\big) \\[4pt] x_t = \big(o_t,\; v,\; h,\; z^{\mathrm{L}},\; z^{\mathrm{R}}\big) \end{gathered}"/>
                     <Terms items={[
@@ -150,7 +150,7 @@ const G1WalkPage = () => {
                         ["z^{\\mathrm{L}}, z^{\\mathrm{R}}", "왼발과 오른발의 높이"],
                     ]}/>
                     <p>
-                        행동은 <Link to="/algo/go2_walk">Go2 보행</Link>에서처럼 reference motion을 기준으로 다리 관절의 목표를 옮긴다. reference motion은 두 다리를
+                        행동은 <Link to="/algo/go2_walk">Go2 보행</Link>에서처럼 reference motion을 기준으로 다리 관절의 목표를 옮긴다. Reference motion은 두 다리를
                         번갈아 굽힌다. 디딘 발로 체중을 옮기는 동작이 없어서 reference motion만으로는 1초쯤 만에 넘어진다. 허리와 팔은 정책이 움직이지 않고, 팔은
                         같은 gait phase에 맞춰 흔들린다.
                     </p>
@@ -181,8 +181,7 @@ const G1WalkPage = () => {
                     ]}/>
                     <p>
                         Three earlier versions of this reward failed during development, and the failures explain its shape. Without the reference motion, the robot stood still for ten seconds at every requested speed: standing was safe, and the
-                        exponential was flat that far from the goal. With the reference motion but negative rewards at the start, falling early paid
-                        off. For this reason an alive reward of 1.2 per step was added. In the third version, the robot crouched and
+                        exponential was flat that far from the goal. With the reference motion but negative rewards at the start, falling early gave a higher return. For this reason a survival bonus of 1.2 per step was added. In the third version, the robot crouched and
                         shuffled with both feet on the ground. The indicator term removed that solution. A later version
                         walked, but with half the weight on the straight-line penalties it drifted backwards at 0.1 m/s when asked
                         to stand. Doubling them and stopping the gait phase while the robot stands ended the drift.
@@ -200,11 +199,11 @@ const G1WalkPage = () => {
                         ["\\mathbf{1}[\\cdot]", "떠 있어야 할 발이 땅에 닿아 있으면 1"],
                         ["i", "발의 번호"],
                     ]}/>
-                    <p>이 보상은 만드는 동안 세 번 실패했고, 그 실패가 지금의 형태를 설명해 준다. reference motion이 없을 때 로봇은 어떤 속도를 요청해도 10초
-                        동안 가만히 서 있었다. 서 있으면 안전하고, 목표에서 그렇게 멀면 지수함수가 평평하기 때문이다. reference motion은 있지만 초반 보상이
-                        음수일 때는 일찍 넘어질수록 return이 컸다. 그래서 스텝마다 1.2의 alive reward를 더했다. 세 번째에는 무릎을 굽혀 몸을 낮추고 두
+                    <p>이 보상은 만드는 동안 세 번 실패했고, 그 실패가 지금의 형태를 설명해 준다. Reference motion이 없을 때 로봇은 어떤 속도를 요청해도 10초
+                        동안 가만히 서 있었다. 서 있으면 안전하고, 목표에서 그렇게 멀면 지수함수가 평평하기 때문이다. Reference motion은 있지만 초반 보상이
+                        음수일 때는 일찍 넘어질수록 return이 컸다. 그래서 스텝마다 1.2의 survival bonus를 더했다. 세 번째에는 무릎을 굽혀 몸을 낮추고 두
                         발을 땅에 붙인 채 끌며 움직였다. 마지막 항이 이 해를 없앴다. 그다음 버전은 걷기는 했지만,
-                        절댓값 penalty가 지금의 절반이어서 서 있으라고 하면 0.1 m/s로 뒤로 밀려났다. penalty를 두 배로 올리고 서 있는 동안 gait phase를 멈추자 밀려나지 않았다.
+                        절댓값 penalty가 지금의 절반이어서 서 있으라고 하면 0.1 m/s로 뒤로 밀려났다. Penalty를 두 배로 올리고 서 있는 동안 gait phase를 멈추자 밀려나지 않았다.
                     </p>
                 </>}
             />
@@ -252,7 +251,7 @@ const G1WalkPage = () => {
                         <InlineMath math="o"/>에서 <InlineMath math="a"/>를 골랐기 때문에 생겼다.{" "}
                         <InlineMath math="\pi_{\mathrm{old}}(S' a \mid S o)"/>로 계산하면 모든 비율이 1에서 출발해 더 그럴듯해 보인다. 하지만
                         이것은 신경망이 mirrored action을 직접 고른 것처럼 취급하는 셈이다. 보상의 예전 버전에서 같은 seed로 비교했을 때, 이렇게 잘못 학습하면 320만 스텝 뒤에도 episode가
-                        1.3초 만에 끝났고, 분모를 바로잡으면 3.6초로 늘었다. step size를 정하는 KL divergence는 원래 sample에서만 잰다.
+                        1.3초 만에 끝났고, 분모를 바로잡으면 3.6초로 늘었다. Step size를 정하는 KL divergence는 원래 sample에서만 잰다.
                     </p>
                 </>}
             />
@@ -306,12 +305,12 @@ const G1WalkPage = () => {
                 ko={<ol>
                     <li>처음에는 요청 속도가 낮고 밀지도 않는다. 전체의 3분의 1이 지나면 난이도가 끝까지 올라간다. 아직 서지도 못하는 로봇은 밀어도
                         배우는 것이 거의 없다.</li>
-                    <li>로봇 여러 대에서 짧은 rollout을 모으면 데이터가 다양해진다. episode의 시작 시점을 무작위로 흩어 놓아야 한다. 그러지 않으면 모든
+                    <li>로봇 여러 대에서 짧은 rollout을 모으면 데이터가 다양해진다. Episode의 시작 시점을 무작위로 흩어 놓아야 한다. 그러지 않으면 모든
                         로봇이 한꺼번에 reset되어 batch끼리 비슷해진다.</li>
                     <li>20초 제한으로 끝난 episode는 실패가 아니다. 마지막 상태의 value를 그대로 쓴다. 이것을 넘어진 것으로 처리하면 critic은 시간이 다
                         되어 간다고 배우는데, 정책은 그 시간을 볼 수 없다.</li>
-                    <li>advantage는 다시 계산하지 않고 복사한다. 좌우를 뒤집어도 보상과 dynamics는 달라지지 않는다.</li>
-                    <li>갱신할 때마다 첫 gradient step 전에 한 번 계산한다. mirrored sample에는 원래 sample의 값을 다시 쓴다.</li>
+                    <li>Advantage는 다시 계산하지 않고 복사한다. 좌우를 뒤집어도 보상과 dynamics는 달라지지 않는다.</li>
+                    <li>갱신할 때마다 첫 gradient step 전에 한 번 계산한다. Mirrored sample에는 원래 sample의 값을 다시 쓴다.</li>
                     <li>KL divergence가 0.02를 넘으면 step size를 1.5로 나누고, 0.005보다 작으면 1.5를 곱한다.</li>
                 </ol>}
             />
@@ -393,11 +392,11 @@ const G1WalkPage = () => {
                         </p>
                         <p>
                             <strong>3단계.</strong> <InlineMath math="Q^\pi"/>에도 같은 치환을 하면{" "}
-                            <InlineMath math="Q^\pi(S s, S' a) = Q^\pi(s, a)"/>를 얻는다. value를 빼면{" "}
+                            <InlineMath math="Q^\pi(S s, S' a) = Q^\pi(s, a)"/>를 얻는다. Value를 빼면{" "}
                             <InlineMath math="A^\pi(S s, S' a) = A^\pi(s, a)"/>이다. <InlineMath math="\blacksquare"/>
                         </p>
                         <p>
-                            학습한 신경망은 대칭에 가까울 뿐이므로 실제로는 복사한 advantage가 근사값이다. 상태에는 걸음 시계의 위상이 들어 있어야 하고,
+                            학습한 신경망은 대칭에 가까울 뿐이므로 실제로는 복사한 advantage가 근사값이다. 상태에는 gait phase가 들어 있어야 하고,
                             mirror map은 이 phase를 반 주기 옮긴다.
                         </p>
                     </>}

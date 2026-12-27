@@ -133,7 +133,7 @@ class TrainingEnv:
         # Speed: the straight part still has a gradient far away, the exponential rewards precision.
         r = 1.5 * math.exp(-(dx * dx + dy * dy) / 0.2) + 0.8 * math.exp(-dw * dw / 0.25)
         r -= 2 * abs(dx) + 1.4 * abs(dy) + 0.8 * abs(dw)
-        # The alive reward must be worth more than the penalties, or falling early pays off.
+        # The survival bonus must be worth more than the penalties, or falling early pays off.
         r += 1.2
         # Feet: track the reference height, do not drag the swing foot or slide the other one.
         r += math.exp(-float(((height - aim) ** 2).sum()) / 0.008)

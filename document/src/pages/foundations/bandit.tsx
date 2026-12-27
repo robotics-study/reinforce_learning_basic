@@ -93,7 +93,7 @@ const BanditPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        arm이 <InlineMath math="K"/>개 있다. arm <InlineMath math="a"/>를 당기면 평균이 <InlineMath math="\mu_a"/>인 고정된
+                        Arm이 <InlineMath math="K"/>개 있다. Arm <InlineMath math="a"/>를 당기면 평균이 <InlineMath math="\mu_a"/>인 고정된
                         분포에서 보상이 독립적으로 나온다. 이 페이지에서 보상은 확률 <InlineMath math="\mu_a"/>로 1이고 아니면 0이다.
                         평균을 모두 아는 agent라면 언제나 평균이 가장 큰 arm(<InlineMath math="\mu_*"/>)을 당길 것이다. 이 선택과 비교해
                         평균적으로 잃은 보상이 <strong>regret</strong>이다.
@@ -109,13 +109,13 @@ const BanditPage = () => {
                         ["\\mathbb{E}", "보상과 agent의 선택에 대한 평균"],
                     ]}/>
                     <p>
-                        두 번째 등식을 <strong>regret 분해</strong>라고 한다. arm <InlineMath math="a"/>를 당길 때마다{" "}
+                        두 번째 등식을 <strong>regret 분해</strong>라고 한다. Arm <InlineMath math="a"/>를 당길 때마다{" "}
                         <InlineMath math="\Delta_a"/>를 잃고 횟수의 합은 <InlineMath math="T"/>이므로, 시간에 대한 합을 arm별로 묶으면 arm에
-                        대한 합이 된다. 따라서 suboptimal arm을 몇 번 당기는지만 제한하면 regret도 제한된다. gap이 큰 arm은 빨리 버려야
-                        한다. gap이 아주 작은 arm은 구별하기 어렵지만 한 번 당겨서 잃는 양도 적다.
+                        대한 합이 된다. 따라서 suboptimal arm을 몇 번 당기는지만 제한하면 regret도 제한된다. Gap이 큰 arm은 빨리 버려야
+                        한다. Gap이 아주 작은 arm은 구별하기 어렵지만 한 번 당겨서 잃는 양도 적다.
                     </p>
                     <p>
-                        suboptimal arm이 당기는 횟수의 일정한 비율을 계속 차지하면 regret은 <InlineMath math="T"/>에 비례해 커진다. 좋은
+                        Suboptimal arm이 당기는 횟수의 일정한 비율을 계속 차지하면 regret은 <InlineMath math="T"/>에 비례해 커진다. 좋은
                         agent의 regret은 <InlineMath math="T"/>보다 느리게 자라고, 한 번 당길 때의 손실은 0으로 간다.
                     </p>
                 </>}
@@ -170,17 +170,16 @@ const BanditPage = () => {
             <h3>{t("Optimistic Initial Values", "optimistic initial value")}</h3>
             <T
                 en={<p>
-                    Start every estimate at a value <InlineMath math="q_0"/> larger than any possible reward and act greedily. The arm
-                    that is pulled disappoints, its estimate drops, and another arm becomes the largest. All arms are tried many
+                    Start every estimate at a value <InlineMath math="q_0"/> larger than any possible reward and act greedily. The reward of the pulled arm is below its estimate, so the estimate drops and another arm becomes the largest. All arms are tried many
                     times without any randomness. This requires a constant step size: with <InlineMath math="1/n"/> the first
                     reward replaces the initial value completely. The exploration happens only at the beginning. If the estimate of
-                    the best arm falls below the others through bad luck, nothing forces the agent to try it again soon.
+                    the best arm falls below the others by chance, nothing forces the agent to try it again soon.
                 </p>}
                 ko={<p>
                     모든 추정값을 나올 수 있는 보상보다 큰 <InlineMath math="q_0"/>에서 시작하고 greedy하게 행동한다. 당긴 arm은 기대에
                     못 미쳐 추정값이 내려가고, 그러면 다른 arm이 가장 큰 값이 된다. 무작위성이 없어도 모든 arm을 여러 번 시험하게 된다.
-                    step size는 상수여야 한다. <InlineMath math="1/n"/>을 쓰면 첫 보상이 초깃값을 통째로 덮어쓴다. exploration은 초반에만
-                    일어난다. 운이 나빠 가장 좋은 arm의 추정값이 다른 arm보다 낮아지면, 그 arm을 곧 다시 시험하게 만드는 장치가 없다.
+                    Step size는 상수여야 한다. <InlineMath math="1/n"/>을 쓰면 첫 보상이 초깃값을 통째로 덮어쓴다. Exploration은 초반에만
+                    일어난다. 우연히 가장 좋은 arm의 추정값이 다른 arm보다 낮아지면, 그 arm을 곧 다시 시험하게 만드는 장치가 없다.
                 </p>}
             />
 
@@ -250,7 +249,7 @@ const BanditPage = () => {
                 ko={<>
                     <p>
                         모르는 평균마다 추정값 하나가 아니라 확률분포를 둔다. 보상이 0과 1이고 prior가 균등하면 posterior는 Beta
-                        분포이고, 그 파라미터 두 개는 횟수를 세는 카운터다. arm마다 sample을 하나씩 뽑아 가장 큰 sample이 나온 arm을 당긴다.
+                        분포이고, 그 파라미터 두 개는 횟수를 세는 카운터다. Arm마다 sample을 하나씩 뽑아 가장 큰 sample이 나온 arm을 당긴다.
                     </p>
                     <BlockMath math={BETA}/>
                     <Terms items={[
@@ -291,12 +290,12 @@ const BanditPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        마지막 agent는 평균을 추정하지 않는다. arm마다 preference <InlineMath math="H(a)"/>를 두고 확률로 바꾼 다음, 기대 보상의
+                        마지막 agent는 평균을 추정하지 않는다. Arm마다 preference <InlineMath math="H(a)"/>를 두고 확률로 바꾼 다음, 기대 보상의
                         기울기를 sample로 추정해 그 방향으로 움직인다.
                     </p>
                     <BlockMath math={GRADIENT}/>
                     <Terms items={[
-                        ["H_t(a)", "arm a의 preference. arm 사이의 차이만 의미가 있다"],
+                        ["H_t(a)", "arm a의 preference. Arm 사이의 차이만 의미가 있다"],
                         ["\\pi_t(a)", "시각 t에 arm a를 당길 확률 (softmax)"],
                         ["A_t, R_t", "당긴 arm과 받은 보상"],
                         ["\\bar R_t", "baseline. 시각 t 전에 받은 보상의 평균"],
@@ -304,8 +303,8 @@ const BanditPage = () => {
                         ["\\mathbb{1}\\{a = A_t\\}", "당긴 arm이면 1, 아니면 0"],
                     ]}/>
                     <p>
-                        보상이 baseline보다 크면 그 arm의 확률이 올라가고 작으면 내려간다. baseline은 갱신량의 평균을 바꾸지 않고 분산만
-                        바꾼다. 상태가 하나뿐인 policy gradient라고 볼 수 있다. policy gradient 방법들은 preference 자리에 신경망을 놓고 같은
+                        보상이 baseline보다 크면 그 arm의 확률이 올라가고 작으면 내려간다. Baseline은 갱신량의 평균을 바꾸지 않고 분산만
+                        바꾼다. 상태가 하나뿐인 policy gradient라고 볼 수 있다. Policy gradient 방법들은 preference 자리에 신경망을 놓고 같은
                         갱신을 한다.
                     </p>
                 </>}
@@ -347,7 +346,7 @@ const BanditPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            <strong>1단계.</strong> objective는 <InlineMath math="\mathbb{E}[R] = \sum_x \mu_x \pi(x)"/>이다. softmax를
+                            <strong>1단계.</strong> Objective는 <InlineMath math="\mathbb{E}[R] = \sum_x \mu_x \pi(x)"/>이다. Softmax를
                             미분하면 <InlineMath math="\partial \pi(x) / \partial H(a) = \pi(x)(\mathbb{1}\{a = x\} - \pi(a))"/>이다.
                             확률의 합은 언제나 1이므로 이 미분을 <InlineMath math="x"/>에 대해 더하면 0이 되고, 임의의 수{" "}
                             <InlineMath math="b"/>를 빼도 값이 같다.
@@ -379,14 +378,14 @@ const BanditPage = () => {
                 />
             </Proof>
 
-            <h2>{t("Lower and Upper Bounds on Regret", "regret의 하한과 상한")}</h2>
+            <h2>{t("Lower and Upper Bounds on Regret", "Regret의 하한과 상한")}</h2>
             <T
                 en={<>
                     <p>
-                        Telling two similar arms apart takes many samples, and this puts a floor under the regret. Call an agent{" "}
+                        Telling two similar arms apart takes many samples, and this gives a lower bound on the regret. Call an agent{" "}
                         <em>consistent</em> if on every Bernoulli bandit, for every suboptimal arm and every power{" "}
                         <InlineMath math="p > 0"/>, <InlineMath math="\mathbb{E}[N_a(T)] / T^p \to 0"/>. The condition excludes agents
-                        that do well on one problem by luck, such as one that always pulls arm 1. For every consistent agent and every
+                        that do well on one problem by chance, such as one that always pulls arm 1. For every consistent agent and every
                         Bernoulli bandit with <InlineMath math="0 < \mu_a"/> and <InlineMath math="\mu_* < 1"/>, Lai and Robbins (1985)
                         proved
                     </p>
@@ -395,12 +394,12 @@ const BanditPage = () => {
                         ["\\mathcal{R}_T", "regret after T pulls"],
                         ["\\mu_a, \\mu_*", "mean of arm a and the best mean"],
                         ["\\Delta_a", "gap of arm a"],
-                        ["\\mathrm{kl}(\\mu_a, \\mu_*)", "relative entropy between the two coins, defined below"],
+                        ["\\mathrm{kl}(\\mu_a, \\mu_*)", "relative entropy between the two Bernoulli rewards, defined below"],
                         ["\\liminf", "the statement concerns the limit T → ∞, not a fixed T"],
                     ]}/>
                     <BlockMath math={KL}/>
                     <Terms items={[
-                        ["p, q", "success probabilities of two coins"],
+                        ["p, q", "success probabilities of two Bernoulli variables"],
                         ["\\mathrm{kl}(p, q)", "average evidence per toss against q when the true probability is p; zero only for p = q"],
                     ]}/>
                     <p>
@@ -430,7 +429,7 @@ const BanditPage = () => {
                         비슷한 두 arm을 구별하려면 sample이 많이 필요하고, 그래서 regret은 어느 수준 아래로 내려갈 수 없다. 모든 Bernoulli
                         bandit에서, 모든 suboptimal arm과 모든 지수 <InlineMath math="p > 0"/>에 대해{" "}
                         <InlineMath math="\mathbb{E}[N_a(T)] / T^p \to 0"/>인 agent를 <em>consistent</em>하다고 하자. 항상 1번 arm만 당기는
-                        agent처럼 특정 문제에서만 운 좋게 잘하는 경우를 제외하는 조건이다. <InlineMath math="0 < \mu_a"/>이고{" "}
+                        agent처럼 특정 문제에서만 우연히 잘하는 경우를 제외하는 조건이다. <InlineMath math="0 < \mu_a"/>이고{" "}
                         <InlineMath math="\mu_* < 1"/>인 모든 Bernoulli bandit에서 consistent한 agent는 다음을 만족한다(Lai &amp; Robbins,
                         1985).
                     </p>
@@ -439,16 +438,16 @@ const BanditPage = () => {
                         ["\\mathcal{R}_T", "T번 당긴 뒤의 regret"],
                         ["\\mu_a, \\mu_*", "arm a의 평균과 가장 큰 평균"],
                         ["\\Delta_a", "arm a의 gap"],
-                        ["\\mathrm{kl}(\\mu_a, \\mu_*)", "두 동전 사이의 relative entropy. 바로 아래에서 정의한다"],
+                        ["\\mathrm{kl}(\\mu_a, \\mu_*)", "두 Bernoulli 보상 사이의 relative entropy. 바로 아래에서 정의한다"],
                         ["\\liminf", "고정된 T가 아니라 T → ∞의 극한에 대한 명제다"],
                     ]}/>
                     <BlockMath math={KL}/>
                     <Terms items={[
-                        ["p, q", "두 동전의 성공 확률"],
+                        ["p, q", "두 Bernoulli 변수의 성공 확률"],
                         ["\\mathrm{kl}(p, q)", "실제 확률이 p일 때 한 번 던질 때마다 쌓이는, q가 아니라는 증거의 평균. p = q일 때만 0이다"],
                     ]}/>
                     <p>
-                        regret은 적어도 <InlineMath math="\ln T"/>만큼 자라고, 앞에 붙는 상수 <InlineMath math="C"/>는 문제가 정한다. 이
+                        Regret은 적어도 <InlineMath math="\ln T"/>만큼 자라고, 앞에 붙는 상수 <InlineMath math="C"/>는 문제가 정한다. 이
                         결과는 점근적이다. 유한한 <InlineMath math="T"/>에서는 <InlineMath math="C \ln T"/>보다 작을 수 있고, 데모의
                         Thompson sampling이 실제로 그렇다.
                     </p>
@@ -538,7 +537,7 @@ const BanditPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            보상은 독립이고 <InlineMath math="[0, 1]"/> 안에 있으며 <InlineMath math="\rho = 2"/>라고 가정한다. regret 분해에
+                            보상은 독립이고 <InlineMath math="[0, 1]"/> 안에 있으며 <InlineMath math="\rho = 2"/>라고 가정한다. Regret 분해에
                             따라, suboptimal arm <InlineMath math="a"/> 하나의 <InlineMath math="\mathbb{E}[N_a(T)]"/>만 제한하면 된다. 전체를{" "}
                             <InlineMath math="u"/>번, 그 arm을 <InlineMath math="s"/>번 당긴 뒤의 bonus를{" "}
                             <InlineMath math="c_{u,s} = \sqrt{2 \ln u / s}"/>로 쓴다.
@@ -643,7 +642,7 @@ const BanditPage = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>All five agents share one loop. They differ in how they choose and in what they remember.</p>}
-                ko={<p>다섯 agent는 같은 반복문을 쓴다. arm을 고르는 방법과 기억하는 통계가 다르다.</p>}
+                ko={<p>다섯 agent는 같은 반복문을 쓴다. Arm을 고르는 방법과 기억하는 통계가 다르다.</p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
             <T
@@ -659,8 +658,8 @@ const BanditPage = () => {
                     <li>고른다. 동점은 무작위로 정한다. 그러지 않으면 처음에 앞 번호의 arm이 유리하다. UCB는{" "}
                         <InlineMath math="N_a"/>로 나누므로 모든 arm을 먼저 한 번씩 당겨야 한다.</li>
                     <li>당긴다. 고른 arm의 보상만 볼 수 있다.</li>
-                    <li>통계를 고친다. gradient bandit은 모든 arm의 preference를 고치고, 나머지 agent는 arm <InlineMath math="A"/>의 통계만
-                        고친다. gradient bandit에서는 옛 확률로 preference를 전부 고치기 전에 새 확률을 계산해 버리는 실수가 흔하다.</li>
+                    <li>통계를 고친다. Gradient bandit은 모든 arm의 preference를 고치고, 나머지 agent는 arm <InlineMath math="A"/>의 통계만
+                        고친다. Gradient bandit에서는 옛 확률로 preference를 전부 고치기 전에 새 확률을 계산해 버리는 실수가 흔하다.</li>
                 </ol>}
             />
 
@@ -678,7 +677,7 @@ const BanditPage = () => {
                             curves cross on most seeds, between 7000 and 9000 pulls.</li>
                         <li>Set <code>rho</code> to 0.5: the regret of UCB drops to less than half. The proof above needs a wide bonus,
                             and on this problem a narrower one is enough.</li>
-                        <li>Set <code>epsilon</code> to 0: the agent settles on whichever arm looked good first, and its average regret
+                        <li>Set <code>epsilon</code> to 0: the agent settles on whichever arm had the highest estimate early on, and its average regret
                             is about four times as large or more.</li>
                         <li>Switch <code>baseline</code> off: the gradient bandit loses more, because its steps have a larger
                             variance.</li>
@@ -688,7 +687,7 @@ const BanditPage = () => {
                     <p>
                         다섯 agent가 같은 bandit을 각각 200번 독립적으로 실행한다. 곡선은 200번의 평균이다. 막대는 첫 번째 실행만
                         보여 주고, 위의 탭으로 agent를 고른다. 가장 좋은 arm의 평균은 항상 0.7이고 <code>gap</code>은 두 번째로 좋은 arm과의
-                        차이다. seed를 바꾸면 나머지 arm의 평균이 새로 정해진다.
+                        차이다. Seed를 바꾸면 나머지 arm의 평균이 새로 정해진다.
                     </p>
                     <ul>
                         <li>기본 설정에서는 Thompson sampling의 regret이 가장 작다. 3000번 당겼을 때 regret이 가장 큰 것은 UCB1이지만, UCB1의

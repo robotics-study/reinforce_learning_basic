@@ -46,7 +46,7 @@ const WorldModelPage = () => {
                 </p>}
                 ko={<p>
                     카메라를 단 로봇은 자기 상태를 직접 볼 수 없다. 받는 것은 이미지뿐이고, 이미지 한 장으로는 물체가 어느 쪽으로 움직이는지도 알
-                    수 없다. world model은 이미지의 흐름에서 간결한 상태를 배우고, 그 상태가 어떻게 변하는지도 함께 배운다. 그러면 실제로 일어나지
+                    수 없다. World model은 이미지의 흐름에서 간결한 상태를 배우고, 그 상태가 어떻게 변하는지도 함께 배운다. 그러면 실제로 일어나지
                     않은 trajectory를 모델 안에서 만들어 정책을 학습할 수 있다. 이 페이지에서는 Dreamer(Hafner et al., 2020, 2025)를 따라 작은 agent를
                     만든다. 픽셀 30개짜리 이미지를 보고 떨어지는 공을 받는 법을 배우며, 모델이 예측한 이미지와 실제 이미지를 나란히 볼 수 있다.
                 </p>}
@@ -71,13 +71,12 @@ const WorldModelPage = () => {
                         ["\\phi", "all weights of the world model"],
                     ]}/>
                     <p>
-                        While the agent acts, it uses the posterior, because it sees the images. In imagination there are no images and the
-                        prior takes over. The two therefore have to agree, which is the job of the KL term in the loss.
+                        While the agent acts, it uses the posterior, because it sees the images. In imagination there are no images and the prior is used. The two therefore have to agree, which is the job of the KL term in the loss.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        recurrent state-space model(RSSM)은 PlaNet(Hafner et al., 2019)에서 나왔다. 상태는 두 부분으로 되어 있다. RNN이
+                        Recurrent state-space model(RSSM)은 PlaNet(Hafner et al., 2019)에서 나왔다. 상태는 두 부분으로 되어 있다. RNN이
                         deterministic한 상태 <InlineMath math="h"/>를 이어 가고, 확률변수 <InlineMath math="z"/>는 과거로는 예측할 수 없는 것을 담는다.
                         다음 공이 어디에 나타날지가 그런 예다.
                     </p>
@@ -92,7 +91,7 @@ const WorldModelPage = () => {
                         ["\\phi", "world model의 모든 가중치"],
                     ]}/>
                     <p>
-                        실제로 행동할 때는 이미지를 보므로 posterior를 쓴다. latent imagination에서는 이미지가 없으므로 prior를 쓴다. 그래서 두 분포가
+                        실제로 행동할 때는 이미지를 보므로 posterior를 쓴다. Latent imagination에서는 이미지가 없으므로 prior를 쓴다. 그래서 두 분포가
                         서로 맞아야 하고, 손실의 KL 항이 이 일을 한다.
                     </p>
                 </>}
@@ -106,7 +105,7 @@ const WorldModelPage = () => {
                     </p>
                     <BlockMath math={LOSS}/>
                     <Terms items={[
-                        ["\\ln p_\\phi(x_t \\mid h_t, z_t)", "reconstruction of the image. The demo treats each pixel as a coin flip"],
+                        ["\\ln p_\\phi(x_t \\mid h_t, z_t)", "reconstruction of the image. The demo treats each pixel as a Bernoulli variable"],
                         ["\\ln p_\\phi(r_t \\mid h_t, z_t)", "prediction of the reward. The demo uses a squared error"],
                         ["q_t, p_t", "posterior and prior at step t"],
                         ["\\mathrm{KL}", "divergence between the two"],
@@ -116,9 +115,8 @@ const WorldModelPage = () => {
                         ["L(\\phi), \\mathbb{E}", "loss, averaged over stored sequences and posterior samples"],
                     ]}/>
                     <p>
-                        Without stop-gradients the KL could be lowered in two ways: a better prior, or a posterior that ignores the image. The
-                        second is easy and useless. KL balancing trains the prior ten times as strongly as the posterior. The free nats
-                        prevent the model from giving up information just to save the last bit of KL. The samples of{" "}
+                        Without stop-gradients the KL could be lowered in two ways: a better prior, or a posterior that ignores the image. The second is easy but loses information. KL balancing trains the prior ten times as strongly as the posterior. The free nats
+                        prevent the model from discarding information to reduce a KL that is already small. The samples of{" "}
                         <InlineMath math="z"/> are discrete, and their gradient is passed through as if sampling were the identity
                         (straight-through, from DreamerV2).
                     </p>
@@ -139,8 +137,8 @@ const WorldModelPage = () => {
                         ["L(\\phi), \\mathbb{E}", "손실. 저장된 기록과 posterior sample에 대해 평균한다"],
                     ]}/>
                     <p>
-                        stop-gradient가 없으면 KL을 줄이는 길이 두 가지다. prior가 더 잘 예측하거나, posterior가 이미지를 무시하면 된다. 뒤쪽은
-                        쉽지만 쓸모가 없다. KL balancing은 prior를 posterior보다 열 배 강하게 학습한다. free nats는 모델이 얼마 남지 않은 KL을
+                        Stop-gradient가 없으면 KL을 줄이는 길이 두 가지다. Prior가 더 잘 예측하거나, posterior가 이미지를 무시하면 된다. 뒤쪽은
+                        쉽지만 쓸모가 없다. KL balancing은 prior를 posterior보다 열 배 강하게 학습한다. Free nats는 모델이 얼마 남지 않은 KL을
                         줄이려고 정보를 버리는 일을 막는다. <InlineMath math="z"/>의 sample은 이산값이라 미분할 수 없다. 그래서 sampling이
                         항등함수인 것처럼 기울기를 그대로 통과시킨다(DreamerV2의 straight-through).
                     </p>
@@ -176,8 +174,7 @@ const WorldModelPage = () => {
                     ]}/>
                     <p>
                         This is ordinary actor-critic learning on artificial data. Each real step is used many times, since a new imagined
-                        trajectory can start from it at every update. The weakness is the same as for every learned model: the policy optimizes
-                        what the model believes. Where the model is wrong, a high imagined return means nothing.
+                        trajectory can start from it at every update. The weakness is the same as for every learned model: the policy optimizes what the model predicts. Where the model is wrong, a high imagined return means nothing.
                     </p>
                 </>}
                 ko={<>
@@ -265,7 +262,7 @@ const WorldModelPage = () => {
                     <li><strong>학습은 비싸다.</strong> 길이 <InlineMath math="T"/>인 기록 <InlineMath math="B"/>개와 imagined trajectory의 출발점{" "}
                         <InlineMath math="N"/>개를 쓰면, 업데이트 한 번에 실제 스텝 <InlineMath math="B \cdot T"/>개와 imagined step{" "}
                         <InlineMath math="N \cdot H"/>개를 계산한다.</li>
-                    <li><strong>픽셀을 맞히는 데 용량을 쓴다.</strong> reconstruction loss는 모든 픽셀을 똑같이 센다. 배경은 완벽하게 그리면서 보상을 좌우하는
+                    <li><strong>픽셀을 맞히는 데 용량을 쓴다.</strong> Reconstruction loss는 모든 픽셀을 똑같이 센다. 배경은 완벽하게 그리면서 보상을 좌우하는
                         작은 물체를 놓칠 수 있다.</li>
                     <li><strong>수렴 보장이 없다.</strong> 학습한 모델, 학습한 value, policy gradient를 함께 쓰기 때문이다.</li>
                 </ul>}
@@ -289,13 +286,13 @@ const WorldModelPage = () => {
                     <li>Update the value function and the policy. Both treat the return as a constant.</li>
                 </ol>}
                 ko={<ol>
-                    <li>행동하는 동안 모델의 상태를 계속 이어 간다. episode 중간에 초기화하면 recurrent state에 쌓인 정보가 사라진다.</li>
+                    <li>행동하는 동안 모델의 상태를 계속 이어 간다. Episode 중간에 초기화하면 recurrent state에 쌓인 정보가 사라진다.</li>
                     <li>기록은 episode 중간에서 잘라 오고 0인 recurrent state로 시작한다. 그래서 창마다 처음 몇 스텝은 정보가 모자란다.</li>
-                    <li>world model을 업데이트한다. 정책과 value function의 기울기는 이쪽으로 흘려보내지 않는다.</li>
-                    <li>batch에 나온 모든 상태를 출발점 후보로 쓴다. 그래야 imagined trajectory가 과제의 여러 국면을 고루 포함한다.</li>
-                    <li>prior로 굴린다. 여기에 posterior를 쓰는 것은 실수다. 있지도 않은 이미지가 필요해진다.</li>
+                    <li>World model을 업데이트한다. 정책과 value function의 기울기는 이쪽으로 흘려보내지 않는다.</li>
+                    <li>Batch에 나온 모든 상태를 출발점 후보로 쓴다. 그래야 imagined trajectory가 과제의 여러 국면을 고루 포함한다.</li>
+                    <li>Prior로 굴린다. 여기에 posterior를 쓰는 것은 실수다. 있지도 않은 이미지가 필요해진다.</li>
                     <li>마지막 imagined state에서 거꾸로 return을 계산한다.</li>
-                    <li>value function과 정책을 업데이트한다. 둘 다 return을 상수로 본다.</li>
+                    <li>Value function과 정책을 업데이트한다. 둘 다 return을 상수로 본다.</li>
                 </ol>}
             />
 
@@ -339,7 +336,7 @@ const WorldModelPage = () => {
                         <p>
                             <strong>가정.</strong> 모델은 이미지를 한 스텝씩 만들어 낸다. <InlineMath math="h_t"/>는 앞선{" "}
                             <InlineMath math="z"/>와 행동의 함수이고, <InlineMath math="z_t"/>는 prior에서 뽑으며, <InlineMath math="x_t"/>는{" "}
-                            <InlineMath math="(h_t, z_t)"/>에 따라 정해진다. prior가 양수인 곳에서는 posterior도 양수다. 보상은 이미지와 똑같이
+                            <InlineMath math="(h_t, z_t)"/>에 따라 정해진다. Prior가 양수인 곳에서는 posterior도 양수다. 보상은 이미지와 똑같이
                             들어가므로 생략한다. <InlineMath math="z"/>가 categorical이면 적분을 합으로 읽는다.
                         </p>
                         <p><strong>1단계.</strong> 행동이 주어졌을 때 이미지의 likelihood는 다음과 같다.</p>
@@ -351,7 +348,7 @@ const WorldModelPage = () => {
                             ["z_{1:T}", "상태의 stochastic한 부분 전체. 적분해서 없앤다"],
                         ]}/>
                         <p>
-                            <strong>2단계.</strong> posterior를 곱하고 나누면 적분이 기댓값이 된다. log가 concave이므로 Jensen 부등식을 쓴다.
+                            <strong>2단계.</strong> Posterior를 곱하고 나누면 적분이 기댓값이 된다. log가 concave이므로 Jensen 부등식을 쓴다.
                         </p>
                         <BlockMath math={JENSEN}/>
                         <Terms items={[
@@ -403,9 +400,9 @@ const WorldModelPage = () => {
                         끝까지 돌리면 2~3분이 걸리고, 100 episode쯤이면 나아지는 것이 보인다.
                     </p>
                     <ul>
-                        <li>prediction error가 먼저 줄고 받아 낸 공의 비율이 뒤따라 오른다. 기본 설정으로 여덟 번 돌렸더니 처음에 0.2 정도이던 비율이
+                        <li>Prediction error가 먼저 줄고 받아 낸 공의 비율이 뒤따라 오른다. 기본 설정으로 여덟 번 돌렸더니 처음에 0.2 정도이던 비율이
                             끝에는 모두 0.9를 넘었다.</li>
-                        <li><code>recurrent = off</code>는 recurrent state를 없앤다. 이미지 한 장으로는 공의 방향을 알 수 없다. prediction error가 계속 크고, 400
+                        <li><code>recurrent = off</code>는 recurrent state를 없앤다. 이미지 한 장으로는 공의 방향을 알 수 없다. Prediction error가 계속 크고, 400
                             episode 뒤에도 받은 비율이 0.4를 넘지 못했다.</li>
                         <li><code>stochastic = off</code>는 stochastic한 <InlineMath math="z"/>를 deterministic한 값으로 바꾼다. 첫 번째 공은 잘 예측하지만
                             더 느리게 배워서 0.6에서 0.75 사이에 그쳤다.</li>
@@ -414,9 +411,9 @@ const WorldModelPage = () => {
                         <li><code>train_steps = 2</code>는 episode마다 학습을 덜 해서 훨씬 많은 episode가 필요하다.</li>
                     </ul>
                     <p>
-                        DreamerV3보다 단순하게 만든 부분은 다음과 같다. convolution 대신 작은 fully connected network를 쓴다. 이 과제는 도중에 끝나지 않으므로
-                        episode의 끝을 예측하지 않는다. 보상과 value에는 two-hot 분포 대신 제곱 오차를 쓴다. critic의 느린 복사본이 없다. 학습용 창은
-                        언제나 0인 recurrent state에서 시작한다. free nats는 1이 아닌 0.1이다.
+                        DreamerV3보다 단순하게 만든 부분은 다음과 같다. Convolution 대신 작은 fully connected network를 쓴다. 이 과제는 도중에 끝나지 않으므로
+                        episode의 끝을 예측하지 않는다. 보상과 value에는 two-hot 분포 대신 제곱 오차를 쓴다. Critic의 느린 복사본이 없다. 학습용 창은
+                        언제나 0인 recurrent state에서 시작한다. Free nats는 1이 아닌 0.1이다.
                     </p>
                 </>}
             />

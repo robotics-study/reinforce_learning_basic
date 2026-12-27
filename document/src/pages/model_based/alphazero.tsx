@@ -38,14 +38,14 @@ const AlphaZeroPage = () => {
             <T
                 en={<p>
                     Plain Monte Carlo tree search starts every search from zero. AlphaZero (Silver et al., 2018) adds a
-                    neural network that suggests moves and judges positions. The search uses the network, and the network is trained to
+                    neural network that outputs move probabilities and evaluates positions. The search uses the network, and the network is trained to
                     reproduce what the search found. Repeating this against itself, with no human games, the program reached
                     superhuman play in chess, shogi, and Go. Here the same loop learns tic-tac-toe in your browser, and since that game is
                     solved exactly, every step can be checked against perfect play.
                 </p>}
                 ko={<p>
                     보통의 Monte Carlo tree search는 매번 처음부터 search한다. AlphaZero(Silver et al., 2018)는 여기에 신경망을 더한다. 신경망은 둘 만한
-                    수를 제안하고 자리를 평가한다. search는 신경망을 쓰고, 신경망은 search가 찾아낸 답을 따라 하도록 학습한다. 사람의
+                    수를 제안하고 자리를 평가한다. Search는 신경망을 쓰고, 신경망은 search가 찾아낸 답을 따라 하도록 학습한다. 사람의
                     기보 없이 자기 자신과 두면서 이 일을 되풀이해 체스, 쇼기, 바둑에서 사람을 넘어섰다. 여기서는 같은 알고리즘이 브라우저에서
                     tic-tac-toe를 배운다. 이 게임은 정답을 모두 계산할 수 있어서, 학습 과정을 완벽한 대국과 비교해 볼 수 있다.
                 </p>}
@@ -82,8 +82,8 @@ const AlphaZeroPage = () => {
                         ["\\pi", "search가 찾은 정책"],
                     ]}/>
                     <p>
-                        value는 무작위 rollout을 대신한다. search가 새 자리에 닿으면 신경망을 한 번 계산해 <InlineMath math="v"/>를 거슬러
-                        올려 보낸다. prior는 search 범위를 좁힌다. 나빠 보이는 수에는 방문이 적게 간다. 처음에는 두 출력이 모두 근거 없는 값이다.
+                        Value는 무작위 rollout을 대신한다. Search가 새 자리에 닿으면 신경망을 한 번 계산해 <InlineMath math="v"/>를 거슬러
+                        올려 보낸다. Prior는 search 범위를 좁힌다. 나빠 보이는 수에는 방문이 적게 간다. 처음에는 두 출력이 모두 근거 없는 값이다.
                         진짜 정보는 게임이 끝난 자리에서 규칙이 알려 주는 결과로만 들어온다.
                     </p>
                 </>}
@@ -118,7 +118,7 @@ const AlphaZeroPage = () => {
                     ]}/>
                     <p>
                         아직 방문이 없을 때는 prior만으로 순서가 정해진다. <InlineMath math="N(s,a)"/>가 커지면 bonus가 줄고 측정한 value가
-                        결정한다. prior가 0에 가까운 수는 신경망이 잘못 본 것이라도 거의 시도되지 않는다. 그래서 self-play에서는 root의 prior에
+                        결정한다. Prior가 0에 가까운 수는 신경망이 잘못 본 것이라도 거의 시도되지 않는다. 그래서 self-play에서는 root의 prior에
                         무작위 noise를 섞는다. AlphaZero는 게임에 맞춘 Dirichlet 분포를 쓴다. 데모는 Dirichlet(1, …, 1)을 0.25의 비율로 섞는다.
                     </p>
                 </>}
@@ -142,7 +142,7 @@ const AlphaZeroPage = () => {
                     ]}/>
                     <p>
                         This is policy iteration. The search is the improvement step, the training of <InlineMath math="v"/> is the evaluation
-                        step, and copying <InlineMath math="\pi"/> into the network makes the next search start from a better place. The proof
+                        step, and copying <InlineMath math="\pi"/> into the network gives the next search a better prior. The proof
                         below shows in which sense the search improves the prior. The demo measures it: on the positions of self-play it
                         compares how often the network alone and the search pick a move that perfect play would also pick.
                     </p>
@@ -162,9 +162,9 @@ const AlphaZeroPage = () => {
                         ["\\kappa", "weight decay 계수"],
                     ]}/>
                     <p>
-                        이것은 policy iteration이다. search가 policy improvement, <InlineMath math="v"/>의 학습이 policy evaluation에 해당한다.{" "}
-                        <InlineMath math="\pi"/>를 신경망에 학습시키면 다음 search는 더 좋은 prior에서 시작한다. search가 어떤 뜻에서 prior를
-                        개선하는지는 아래 증명에 있다. 데모에서는 직접 잰다. self-play에 나온 자리에서 신경망만 쓸 때와 search를 할 때, 완벽한
+                        이것은 policy iteration이다. Search가 policy improvement, <InlineMath math="v"/>의 학습이 policy evaluation에 해당한다.{" "}
+                        <InlineMath math="\pi"/>를 신경망에 학습시키면 다음 search는 더 좋은 prior에서 시작한다. Search가 어떤 뜻에서 prior를
+                        개선하는지는 아래 증명에 있다. 데모에서는 직접 잰다. Self-play에 나온 자리에서 신경망만 쓸 때와 search를 할 때, 완벽한
                         대국과 같은 수를 고르는 비율을 비교한다.
                     </p>
                 </>}
@@ -212,8 +212,8 @@ const AlphaZeroPage = () => {
                         ["f_\\theta, \\mathbf{p}_k, v_k", "AlphaZero처럼 정책과 value를 내는 prediction network"],
                     ]}/>
                     <p>
-                        tree search는 hidden state 위에서 돈다. 학습할 때는 저장된 게임의 행동을 따라 모델을 몇 스텝 펼치고, 예측한 정책, value, 보상이
-                        search 정책, 관측한 return, 관측한 보상과 같아지게 한다. hidden state가 관측 전체를 담아야 한다는 조건은 없다. planning에 필요한
+                        Tree search는 hidden state 위에서 돈다. 학습할 때는 저장된 게임의 행동을 따라 모델을 몇 스텝 펼치고, 예측한 정책, value, 보상이
+                        search 정책, 관측한 return, 관측한 보상과 같아지게 한다. Hidden state가 관측 전체를 담아야 한다는 조건은 없다. Planning에 필요한
                         것만 담으면 된다. 둘 수 있는 수는 root에서만 알고, 트리 안에서는 게임이 끝난 뒤까지 계속 상상할 수도 있다. 보상과 discount factor,
                         value의 크기 조정을 더하면 같은 방법으로 Atari 게임도 한다.
                     </p>
@@ -235,10 +235,10 @@ const AlphaZeroPage = () => {
                         Hidden information, as in poker, needs different methods.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>일반적인 수렴 증명은 없다.</strong> value가 정확하고 정책이 표라면 이 과정은 policy iteration과 비슷하다. 신경망과
+                    <li><strong>일반적인 수렴 증명은 없다.</strong> Value가 정확하고 정책이 표라면 이 과정은 policy iteration과 비슷하다. 신경망과
                         유한한 search, self-play의 데이터를 쓰면 보장이 없다. 다른 상대라면 만들었을 자리를 self-play가 한 번도 지나지 않을 수
                         있다.</li>
-                    <li><strong>search가 신경망의 실수를 고친다.</strong> 실제로 둘 때도 마찬가지다. 같은 신경망이라도 시뮬레이션을 늘리면 더
+                    <li><strong>Search가 신경망의 실수를 고친다.</strong> 실제로 둘 때도 마찬가지다. 같은 신경망이라도 시뮬레이션을 늘리면 더
                         강해진다.</li>
                     <li><strong>한 수의 비용</strong>은 시뮬레이션마다 신경망 계산 한 번이다. 시간은 거의 self-play에 들고, 이 부분은 병렬로
                         돌리기 쉽다.</li>
@@ -253,7 +253,7 @@ const AlphaZeroPage = () => {
                     Self-play and training alternate. The demo plays 10 games with 32 simulations per move, then trains on 60 minibatches.
                 </p>}
                 ko={<p>
-                    self-play와 학습을 번갈아 한다. 데모는 한 수에 시뮬레이션 32번으로 10판을 두고 minibatch 60개로 학습한다.
+                    Self-play와 학습을 번갈아 한다. 데모는 한 수에 시뮬레이션 32번으로 10판을 두고 minibatch 60개로 학습한다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -270,7 +270,7 @@ const AlphaZeroPage = () => {
                     <li>Train on a window of recent positions. Older games came from weaker networks and are dropped.</li>
                 </ol>}
                 ko={<ol>
-                    <li>noise는 root의 prior에만, self-play에서만 섞는다. 더 깊은 노드와 평가용 대국에서는 prior를 그대로 쓴다.</li>
+                    <li>Noise는 root의 prior에만, self-play에서만 섞는다. 더 깊은 노드와 평가용 대국에서는 prior를 그대로 쓴다.</li>
                     <li>PUCT로 고른다. 자식의 value는 그 자식을 고르는 쪽에서 본 값으로 저장한다.</li>
                     <li>신경망을 한 번 계산해 노드를 확장한다. 둘 수 없는 수의 확률은 0으로 하고 다시 정규화한다.</li>
                     <li>부호를 번갈아 바꾸며 거슬러 올라간다. 한쪽에 좋은 자리는 상대에게 나쁘다. 부호가 틀려도 오류 없이 돌아가지만 쓸모 있는
@@ -346,7 +346,7 @@ const AlphaZeroPage = () => {
                             ["\\lambda", "penalty의 세기. 방문 횟수 N이 늘면 작아진다"],
                             ["c, N", "PUCT 상수와 노드의 방문 횟수"],
                         ]}/>
-                        <p><strong>1단계.</strong> objective는 concave다. 미분한 값을 Lagrange multiplier와 같게 놓으면 다음을 얻는다.</p>
+                        <p><strong>1단계.</strong> Objective는 concave다. 미분한 값을 Lagrange multiplier와 같게 놓으면 다음을 얻는다.</p>
                         <BlockMath math={SOLUTION}/>
                         <Terms items={[
                             ["\\alpha", "확률의 합이 1이라는 제약의 승수"],
@@ -376,7 +376,7 @@ const AlphaZeroPage = () => {
                             ["\\lambda", "penalty의 세기"],
                         ]}/>
                         <p>
-                            그러므로 <InlineMath math="\bar\pi"/>는 <InlineMath math="Q"/>로 <em>쟀을 때</em> prior보다 나쁘지 않다. value가 틀렸다면
+                            그러므로 <InlineMath math="\bar\pi"/>는 <InlineMath math="Q"/>로 <em>쟀을 때</em> prior보다 나쁘지 않다. Value가 틀렸다면
                             실제로는 나아지지 않을 수도 있다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -388,7 +388,7 @@ const AlphaZeroPage = () => {
                 en={<>
                     <p>
                         Press Train and play against the network while it learns. The percentages are its probabilities for the moves of the
-                        side to move. The left chart shows matches of the bare network, without search, where a win counts 1 and a draw ½.
+                        side to move. The left chart shows matches of the network alone, without search, where a win counts 1 and a draw ½.
                         Perfect play never loses, so 0.5 is the best possible score against it. The right chart shows how often the choice is
                         one that perfect play could make: for the network on all 4,520 unfinished positions, and on the self-play positions for the
                         network and for the search. The untrained network is already right on about 60% of all positions, since many of
@@ -401,7 +401,7 @@ const AlphaZeroPage = () => {
                             absent.</li>
                         <li><code>search_targets = off</code> trains on the move that was played and discards the visit counts. It learns
                             more slowly, with about 80% correct positions after 1,000 games.</li>
-                        <li><code>noise = 0</code> still plays decently in matches, but its knowledge of all positions stops near 80%, because
+                        <li><code>noise = 0</code> still does reasonably well in matches, but its share of correct moves over all positions stops near 80%, because
                             self-play keeps repeating similar games.</li>
                     </ul>
                     <p>
@@ -423,7 +423,7 @@ const AlphaZeroPage = () => {
                             늘지 않는다.</li>
                         <li><code>search_targets = off</code>는 방문 횟수를 버리고 실제로 둔 수만 따라 한다. 더 느리게 배워서 1,000판 뒤에 약 80%를
                             맞힌다.</li>
-                        <li><code>noise = 0</code>이면 시합은 그런대로 하지만 전체 자리의 정답률이 80% 근처에서 멈춘다. self-play가 비슷한 대국만
+                        <li><code>noise = 0</code>이면 시합은 그런대로 하지만 전체 자리의 정답률이 80% 근처에서 멈춘다. Self-play가 비슷한 대국만
                             되풀이하기 때문이다.</li>
                     </ul>
                     <p>

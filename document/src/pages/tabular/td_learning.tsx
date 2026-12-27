@@ -66,7 +66,7 @@ const TdLearningPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        value function은 Bellman equation{" "}
+                        Value function은 Bellman equation{" "}
                         <InlineMath math="v_\pi(s) = \mathbb{E}_\pi[R_{t+1} + \gamma v_\pi(S_{t+1}) \mid S_t = s]"/>을 만족한다.
                         TD(0)는 기댓값 안의 양을 한 번 sample로 뽑고, <InlineMath math="v_\pi"/> 자리에는 지금의 표를 쓴다.
                     </p>
@@ -75,12 +75,12 @@ const TdLearningPage = () => {
                         ["\\delta_t", <><strong>새로 추가된 항</strong>. TD error. 한 스텝 target과 추정값의 차이</>],
                         ["R_{t+1}", <><InlineMath math="S_t"/>를 떠나는 스텝에서 받은 보상</>],
                         ["S_t, S_{t+1}", "스텝 전과 후의 상태"],
-                        ["V", "추정한 value의 표. terminal state의 값은 항상 0이다"],
+                        ["V", "추정한 value의 표. Terminal state의 값은 항상 0이다"],
                         ["\\gamma", "discount factor"],
                         ["\\alpha", "step size"],
                     ]}/>
                     <p>
-                        target 안에 추정값을 쓰는 것을 <strong>bootstrap</strong>이라고 한다. 이 target에 든 우연은 보상 하나와 transition
+                        Target 안에 추정값을 쓰는 것을 <strong>bootstrap</strong>이라고 한다. 이 target에 든 우연은 보상 하나와 transition
                         하나뿐이어서 return 전체보다 분산이 훨씬 작다. 대신 <InlineMath math="V(S_{t+1})"/>이 틀린 동안에는 편향이 있고,
                         보상의 영향은 방문할 때마다 바로 앞 상태까지만 전해진다.
                     </p>
@@ -124,7 +124,7 @@ const TdLearningPage = () => {
                         ["\\gamma", "discount factor"],
                     ]}/>
                     <p>
-                        <InlineMath math="n"/>이 크면 잘못된 <InlineMath math="V"/>의 영향이 줄어든다. target의 기댓값이 갖는 최대 오차는{" "}
+                        <InlineMath math="n"/>이 크면 잘못된 <InlineMath math="V"/>의 영향이 줄어든다. Target의 기댓값이 갖는 최대 오차는{" "}
                         <InlineMath math="V"/>의 최대 오차의 <InlineMath math="\gamma^n"/>배를 넘지 않는다. 대신 target에 들어가는
                         무작위 보상과 transition이 늘어난다. 가장 좋은 값은 그 중간에 있고, 문제와 <InlineMath math="\alpha"/>에 따라 달라진다.{" "}
                         <InlineMath math="S_t"/>의 갱신은 <InlineMath math="R_{t+n}"/>을 볼 때까지 미뤄야 한다.
@@ -198,13 +198,13 @@ const TdLearningPage = () => {
                         ["T", "episode가 끝나는 시각"],
                     ]}/>
                     <p>
-                        이것을 <strong>forward view</strong>라고 한다. 상태마다 앞으로 받을 보상을 내다본다. episode가 끝나기 전에는 계산할 수
-                        없다. <strong>backward view</strong>인 TD(λ)는 뒤를 돌아본다. 상태마다 지금 일어난 일에 얼마나 책임이 있는지를
+                        이것을 <strong>forward view</strong>라고 한다. 상태마다 앞으로 받을 보상을 내다본다. Episode가 끝나기 전에는 계산할 수
+                        없다. <strong>Backward view</strong>인 TD(λ)는 뒤를 돌아본다. 상태마다 지금 일어난 일에 얼마나 책임이 있는지를
                         eligibility trace로 기록해 두고, TD error가 나올 때마다 trace에 비례해 모든 상태를 고친다.
                     </p>
                     <BlockMath math="\begin{gathered} z_t(s) = \gamma\lambda\, z_{t-1}(s) + \mathbf{1}[S_t = s] \\[4pt] V(s) \leftarrow V(s) + \alpha\, \delta_t\, z_t(s) \quad \text{for all } s \end{gathered}"/>
                     <Terms items={[
-                        ["z_t(s)", <><strong>새로 추가된 항</strong>. 상태 s의 accumulating eligibility trace. episode를 시작하기 전에는 0이다</>],
+                        ["z_t(s)", <><strong>새로 추가된 항</strong>. 상태 s의 accumulating eligibility trace. Episode를 시작하기 전에는 0이다</>],
                         ["\\mathbf{1}[S_t = s]", "s가 지금 상태이면 1, 아니면 0"],
                         ["\\gamma\\lambda", "스텝마다 trace에 곱하는 decay"],
                         ["\\delta_t", "시각 t의 한 스텝 TD error"],
@@ -219,13 +219,13 @@ const TdLearningPage = () => {
                     <p>
                         <strong>True online TD(λ)</strong>(van Seijen &amp; Sutton, 2014)는 이 차이를 없앤다. 비교 대상으로{" "}
                         <em>online</em> forward view를 쓰는데, 매 스텝 그때까지 본 데이터에서 자른 λ-return을 target으로 삼는 알고리즘이다.
-                        trace를 <em>dutch trace</em>로 바꾸고 작은 보정 항을 더하면 매 스텝 이 forward view와 정확히 같은 값을 낸다. 표와
+                        Trace를 <em>dutch trace</em>로 바꾸고 작은 보정 항을 더하면 매 스텝 이 forward view와 정확히 같은 값을 낸다. 표와
                         선형 function approximation에서 성립한다.
                     </p>
                     <BlockMath math="\begin{gathered} z_t(s) = \gamma\lambda\, z_{t-1}(s) + \big(1 - \alpha\gamma\lambda\, z_{t-1}(s)\big)\,\mathbf{1}[S_t = s] \\[4pt] V(s) \leftarrow V(s) + \alpha\big(\delta_t + V(S_t) - V_{\text{old}}\big) z_t(s) - \alpha\big(V(S_t) - V_{\text{old}}\big)\mathbf{1}[S_t = s] \end{gathered}"/>
                     <Terms items={[
                         ["z_t(s)", <><strong>새로 추가된 항</strong>. dutch trace. 다시 방문하면 1보다 적게 더한다</>],
-                        ["V_{\\text{old}}", <><strong>새로 추가된 항</strong>. 직전 갱신을 하기 전의 <InlineMath math="S_t"/>의 value. episode가 시작할 때는 0이다</>],
+                        ["V_{\\text{old}}", <><strong>새로 추가된 항</strong>. 직전 갱신을 하기 전의 <InlineMath math="S_t"/>의 value. Episode가 시작할 때는 0이다</>],
                         ["V(S_t)", "이번 갱신 직전의 현재 상태의 value"],
                         ["\\delta_t", "한 스텝 TD error"],
                         ["\\alpha, \\gamma, \\lambda", "step size, discount factor, trace의 decay"],
@@ -253,8 +253,7 @@ const TdLearningPage = () => {
                     <p>
                         These are the exact values of the maximum-likelihood model of the Markov process, the{" "}
                         <strong>certainty-equivalence</strong> estimate. It is what we would compute if the counted frequencies were
-                        the true probabilities. TD never builds this model, yet its fixed point uses the Markov property: a state
-                        that leads to a well-known state inherits that knowledge. If the state signal is not Markov, this advantage
+                        the true probabilities. TD never builds this model, yet its fixed point uses the Markov property: a state that leads to a well-estimated state benefits from that estimate. If the state signal is not Markov, this advantage
                         turns into an error that more data does not remove.
                     </p>
                 </>}
@@ -306,10 +305,10 @@ const TdLearningPage = () => {
                         수준은 <InlineMath math="\alpha"/>가 클수록 높다.</li>
                     <li><strong>편향과 분산</strong>: <InlineMath math="n"/>이나 <InlineMath math="\lambda"/>가 작으면 target의 편향이
                         크고 분산이 작다. 크면 반대다.</li>
-                    <li><strong>accumulating trace는 발산할 수 있다.</strong> <InlineMath math="\lambda"/>가 1에 가깝고 같은 상태를 자주
-                        다시 지나면 trace가 1보다 커지고, 실제로 적용되는 step size가 지나치게 커진다. dutch trace는{" "}
+                    <li><strong>Accumulating trace는 발산할 수 있다.</strong> <InlineMath math="\lambda"/>가 1에 가깝고 같은 상태를 자주
+                        다시 지나면 trace가 1보다 커지고, 실제로 적용되는 step size가 지나치게 커진다. Dutch trace는{" "}
                         <InlineMath math="1/\alpha"/>을 넘지 않아서 표에서는 이런 일이 생기지 않는다.</li>
-                    <li><strong>끝나지 않는 과제</strong>에도 쓸 수 있다. 갱신이 episode의 끝을 기다리지 않기 때문이다. offline으로 갱신하면
+                    <li><strong>끝나지 않는 과제</strong>에도 쓸 수 있다. 갱신이 episode의 끝을 기다리지 않기 때문이다. Offline으로 갱신하면
                         이 장점은 없어진다.</li>
                     <li><strong>스텝당 비용</strong>: TD(0)는 <InlineMath math="O(1)"/>, 모든 trace를 그대로 도는 TD(λ)는{" "}
                         <InlineMath math="O(|S|)"/>이다. 거의 0으로 줄어든 trace를 건너뛰면 더 싸진다. <InlineMath math="n"/>-step TD는
@@ -324,7 +323,7 @@ const TdLearningPage = () => {
                     current state then has a nonzero trace.
                 </p>}
                 ko={<p>
-                    accumulating trace를 쓰는 online TD(λ)다. <InlineMath math="\lambda = 0"/>이면 지금 상태의 trace만 남으므로 TD(0)와
+                    Accumulating trace를 쓰는 online TD(λ)다. <InlineMath math="\lambda = 0"/>이면 지금 상태의 trace만 남으므로 TD(0)와
                     같다.
                 </p>}
             />
@@ -340,14 +339,14 @@ const TdLearningPage = () => {
                         ago.</li>
                 </ol>}
                 ko={<ol>
-                    <li>episode를 시작할 때마다 trace를 0으로 되돌린다. 잊으면 이번 episode의 결과가 지난 episode의 상태에까지 반영된다.</li>
+                    <li>Episode를 시작할 때마다 trace를 0으로 되돌린다. 잊으면 이번 episode의 결과가 지난 episode의 상태에까지 반영된다.</li>
                     <li>지금의 표로 TD error를 계산한다. <InlineMath math="s'"/>이 terminal state이면 그 value는 0이다.</li>
                     <li>모든 trace를 줄인 다음 지금 상태에 1을 더한다. 순서가 중요하다. 지금 상태는 줄지 않은 가중치로 들어가야 한다.</li>
                     <li>지금 상태만이 아니라 모든 상태를 고친다. 여러 스텝 전에 지나온 상태에도 보상이 전해지는 것이 이 줄 덕분이다.</li>
                 </ol>}
             />
 
-            <Proof title={t("Forward and backward views are equal for offline updating", "offline 갱신에서는 두 관점이 같다")}>
+            <Proof title={t("Forward and backward views are equal for offline updating", "Offline 갱신에서는 두 관점이 같다")}>
                 <T
                     en={<>
                         <p>
@@ -385,7 +384,7 @@ const TdLearningPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            episode 동안 <InlineMath math="V"/>가 바뀌지 않고 terminal state의 value는 0이라고 가정한다.
+                            Episode 동안 <InlineMath math="V"/>가 바뀌지 않고 terminal state의 value는 0이라고 가정한다.
                         </p>
                         <p>
                             <strong>1단계.</strong> 정의에서 첫 보상을 따로 떼면 λ-return의 점화식{" "}
@@ -440,9 +439,9 @@ const TdLearningPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        random walk에는 상태 19개가 한 줄로 있다. 스텝마다 같은 확률로 왼쪽이나 오른쪽으로 간다. 왼쪽 끝으로 나가면 −1,
+                        Random walk에는 상태 19개가 한 줄로 있다. 스텝마다 같은 확률로 왼쪽이나 오른쪽으로 간다. 왼쪽 끝으로 나가면 −1,
                         오른쪽 끝으로 나가면 +1을 받으므로 참값은 직선이 된다. 위 그림은 learner 하나의 value이고, 막대는 episode가 끝났을 때의
-                        trace다(trace를 쓰는 방법에만 나온다). 그래프는 상태와 learner 50개에 대해 평균한 RMS 오차다. seed가 같으면 모든
+                        trace다(trace를 쓰는 방법에만 나온다). 그래프는 상태와 learner 50개에 대해 평균한 RMS 오차다. Seed가 같으면 모든
                         방법이 똑같은 episode를 본다.
                     </p>
                     <ul>
@@ -488,7 +487,7 @@ const TdLearningPage = () => {
                     on, batch TD has the lower error, for example 0.23 to 0.27 against 0.35 to 0.37 after ten episodes (five seeds).
                 </p>}
                 ko={<p>
-                    <strong>batch 비교.</strong> 여기서는 상태가 다섯 개다. episode가 하나 늘 때마다 그때까지의 모든 episode로 두 방법을
+                    <strong>batch 비교.</strong> 여기서는 상태가 다섯 개다. Episode가 하나 늘 때마다 그때까지의 모든 episode로 두 방법을
                     수렴할 때까지 학습시키고, 이를 독립된 dataset 100개로 되풀이한다. 첫 episode 뒤에는 둘이 같다. 출구를 하나만 보았으므로 두 방법 모두 지나온
                     상태에 그 출구의 보상을 적기 때문이다. 두 번째 episode부터는 batch TD의 오차가 더 작다. 열 episode 뒤에 seed 다섯 개에서 TD는 0.23~0.27, Monte Carlo는 0.35~0.37이었다.
                 </p>}

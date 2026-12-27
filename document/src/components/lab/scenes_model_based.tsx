@@ -291,15 +291,15 @@ export const PlayNetwork = ({weights, hidden, cPuct}: {weights: number[]; hidden
 
 // --- 학습한 dynamics -------------------------------------------------------------------
 
-const FAN = 20                    // 엔진이 내보내는 open-loop 예측 하나의 길이
+const OPEN_LOOP_STEPS = 20                    // 엔진이 내보내는 open-loop 예측 하나의 길이
 const STEP = 0.1                  // 결정 하나의 시간(s). 기본 repeat = 2일 때
 
 // 왼쪽은 방금 끝난 episode, 오른쪽은 실제 각도와 신경망마다의 예측.
 export const DynamicsScene = ({arrays, seconds = STEP}: {arrays: Record<string, number[]>; seconds?: number}) => {
     const t = useTr()
-    const {angles, fans, poses} = arrays
-    const starts = Math.floor((angles.length - 1) / FAN)
-    const members = fans.length / (starts * (FAN + 1))
+    const {angles, predicted, poses} = arrays
+    const starts = Math.floor((angles.length - 1) / OPEN_LOOP_STEPS)
+    const members = predicted.length / (starts * (OPEN_LOOP_STEPS + 1))
     const low = Math.min(...angles) - 1.5
     const high = Math.max(...angles) + 1.5
     const n = angles.length - 1
@@ -312,20 +312,20 @@ export const DynamicsScene = ({arrays, seconds = STEP}: {arrays: Record<string, 
         <div className="grid grid-cols-[2fr_3fr] items-center gap-2">
             <PendulumScene poses={poses}/>
             <svg viewBox="0 0 356 214" className="w-full h-auto block" role="img" aria-label="predicted and real angle">
-                <clipPath id="fan-area"><rect x="34" y="8" width="316" height="176"/></clipPath>
+                <clipPath id="plot-area"><rect x="34" y="8" width="316" height="176"/></clipPath>
                 <rect x="34" y="8" width="316" height="176" fill="none" stroke="var(--border)"/>
                 {turns.map((k) => <line key={k} x1="34" x2="350" y1={Y(k * 2 * Math.PI)} y2={Y(k * 2 * Math.PI)}
                                         stroke="var(--muted)" strokeDasharray="2 4"/>)}
                 {turns.length <= 6 && turns.map((k) => <text key={k} x="30" y={Y(k * 2 * Math.PI) + 4} textAnchor="end"
                                                               fontSize="10" fill="var(--muted)">{t("up", "위")}</text>)}
-                <g clipPath="url(#fan-area)" fill="none">
+                <g clipPath="url(#plot-area)" fill="none">
                     {Array.from({length: starts * members}, (_, i) => (
-                        <polyline key={i} points={line(fans.slice(i * (FAN + 1), (i + 1) * (FAN + 1)), Math.floor(i / members) * FAN)}
+                        <polyline key={i} points={line(predicted.slice(i * (OPEN_LOOP_STEPS + 1), (i + 1) * (OPEN_LOOP_STEPS + 1)), Math.floor(i / members) * OPEN_LOOP_STEPS)}
                                   stroke="#f59e0b" strokeWidth="1.3" opacity="0.8"/>
                     ))}
                     <polyline points={line(angles, 0)} stroke="var(--accent)" strokeWidth="2.4"/>
                     {Array.from({length: starts}, (_, i) => (
-                        <circle key={i} cx={X(i * FAN)} cy={Y(angles[i * FAN])} r="3.5" fill="var(--text)"/>
+                        <circle key={i} cx={X(i * OPEN_LOOP_STEPS)} cy={Y(angles[i * OPEN_LOOP_STEPS])} r="3.5" fill="var(--text)"/>
                     ))}
                 </g>
                 {[0, 0.25, 0.5, 0.75, 1].map((f) => (

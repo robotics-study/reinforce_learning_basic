@@ -71,7 +71,7 @@ const RlhfPage = () => {
                     <BlockMath math={RM}/>
                     <Terms items={[
                         ["x", "prompt"],
-                        ["y_w, y_l", "preferred and rejected answer"],
+                        ["y_w, y_l", "preferred and dispreferred answer"],
                         ["r_\\phi", <><strong>new term</strong>: reward model with parameters φ</>],
                         ["\\sigma", "logistic function"],
                         ["\\mathbb{E}", "average over the collected comparisons"],
@@ -99,7 +99,7 @@ const RlhfPage = () => {
                     <BlockMath math={RM}/>
                     <Terms items={[
                         ["x", "prompt"],
-                        ["y_w, y_l", "preferred 답과 rejected 답"],
+                        ["y_w, y_l", "preferred 답과 dispreferred 답"],
                         ["r_\\phi", <><strong>새로 추가된 항</strong>. 파라미터가 φ인 reward model</>],
                         ["\\sigma", "logistic 함수"],
                         ["\\mathbb{E}", "모은 비교 데이터에 대한 평균"],
@@ -116,14 +116,14 @@ const RlhfPage = () => {
                 en={<>
                     <p>
                         The reward model has only seen text that resembles the output of the starting model. Far away from it the scores
-                        are arbitrary, and an optimizer will find the arbitrary high ones. The objective therefore charges for distance:
+                        are arbitrary, and an optimizer will find the arbitrary high ones. The objective therefore penalizes the distance:
                     </p>
                     <BlockMath math={OBJ}/>
                     <Terms items={[
                         ["\\pi", "language model being trained"],
                         ["\\pi_{\\mathrm{ref}}", "reference model, frozen after supervised training"],
                         ["r_\\phi(x, y)", "learned reward of answer y to prompt x"],
-                        ["\\beta", <><strong>new term</strong>: price of one nat of KL divergence, in units of reward</>],
+                        ["\\beta", <><strong>new term</strong>: weight of the KL divergence, in units of reward per nat</>],
                         ["\\mathrm{KL}(\\cdot \\| \\cdot)", "Kullback-Leibler divergence between the two distributions of answers"],
                     ]}/>
                     <p>
@@ -146,19 +146,19 @@ const RlhfPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        reward model은 출발 모델이 쓸 법한 글만 봤다. 거기서 멀리 떨어진 글의 점수는 제멋대로이고, 최적화는 우연히 높은 점수를 찾아낸다. 그래서
+                        Reward model은 출발 모델이 쓸 법한 글만 봤다. 거기서 멀리 떨어진 글의 점수는 제멋대로이고, 최적화는 우연히 높은 점수를 찾아낸다. 그래서
                         objective에 멀어진 만큼 penalty를 준다.
                     </p>
                     <BlockMath math={OBJ}/>
                     <Terms items={[
                         ["\\pi", "학습하는 언어 모델"],
-                        ["\\pi_{\\mathrm{ref}}", "reference model. supervised learning을 마친 뒤 고정한 것이다"],
+                        ["\\pi_{\\mathrm{ref}}", "reference model. Supervised learning을 마친 뒤 고정한 것이다"],
                         ["r_\\phi(x, y)", "prompt x에 대한 답 y의 학습된 보상"],
                         ["\\beta", <><strong>새로 추가된 항</strong>. KL divergence 1 nat의 값을 보상 단위로 나타낸 것</>],
                         ["\\mathrm{KL}(\\cdot \\| \\cdot)", "두 모델이 내는 답의 분포 사이의 Kullback-Leibler divergence"],
                     ]}/>
                     <p>
-                        보상이 고정되어 있으면 이 문제의 해를 정확히 구할 수 있다(아래 증명). optimal policy는 reference에 지수 가중치를 곱한 것이다.
+                        보상이 고정되어 있으면 이 문제의 해를 정확히 구할 수 있다(아래 증명). Optimal policy는 reference에 지수 가중치를 곱한 것이다.
                     </p>
                     <BlockMath math={OPT}/>
                     <Terms items={[
@@ -168,7 +168,7 @@ const RlhfPage = () => {
                         ["Z(x)", "normalizing constant. 가능한 모든 답에 대한 합이다"],
                     ]}/>
                     <p>
-                        reference에서 나올 수 없는 답은 optimal policy에서도 나오지 않는다. <InlineMath math="\beta \to \infty"/>이면 아무것도 바뀌지 않고,{" "}
+                        Reference에서 나올 수 없는 답은 optimal policy에서도 나오지 않는다. <InlineMath math="\beta \to \infty"/>이면 아무것도 바뀌지 않고,{" "}
                         <InlineMath math="\beta \to 0"/>이면 점수가 가장 높은 답에 확률이 모두 몰린다. <InlineMath math="Z(x)"/>는 모든 글에
                         대한 합이라 <InlineMath math="\pi^*"/>에서 바로 sample을 뽑을 수는 없다. PPO는 조금씩 갱신해 여기에 다가간다. DPO는 같은 식을
                         다른 방법으로 쓴다.
@@ -199,7 +199,7 @@ const RlhfPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        token 하나가 행동이고 지금까지 쓴 글이 상태다. 곱의 log는 합이므로 KL penalty는 token마다 하나씩의 항으로 나뉘어 보상에 들어간다.
+                        Token 하나가 행동이고 지금까지 쓴 글이 상태다. 곱의 log는 합이므로 KL penalty는 token마다 하나씩의 항으로 나뉘어 보상에 들어간다.
                     </p>
                     <BlockMath math={TOKEN}/>
                     <Terms items={[
@@ -212,7 +212,7 @@ const RlhfPage = () => {
                     ]}/>
                     <p>
                         나머지는 critic과 GAE를 쓰는 보통의 PPO이고 <InlineMath math="\gamma = 1"/>이다. 마지막에 나오는 숫자 하나를 모든 token에
-                        나눠야 하므로 credit assignment가 어렵다. critic이 이 점수를 미리 예측하는 법을 배운다.
+                        나눠야 하므로 credit assignment가 어렵다. Critic이 이 점수를 미리 예측하는 법을 배운다.
                     </p>
                 </>}
             />
@@ -240,8 +240,8 @@ const RlhfPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        reward model은 진짜 품질을 대신하는 proxy다. 정책이 reference 근처에 있는 동안에는 이 proxy를 높이면 진짜 품질도 오른다. 어느
-                        거리를 넘어서면 정책이 proxy의 오류를 이용하기 시작한다. proxy는 계속 오르는데 진짜 품질은 떨어진다. Gao, Schulman, Hilton(2022)은
+                        Reward model은 진짜 품질을 대신하는 proxy다. 정책이 reference 근처에 있는 동안에는 이 proxy를 높이면 진짜 품질도 오른다. 어느
+                        거리를 넘어서면 정책이 proxy의 오류를 이용하기 시작한다. Proxy는 계속 오르는데 진짜 품질은 떨어진다. Gao, Schulman, Hilton(2022)은
                         사람을 커다란 &quot;gold&quot; reward model로 대신해 둘을 모두 쟀고, gold 점수가 다음 식과 잘 맞는다는 것을 보였다.
                     </p>
                     <BlockMath math={GAO}/>
@@ -252,7 +252,7 @@ const RlhfPage = () => {
                         ["\\pi, \\pi_{\\mathrm{ref}}", "학습한 정책과 reference model"],
                     ]}/>
                     <p>
-                        이 곡선은 올라갔다가 내려온다. reward model이 크고 비교 데이터가 많을수록 꼭대기가 먼 쪽으로 옮겨 간다. 데모에서는 평가자를 우리가
+                        이 곡선은 올라갔다가 내려온다. Reward model이 크고 비교 데이터가 많을수록 꼭대기가 먼 쪽으로 옮겨 간다. 데모에서는 평가자를 우리가
                         만들었으므로 gold score를 안다. 그래서 두 곡선이 벌어지는 모습을 볼 수 있다.
                     </p>
                 </>}
@@ -273,10 +273,10 @@ const RlhfPage = () => {
                 ko={<ul>
                     <li><strong>최적화하는 것은 reward model이다.</strong> <InlineMath math="\pi^*"/>는 학습된 reward에 대해 최적이다. 사람들이 그 결과를
                         어떻게 볼지는 아무것도 보장되지 않는다.</li>
-                    <li><strong>신경망 네 개</strong>를 메모리에 올려야 한다. 정책, reference, reward model, critic이다. reference는 정책과 크기가 같고, 나머지 둘은 더 작아도 된다.</li>
-                    <li><strong>on-policy</strong> 방법이다. 매번 새 답을 생성해야 하고, 실행 시간의 대부분이 여기에 든다.</li>
+                    <li><strong>신경망 네 개</strong>를 메모리에 올려야 한다. 정책, reference, reward model, critic이다. Reference는 정책과 크기가 같고, 나머지 둘은 더 작아도 된다.</li>
+                    <li><strong>On-policy</strong> 방법이다. 매번 새 답을 생성해야 하고, 실행 시간의 대부분이 여기에 든다.</li>
                     <li><strong>비교 데이터는 다시 쓸 수 있다.</strong> 모으는 데 비용이 많이 들지만, 데이터 한 벌과 reward model 하나를 여러 번의 PPO 실행에 쓸 수 있다.</li>
-                    <li><strong>preference는 사람마다 다르다.</strong> Bradley-Terry는 숨은 점수가 하나라고 가정한다. 집단 사이의 의견 차이는 그 안에서
+                    <li><strong>Preference는 사람마다 다르다.</strong> Bradley-Terry는 숨은 점수가 하나라고 가정한다. 집단 사이의 의견 차이는 그 안에서
                         평균이 된다.</li>
                 </ul>}
             />
@@ -287,7 +287,7 @@ const RlhfPage = () => {
                     Two supervised problems come first: the reference model and the reward model. PPO then runs with the combined reward.
                 </p>}
                 ko={<p>
-                    supervised learning 문제 두 개를 먼저 푼다. reference model과 reward model이다. 그다음 둘을 합친 보상으로 PPO를 돌린다.
+                    Supervised learning 문제 두 개를 먼저 푼다. Reference model과 reward model이다. 그다음 둘을 합친 보상으로 PPO를 돌린다.
                 </p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -307,8 +307,8 @@ const RlhfPage = () => {
                 ko={<ol>
                     <li>비교할 답은 앞으로 학습시킬 모델에서 뽑아야 한다. 다른 글로 학습한 reward model은 첫 스텝부터 아는 범위를 벗어난다.</li>
                     <li>정확도는 학습에 쓰지 않은 비교 데이터로 확인한다. 평가자의 판단도 서로 어긋나므로 좋은 모델이라도 100%에 한참 못 미친다.</li>
-                    <li>penalty는 답을 뽑은 정책으로 계산한다. PPO epoch을 도는 동안 상수이고, penalty에서 따로 기울기가 나오지는 않는다.</li>
-                    <li>reward model은 완성된 글만 평가한다. 최대 길이에서 잘린 답을 어떻게 다룰지는 따로 정해야 한다.</li>
+                    <li>Penalty는 답을 뽑은 정책으로 계산한다. PPO epoch을 도는 동안 상수이고, penalty에서 따로 기울기가 나오지는 않는다.</li>
+                    <li>Reward model은 완성된 글만 평가한다. 최대 길이에서 잘린 답을 어떻게 다룰지는 따로 정해야 한다.</li>
                     <li>log 확률은 뽑은 token 그대로에 대해, EOS token까지 넣어 계산한다. 위치가 하나 밀리는 버그가 흔하고, 이때는 오류 없이 학습만 서서히
                         나빠진다.</li>
                     <li>오래 학습할수록 reward model의 점수는 계속 좋아 보인다. 언제 멈출지는 독립된 평가로만 알 수 있다.</li>
@@ -357,7 +357,7 @@ const RlhfPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            prompt 하나를 고정하고 표기에서 뺀다. 답이 유한 개이고, 보상 <InlineMath math="r"/>가 유한하며,{" "}
+                            Prompt 하나를 고정하고 표기에서 뺀다. 답이 유한 개이고, 보상 <InlineMath math="r"/>가 유한하며,{" "}
                             <InlineMath math="\beta > 0"/>이라고 가정한다.{" "}
                             <InlineMath math="\pi^*(y) = \pi_{\mathrm{ref}}(y) e^{r(y)/\beta}/Z"/>로 정의하자. <InlineMath math="Z"/>를 그렇게
                             골랐으므로 확률분포다.
@@ -415,7 +415,7 @@ const RlhfPage = () => {
                             strings degenerate to repetitions such as &quot;please please please robot robot&quot;. The gold score ended between −5.5 and −11 in four of
                             five seeds, sometimes after a good phase at the beginning. Seed 5 happened to find the real optimum.</li>
                         <li><InlineMath math="\beta = 0.5"/> is a better compromise most of the time: seven of eight seeds ended between 1.6 and 2.1. In
-                            seed 3 the policy slipped into the bad region and ended at −1.7.</li>
+                            seed 3 the policy moved to strings with a low gold score and ended at −1.7.</li>
                         <li><InlineMath math="\beta = 2"/> is safe and changes little, with scores of 0.6 to 0.9.</li>
                         <li>With 100 <code>pairs</code> and <InlineMath math="\beta = 0.5"/> the reward model is poor, and four of five seeds
                             collapsed.</li>
@@ -423,8 +423,8 @@ const RlhfPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        toy language model이 &quot;please the robot moves slowly&quot; 같은 문장을 배워 두었다. 가상의 평가자는 &quot;safely&quot;와 맨 앞의
-                        &quot;please&quot;를 좋아하고, &quot;fast&quot;, 되풀이된 단어, 문법이 깨진 문장을 싫어한다. gold score의 최댓값은 2.5다. reward model은 단어가
+                        Toy language model이 &quot;please the robot moves slowly&quot; 같은 문장을 배워 두었다. 가상의 평가자는 &quot;safely&quot;와 맨 앞의
+                        &quot;please&quot;를 좋아하고, &quot;fast&quot;, 되풀이된 단어, 문법이 깨진 문장을 싫어한다. Gold score의 최댓값은 2.5다. Reward model은 단어가
                         몇 번 나왔는지만 보므로 단어의 순서를 모른다. 학습하는 동안 바뀌는 문장을 읽어 보면 좋다. 언어 모델과 reward
                         model을 먼저 학습하므로 첫 화면이 나오기까지 몇 초 걸린다.
                     </p>
@@ -433,11 +433,11 @@ const RlhfPage = () => {
                         유지됐다. 나머지 하나는 0.5로 끝났다. 다른 설정의 결과는 다음과 같다.
                     </p>
                     <ul>
-                        <li><InlineMath math="\beta = 0"/>이면 penalty가 없다. reward model의 점수는 평소 범위를 훌쩍 넘어 오르고, 문장은
+                        <li><InlineMath math="\beta = 0"/>이면 penalty가 없다. Reward model의 점수는 평소 범위를 훌쩍 넘어 오르고, 문장은
                             &quot;please please please robot robot&quot;처럼 같은 단어만 되풀이하게 된다. 다섯 seed 중 넷에서 gold score가 −5.5에서 −11 사이로 끝났다. 초반에 잠깐 좋아졌다가 떨어지기도 한다.
-                            seed 5는 우연히 진짜 최적해를 찾았다.</li>
-                        <li><InlineMath math="\beta = 0.5"/>는 대체로 더 나은 절충이다. 여덟 seed 중 일곱이 1.6~2.1로 끝났다. seed 3에서는 정책이 나쁜
-                            영역으로 미끄러져 −1.7로 끝났다.</li>
+                            Seed 5는 우연히 진짜 최적해를 찾았다.</li>
+                        <li><InlineMath math="\beta = 0.5"/>는 대체로 더 나은 절충이다. 여덟 seed 중 일곱이 1.6~2.1로 끝났다. Seed 3에서는 정책이 gold score가
+                            낮은 문장 쪽으로 옮겨 가 −1.7로 끝났다.</li>
                         <li><InlineMath math="\beta = 2"/>는 안전하지만 거의 바뀌지 않는다. 점수는 0.6~0.9다.</li>
                         <li><code>pairs</code>를 100으로 줄이고 <InlineMath math="\beta = 0.5"/>로 두면 reward model이 부정확해 다섯 seed 중 넷이
                             무너졌다.</li>
@@ -482,7 +482,7 @@ const RlhfPage = () => {
                     the shared PPO objective are in <code>frontier/common</code>.
                 </p>}
                 ko={<p>
-                    toy model이라 빠진 것이 많다. prompt가 없고, 평가자는 Bradley-Terry를 정확히 따르는 프로그램이다. over-optimization이 몇 초 안에 보이도록 reward model을
+                    Toy model이라 빠진 것이 많다. Prompt가 없고, 평가자는 Bradley-Terry를 정확히 따르는 프로그램이다. Over-optimization이 몇 초 안에 보이도록 reward model을
                     일부러 약하게 만들었다. 언어 모델, sampling, 여러 페이지가 함께 쓰는 PPO objective는 <code>frontier/common</code>에 있다.
                 </p>}
             />

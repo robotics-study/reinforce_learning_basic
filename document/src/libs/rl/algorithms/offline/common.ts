@@ -5,7 +5,7 @@ import {PointNav} from "../../envs/control"
 import {GridSpec, GridWorld} from "../../envs/gridworld"
 import {Tensor} from "../../nn/tensor"
 
-// Scripted drivers and the fixed datasets they log. Mirrors python/rl/offline/common.py.
+// Scripted policies and the fixed datasets they generate. Mirrors python/rl/offline/common.py.
 export type Point = [number, number]
 
 // Trails of different lengths as one flat array plus the length of each.
@@ -19,7 +19,7 @@ export const decayed = (lr: number, step: number, total: number): number =>
 
 // --- PointNav floor ------------------------------------------------------------------
 
-// Every test drive leaves from the dock in the lower left corner.
+// Every test episode starts from the dock in the lower left corner.
 export const DOCK: Point = [1.2, 1.2]
 
 // Eight compass headings for the methods that need a finite action set.
@@ -51,7 +51,7 @@ export function steer(x: number, y: number, target: Point, clearance = 0.25): Po
 
 export const nearestHeading = (v: Point): number => argmax(HEADINGS.map((h) => h[0] * v[0] + h[1] * v[1]))
 
-// One drive. `obs` and `points` hold one more position than there are actions.
+// One episode. `obs` and `points` hold one more position than there are actions.
 export interface Episode {
     obs: number[][]
     points: number[]
@@ -60,7 +60,7 @@ export interface Episode {
     terminated: boolean
 }
 
-// Drive from `start` until the episode ends.
+// Act from `start` until the episode ends.
 export function rollout(env: PointNav, start: Point, act: (obs: number[]) => ArrayLike<number>): Episode {
     const obs = [env.resetTo(start[0], start[1])]
     const points = env.pose()
@@ -87,7 +87,7 @@ export function drawNear(center: Point, rng: Rng, spread = 0.4): Point {
 
 // Visit `spot`, then head for the goal; with probability `noise` a heading is random.
 // The logged action is the index of the heading.
-export function wanderOnce(env: PointNav, start: Point, spot: Point, noise: number, rng: Rng): Episode {
+export function behaviourEpisode(env: PointNav, start: Point, spot: Point, noise: number, rng: Rng): Episode {
     const log: number[][] = []
     let arrived = false
     const ep = rollout(env, start, () => {
@@ -101,12 +101,12 @@ export function wanderOnce(env: PointNav, start: Point, spot: Point, noise: numb
     return {...ep, act: log}
 }
 
-// Logs of a mediocre driver who takes a random detour on every drive.
-export function wander(rng: Rng, noise: number, episodes: number): Episode[] {
+// Episodes of a suboptimal behaviour policy that visits a random spot first.
+export function behaviourEpisodes(rng: Rng, noise: number, episodes: number): Episode[] {
     const env = new PointNav()
     return Array.from({length: episodes}, () => {
         const start = drawNear(DOCK, rng)
-        return wanderOnce(env, start, drawNear([5, 5], rng, 4), noise, rng)
+        return behaviourEpisode(env, start, drawNear([5, 5], rng, 4), noise, rng)
     })
 }
 

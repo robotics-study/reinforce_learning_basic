@@ -7,7 +7,7 @@ const section: ISection = {
     desc: {
         en: "Learn a policy from a fixed dataset. Imitation learning copies an expert, and offline RL uses logged " +
             "rewards to do better than the behaviour policy that recorded them.",
-        ko: "고정된 데이터에서 정책을 배운다. imitation learning은 expert를 따라 하고, offline RL은 기록된 보상을 써서 " +
+        ko: "고정된 데이터에서 정책을 배운다. Imitation learning은 expert를 따라 하고, offline RL은 기록된 보상을 써서 " +
             "데이터를 만든 정책보다 나은 정책을 찾는다.",
     },
     contents: lazy(() => import("./intro")),
@@ -23,8 +23,8 @@ const section: ISection = {
             title: {en: "Behavior Cloning and DAgger", ko: "Behavior Cloning과 DAgger"},
             section: "offline",
             blurb: {
-                en: "Copy an expert by supervised learning, and see why small mistakes add up unless the expert also labels the states that the learner visits.",
-                ko: "expert의 행동을 supervised learning으로 따라 한다. 작은 실수가 쌓이는 이유와 이를 줄이는 DAgger를 다룬다.",
+                en: "Imitate an expert by supervised learning. Small mistakes add up unless the expert also labels the states that the learner visits.",
+                ko: "Expert의 행동을 supervised learning으로 따라 한다. 작은 실수가 쌓이는 이유와 이를 줄이는 DAgger를 다룬다.",
             },
             contents: lazy(() => import("./behavior_cloning")),
             sections: [
@@ -42,7 +42,7 @@ const section: ISection = {
             title: {en: "Conservative Q-Learning", ko: "Conservative Q-Learning"},
             section: "offline",
             blurb: {
-                en: "Q-learning on a fixed dataset overrates actions it has never seen. One extra loss term keeps those values low.",
+                en: "Q-learning on a fixed dataset overestimates actions it has never seen. One extra loss term keeps those values low.",
                 ko: "고정된 데이터로 Q-learning을 하면 본 적 없는 행동의 Q-value가 overestimate된다. 손실에 항 하나를 더해 이를 낮춘다.",
             },
             contents: lazy(() => import("./cql")),
@@ -100,12 +100,12 @@ const section: ISection = {
             section: "offline",
             blurb: {
                 en: "Turn random noise into a sequence of actions step by step, and keep both ways around an obstacle.",
-                ko: "noise를 조금씩 걷어 내며 행동 시퀀스를 만든다. 장애물을 피하는 길이 둘이면 둘 다 배운다.",
+                ko: "Noise를 조금씩 걷어 내며 행동 시퀀스를 만든다. 장애물을 피하는 길이 둘이면 둘 다 배운다.",
             },
             contents: lazy(() => import("./diffusion_policy")),
             sections: [
                 {en: "Several Valid Actions in One State", ko: "한 상태에 옳은 행동이 여럿일 때"},
-                {en: "Denoising an Action Chunk", ko: "Action chunk의 denoising"},
+                {en: "Denoising an Action Sequence", ko: "Action sequence의 denoising"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},

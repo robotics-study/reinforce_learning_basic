@@ -32,7 +32,7 @@ class Episode:
 
 
 class WorldModel:
-    """h is the deterministic memory, z a sampled summary of what h could not predict."""
+    """h is the deterministic state, z a sampled summary of what h could not predict."""
 
     def __init__(self, p: Params, obs_dim: int, n_actions: int, rng: Rng) -> None:
         self.deter, self.groups, self.classes = p.i("deter"), p.i("groups"), p.i("classes")

@@ -54,7 +54,7 @@ class RewardModel:
         self.mean, self.std = 0.0, 1.0
 
     def fit(self, pairs: Sequence[tuple[Tokens, Tokens]], steps: int, lr: float) -> float:
-        """Minimize -log sigmoid(r(preferred) - r(rejected)); return the training accuracy."""
+        """Minimize -log sigmoid(r(preferred) - r(dispreferred)); return the training accuracy."""
         good = Tensor(word_counts([w for w, _ in pairs]))
         bad = Tensor(word_counts([lose for _, lose in pairs]))
         opt = Adam(self.net.params, lr)
@@ -106,7 +106,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             },
         )
 
-        # The reward model speaks once, at the last token. The KL penalty is paid per token.
+        # The reward model gives one score, at the last token. The KL penalty is per token.
         rewards = [
             -beta * float(lr_t) + (scores[i] if last else 0.0)
             for lr_t, i, last in zip(log_ratio, data.owner, data.last, strict=True)

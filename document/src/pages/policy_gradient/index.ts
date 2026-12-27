@@ -25,7 +25,7 @@ const section: ISection = {
             blurb: {
                 en: "Raises the probability of actions in proportion to the return that followed. Reward-to-go and a " +
                     "learned baseline remove much of the noise without adding bias.",
-                ko: "행동 뒤에 얻은 return에 비례해 그 행동의 확률을 높인다. reward-to-go와 학습한 baseline을 쓰면 " +
+                ko: "행동 뒤에 얻은 return에 비례해 그 행동의 확률을 높인다. Reward-to-go와 학습한 baseline을 쓰면 " +
                     "편향 없이 noise를 크게 줄일 수 있다.",
             },
             contents: lazy(() => import("./reinforce")),
@@ -46,7 +46,7 @@ const section: ISection = {
             blurb: {
                 en: "A critic estimates state values so that the actor can learn after a few steps. The parameter λ of " +
                     "GAE sets how much of the advantage comes from the critic.",
-                ko: "critic이 state value를 추정하므로 actor는 몇 스텝만 모아도 배울 수 있다. advantage를 구할 때 critic을 " +
+                ko: "Critic이 state value를 추정하므로 actor는 몇 스텝만 모아도 배울 수 있다. Advantage를 구할 때 critic을 " +
                     "얼마나 믿을지는 GAE의 λ가 정한다.",
             },
             contents: lazy(() => import("./a2c")),
@@ -88,9 +88,9 @@ const section: ISection = {
             title: {en: "PPO", ko: "PPO"},
             section: "policy_gradient",
             blurb: {
-                en: "Clips the probability ratio so that moving the policy too far earns nothing. One batch then serves " +
+                en: "Clips the probability ratio so that moving the policy too far does not increase the objective. One batch then serves " +
                     "several epochs of ordinary gradient steps.",
-                ko: "probability ratio를 clipping해서 정책을 너무 멀리 옮겨도 objective가 커지지 않게 만든다. 그래서 batch 하나로 평범한 gradient 갱신을 " +
+                ko: "Probability ratio를 clipping해서 정책을 너무 멀리 옮겨도 objective가 커지지 않게 만든다. 그래서 batch 하나로 평범한 gradient 갱신을 " +
                     "여러 epoch 할 수 있다.",
             },
             contents: lazy(() => import("./ppo")),

@@ -123,10 +123,10 @@ const line = (points: number[]): string => Array.from({length: points.length / 2
     (_, i) => `${(points[2 * i] * K).toFixed(1)},${((Pillar.WIDTH - points[2 * i + 1]) * K).toFixed(1)}`).join(" ")
 
 // 속도 명령 묶음을 출발점에서 이어 붙여 위치로 바꾼다.
-const integrate = (chunk: number[]): number[] => {
+const integrate = (sequence: number[]): number[] => {
     const out = [...Pillar.START] as number[]
-    for (let i = 0; i < chunk.length; i += 2) {
-        out.push(out[i] + Pillar.SPEED * chunk[i], out[i + 1] + Pillar.SPEED * chunk[i + 1])
+    for (let i = 0; i < sequence.length; i += 2) {
+        out.push(out[i] + Pillar.SPEED * sequence[i], out[i + 1] + Pillar.SPEED * sequence[i + 1])
     }
     return out
 }
@@ -134,7 +134,7 @@ const integrate = (chunk: number[]): number[] => {
 const SAMPLES = 12     // 엔진이 noise 단계마다 내보내는 sample 수
 const PANELS = 5
 
-// Diffusion Policy: evaluation rollout과, 출발점에서 뽑은 action chunk의 noise가 걷히는 과정.
+// Diffusion Policy: evaluation rollout과, 출발점에서 뽑은 action sequence의 noise가 걷히는 과정.
 export const DenoisingScene = ({frame, params}: SceneProps) => {
     const t = useTr()
     const {trails, lengths, success, demos, demo_lengths: demoLengths, denoise} = frame.arrays
@@ -159,7 +159,7 @@ export const DenoisingScene = ({frame, params}: SceneProps) => {
             ]}/>
             <div className="grid gap-1.5 mt-3" style={{gridTemplateColumns: `repeat(${Math.max(3, shown.length)}, minmax(0, 1fr))`}}>
                 {shown.map((h) => (
-                    <Panel key={h} title={count === 1 ? t("predicted chunk", "예측한 action chunk") : `k = ${count - 1 - h}`}>
+                    <Panel key={h} title={count === 1 ? t("predicted action sequence", "예측한 action sequence") : `k = ${count - 1 - h}`}>
                         <PillarFloor label={`denoising step ${h}`}>
                             {Array.from({length: SAMPLES}, (_, s) => {
                                 const at = (h * SAMPLES + s) * size

@@ -53,7 +53,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
 
     // A fixed subset is enough to follow how likely the data itself becomes.
     const preferredProbe = pairs.slice(0, nEval).map((c) => c[0])
-    const rejectedProbe = pairs.slice(0, nEval).map((c) => c[1])
+    const dispreferredProbe = pairs.slice(0, nEval).map((c) => c[1])
     for (let step = 0; step <= p.n("steps"); step++) {
         if (step % p.n("report_every") === 0) {
             const outs = generate(policy, Array.from({length: nEval}, () => []), maxNew, rng)
@@ -63,7 +63,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
                     gold: sum(outs.map(goldScore)) / nEval,
                     kl: meanLogRatio(policy, reference, outs),
                     preferred: meanLogRatio(policy, reference, preferredProbe),
-                    rejected: meanLogRatio(policy, reference, rejectedProbe),
+                    dispreferred: meanLogRatio(policy, reference, dispreferredProbe),
                 },
                 arrays: {
                     strings: padded(outs.slice(0, SHOWN), maxNew),

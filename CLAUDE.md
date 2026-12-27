@@ -74,6 +74,7 @@ document/src/pages/<section>/     intro.tsx(대분류 소개)와 <slug>.tsx(알�
   - 영어로 쓰는 말: discount factor(할인율 ✗), step size / learning rate(학습률 ✗), value function, state value, action value, Q-value(행동 가치 ✗), optimal policy, optimal value, behaviour policy, target, bootstrap, baseline, advantage, return, episode, rollout, trajectory, replay buffer, target network, function approximation(함수 근사 ✗), overestimation(과대평가 ✗), maximization bias(최대화 편향 ✗), importance sampling(중요도 표집 ✗), TD error(TD 오차 ✗), eligibility trace(적격 흔적 ✗), policy gradient(정책 경사 ✗), exploration / exploitation, contraction(축약 사상 ✗), fixed point(고정점 ✗), stochastic approximation(확률적 근사 ✗), tabular(표 기반 ✗), model-based, on-policy, off-policy, offline RL, reward model, preference
   - 수학과 머신러닝 용어도 영어로 쓴다: sample(표본 ✗), noise(잡음 ✗), feature(특징 ✗), transition(전이 ✗), dynamics(동역학 ✗), terminal state(종료 상태 ✗), objective(목적함수 ✗), operator(연산자 ✗), projection(투영 ✗), deterministic / stochastic, planning, replanning, search, layer, forward pass / backward pass(순전파 / 역전파 ✗), gradient descent, supervised learning, convex / concave, local optimum, chain rule, Lagrange multiplier, token
   - 한국어로 쓰는 말: 이미 일상적으로 쓰는 상태, 행동, 보상, 정책, 학습, 신경망, 가중치, 기울기, 손실, 분산, 편향, 기댓값, 확률, 수렴, 난수
+  - 한국어 문장이 영어 용어로 시작하면 첫 글자를 대문자로 쓴다: "Latent imagination에서는". 코드 식별자와 수식은 그대로 둔다.
   - 영어 용어를 넣은 문장도 어순과 서술어는 자연스러운 한국어여야 한다.
 
 ## 검증

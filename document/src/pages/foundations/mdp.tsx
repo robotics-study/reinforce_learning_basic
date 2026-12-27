@@ -51,7 +51,7 @@ const MdpPage = () => {
                     for the other pages.
                 </p>}
                 ko={<p>
-                    bandit에서는 한 번의 선택이 다음 선택에 아무 영향도 주지 않는다. 이동 로봇은 다르다. 지금 왼쪽으로 돌면 10초 뒤에
+                    Bandit에서는 한 번의 선택이 다음 선택에 아무 영향도 주지 않는다. 이동 로봇은 다르다. 지금 왼쪽으로 돌면 10초 뒤에
                     있을 복도가 달라지고, 그때 받을 수 있는 보상도 달라진다. Markov decision process(MDP)는 bandit에 상태와 시간을 더한
                     모형이다. 이 페이지에서는 MDP를 정의하고, 정책이 좋다는 말의 뜻을 정하고, Bellman equation 두 개를 유도한다. 이 사이트의
                     알고리즘은 거의 모두 이 방정식을 풀거나 근사한다. 다른 페이지에서 쓰는 기호도 여기서 정한다.
@@ -113,7 +113,7 @@ const MdpPage = () => {
                 </>}
             />
 
-            <h2>{t("Return and Discounting", "return과 discounting")}</h2>
+            <h2>{t("Return and Discounting", "Return과 discounting")}</h2>
             <T
                 en={<>
                     <p>
@@ -142,7 +142,7 @@ const MdpPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        agent는 바로 다음 보상이 아니라 앞으로 받을 보상의 합을 크게 만들려고 한다. 이 합이 <strong>return</strong>이다.
+                        Agent는 바로 다음 보상이 아니라 앞으로 받을 보상의 합을 크게 만들려고 한다. 이 합이 <strong>return</strong>이다.
                     </p>
                     <BlockMath math={RETURN}/>
                     <Terms items={[
@@ -198,7 +198,7 @@ const MdpPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        정책과 환경에 모두 무작위성이 있으므로 return은 확률변수다. value function은 그 기댓값이다. <strong>state value</strong>는
+                        정책과 환경에 모두 무작위성이 있으므로 return은 확률변수다. Value function은 그 기댓값이다. <strong>State value</strong>는
                         그 상태에 있는 것이 얼마나 좋은지, <strong>action value</strong>는 거기서 먼저 어떤 행동을 하는 것이 얼마나 좋은지를
                         나타낸다.
                     </p>
@@ -309,7 +309,7 @@ const MdpPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        정책을 고정하면 expectation equation은 모르는 value들에 대해 선형이고, terminal state가 아닌 상태마다 식이 하나씩 있다. value를
+                        정책을 고정하면 expectation equation은 모르는 value들에 대해 선형이고, terminal state가 아닌 상태마다 식이 하나씩 있다. Value를
                         벡터로 모으면 다음과 같다.
                     </p>
                     <BlockMath math={LINEAR}/>
@@ -396,10 +396,10 @@ const MdpPage = () => {
                         <p>
                             <strong>2단계.</strong> <InlineMath math="(I - \gamma P_\pi)\mathbf{x} = 0"/>이면{" "}
                             <InlineMath math="\lVert \mathbf{x} \rVert_\infty = \lVert \gamma P_\pi \mathbf{x} \rVert_\infty \le \gamma \lVert \mathbf{x} \rVert_\infty"/>이므로{" "}
-                            <InlineMath math="\mathbf{x} = 0"/>일 수밖에 없다. null space가 0뿐인 정사각 행렬은 역행렬이 있다.
+                            <InlineMath math="\mathbf{x} = 0"/>일 수밖에 없다. Null space가 0뿐인 정사각 행렬은 역행렬이 있다.
                         </p>
                         <p>
-                            <strong>3단계.</strong> sweep의 식에서{" "}
+                            <strong>3단계.</strong> Sweep의 식에서{" "}
                             <InlineMath math="\mathbf{v}_\pi = \mathbf{r}_\pi + \gamma P_\pi \mathbf{v}_\pi"/>를 빼면{" "}
                             <InlineMath math="\mathbf{v}_{k+1} - \mathbf{v}_\pi = \gamma P_\pi (\mathbf{v}_k - \mathbf{v}_\pi)"/>이다. 1단계에
                             따라 sweep마다 오차는 <InlineMath math="\gamma"/>배 이하가 된다. <InlineMath math="\blacksquare"/>
@@ -452,7 +452,7 @@ const MdpPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        <em>모든</em> 상태에서 value가 크거나 같은 정책을 더 좋거나 같은 정책이라고 한다. optimal value function은 어떤 정책으로든
+                        <em>모든</em> 상태에서 value가 크거나 같은 정책을 더 좋거나 같은 정책이라고 한다. Optimal value function은 어떤 정책으로든
                         얻을 수 있는 가장 큰 value다.
                     </p>
                     <BlockMath math={OPTIMAL}/>
@@ -485,7 +485,7 @@ const MdpPage = () => {
                     ]}/>
                     <p>
                         정책 하나가 모든 상태에서 동시에 가장 좋을 수 있다는 것도, 기억이 없는 deterministic policy로 충분하다는 것도 당연한
-                        사실은 아니다. <InlineMath math="\gamma < 1"/>인 유한 MDP에서는 둘 다 참이고, 아래에서 증명한다. agent가 상태의
+                        사실은 아니다. <InlineMath math="\gamma < 1"/>인 유한 MDP에서는 둘 다 참이고, 아래에서 증명한다. Agent가 상태의
                         일부만 볼 수 있으면 성립하지 않을 수 있다. 그때는 무작위성이나 기억이 도움이 되기도 한다.
                     </p>
                 </>}
@@ -557,10 +557,10 @@ const MdpPage = () => {
                     ko={<>
                         <p>
                             <strong>가정.</strong> 상태와 행동의 수가 유한하고, 보상이 유계이고, <InlineMath math="0 \le \gamma < 1"/>이다.
-                            terminal state의 value는 0으로 고정한다.
+                            Terminal state의 value는 0으로 고정한다.
                         </p>
                         <p>
-                            <strong>1단계.</strong> optimality equation의 우변을 operator로 쓴다.
+                            <strong>1단계.</strong> Optimality equation의 우변을 operator로 쓴다.
                         </p>
                         <BlockMath math={P_OP}/>
                         <Terms items={[
@@ -587,7 +587,7 @@ const MdpPage = () => {
                             <strong>2단계.</strong> 상태마다 <InlineMath math="(Tw)(s)"/>의 최댓값을 내는 행동을{" "}
                             <InlineMath math="\pi(s)"/>로 정한다. 행동의 수가 유한하므로 그런 행동이 있다. 그러면{" "}
                             <InlineMath math="w"/>는 <InlineMath math="\pi"/>의 expectation equation을 만족하고, 그 해는 하나뿐이므로{" "}
-                            <InlineMath math="w = v_\pi"/>이다. deterministic policy가 <InlineMath math="w"/>를 달성한다.
+                            <InlineMath math="w = v_\pi"/>이다. Deterministic policy가 <InlineMath math="w"/>를 달성한다.
                         </p>
                         <p>
                             <strong>3단계.</strong> 무작위로 행동하거나 과거를 기억하는 agent도 이보다 잘할 수 없다.{" "}
@@ -653,7 +653,7 @@ const MdpPage = () => {
                         <tbody>
                         <tr><td><InlineMath math="S_t, A_t, R_{t+1}"/></td><td>상태, 행동, 그 뒤에 받는 보상 (확률변수)</td></tr>
                         <tr><td><InlineMath math="s, a, r, s'"/></td><td>상태, 행동, 보상, 다음 상태의 구체적인 값</td></tr>
-                        <tr><td><InlineMath math="\pi(a \mid s),\ \pi(s)"/></td><td>stochastic policy는 행동을 확률로 고르고, deterministic policy는 상태마다 한 행동만 한다</td></tr>
+                        <tr><td><InlineMath math="\pi(a \mid s),\ \pi(s)"/></td><td>Stochastic policy는 행동을 확률로 고르고, deterministic policy는 상태마다 한 행동만 한다</td></tr>
                         <tr><td><InlineMath math="p(s', r \mid s, a)"/></td><td>환경의 dynamics. 다음 상태와 보상의 확률이고, 모델이라고도 한다</td></tr>
                         <tr><td><InlineMath math="G_t"/></td><td>return. 시각 <InlineMath math="t"/> 이후의 보상을 discount해서 더한 값</td></tr>
                         <tr><td><InlineMath math="\gamma"/></td><td>discount factor. 한 스텝 늦은 보상을 이만큼 작게 센다</td></tr>
@@ -690,10 +690,10 @@ const MdpPage = () => {
                 ko={<ul>
                     <li><strong>정확한 해</strong>: 밀집 행렬로 풀면 <InlineMath math="O(|S|^3)"/> 시간과{" "}
                         <InlineMath math="O(|S|^2)"/> 메모리가 들고, <InlineMath math="\gamma"/>와는 무관하다.</li>
-                    <li><strong>sweep 한 번</strong>: 일반적으로 <InlineMath math="O(|S|^2|A|)"/>이고, 행동마다 가능한 결과가{" "}
+                    <li><strong>Sweep 한 번</strong>: 일반적으로 <InlineMath math="O(|S|^2|A|)"/>이고, 행동마다 가능한 결과가{" "}
                         <InlineMath math="b"/>개 이하이면 <InlineMath math="O(b|S||A|)"/>이다. 이 grid에서는{" "}
                         <InlineMath math="b = 3"/>이다.</li>
-                    <li><strong>sweep의 수</strong>: 오차를 <InlineMath math="\delta"/>배로 줄이는 데 많아야 약{" "}
+                    <li><strong>Sweep의 수</strong>: 오차를 <InlineMath math="\delta"/>배로 줄이는 데 많아야 약{" "}
                         <InlineMath math="\ln(1/\delta)/(1 - \gamma)"/>번이다. 이 한계는 episode가 끝난다는 사실을 쓰지 않는다. 정책이
                         금방 terminal state에 도착하면 오차는 훨씬 빨리 줄어든다.</li>
                     <li><strong>초깃값</strong>: 해가 하나뿐이므로 어디서 시작해도 같은 값으로 수렴한다.</li>
@@ -710,7 +710,7 @@ const MdpPage = () => {
                     interact with the environment and draws no random numbers.
                 </p>}
                 ko={<p>
-                    iterative policy evaluation은 모델과 고정된 정책을 받아 모든 상태의 value를 돌려준다. 환경과 상호작용하지 않고 난수도
+                    Iterative policy evaluation은 모델과 고정된 정책을 받아 모든 상태의 value를 돌려준다. 환경과 상호작용하지 않고 난수도
                     쓰지 않는다.
                 </p>}
             />
@@ -726,9 +726,9 @@ const MdpPage = () => {
                         <InlineMath math="\gamma\,\mathrm{tol}/(1 - \gamma)"/>, not <code>tol</code>.</li>
                 </ol>}
                 ko={<ol>
-                    <li>행동과 결과에 대해 확률을 곱해 더한다. expectation equation의 항을 그대로 옮긴 것이다.</li>
-                    <li>terminal state는 0을 더한다. 표에 적힌 값을 쓰면, 그 칸이 0으로 유지되지 않을 때 value가 틀린다.</li>
-                    <li>sweep이 끝난 뒤 벡터를 통째로 바꾼다. sweep 도중에 <code>v</code>에 바로 써도 수렴하고 대개 더 빠르다. 둘의 비교는
+                    <li>행동과 결과에 대해 확률을 곱해 더한다. Expectation equation의 항을 그대로 옮긴 것이다.</li>
+                    <li>Terminal state는 0을 더한다. 표에 적힌 값을 쓰면, 그 칸이 0으로 유지되지 않을 때 value가 틀린다.</li>
+                    <li>Sweep이 끝난 뒤 벡터를 통째로 바꾼다. Sweep 도중에 <code>v</code>에 바로 써도 수렴하고 대개 더 빠르다. 둘의 비교는
                         다음 페이지에 있다.</li>
                     <li>값이 더 움직이지 않으면 멈춘다. 변화가 <code>tol</code> 이하이면 오차는 <code>tol</code>이 아니라{" "}
                         <InlineMath math="\gamma\,\mathrm{tol}/(1 - \gamma)"/> 이하다.</li>
@@ -766,7 +766,7 @@ const MdpPage = () => {
                             0.37로 달라진다.</li>
                         <li><code>gamma</code>를 0.99로 올리면 uniform 정책의 sweep이 78번에서 229번으로 늘어난다. 더 먼 미래까지 더해야
                             하기 때문이다.</li>
-                        <li>optimal 정책의 오차는 이론의 한계보다 훨씬 빨리 줄어 21번이면 충분하다. episode가 짧아서 몇 스텝 뒤에는 남은
+                        <li>Optimal 정책의 오차는 이론의 한계보다 훨씬 빨리 줄어 21번이면 충분하다. Episode가 짧아서 몇 스텝 뒤에는 남은
                             return이 거의 없다.</li>
                         <li><code>epsilon</code>으로 optimal 정책에 무작위 행동을 섞을 수 있다. 0.5를 섞으면 출발 상태의 value가 0.01로
                             떨어진다.</li>

@@ -37,7 +37,7 @@ const SacPage = () => {
                 </p>}
                 ko={<p>
                     Soft Actor-Critic(SAC, Haarnoja et al., 2018)는 TD3처럼 replay buffer와 critic 두 개를 쓰지만 정책이 stochastic하다.
-                    return과 함께 자기 행동의 entropy도 최대화한다. exploration이 objective에 들어 있으므로 바깥에서 noise를 더할 필요가 없다. 둘
+                    Return과 함께 자기 행동의 entropy도 최대화한다. Exploration이 objective에 들어 있으므로 바깥에서 noise를 더할 필요가 없다. 둘
                     사이의 균형은 계수 하나가 정하고, 이 계수는 알고리즘이 스스로 조절한다. 데모에서는 진자 세우기와 작은 로봇 navigation 과제를
                     배운다.
                 </p>}
@@ -74,7 +74,7 @@ const SacPage = () => {
                         ["J(\\pi)", "정책의 objective"],
                         ["\\pi(a \\mid s)", "상태 s에서 행동 a의 확률밀도"],
                         ["\\mathcal{H}", <><strong>새로 추가된 항</strong>. 한 상태에서 행동 분포가 갖는 entropy</>],
-                        ["\\alpha", <><strong>새로 추가된 항</strong>. temperature. entropy의 값어치를 보상 단위로 매긴다</>],
+                        ["\\alpha", <><strong>새로 추가된 항</strong>. temperature. Entropy의 값어치를 보상 단위로 매긴다</>],
                         ["r(s_t, a_t), \\gamma", "보상과 discount factor"],
                     ]}/>
                     <p>
@@ -111,7 +111,7 @@ const SacPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        entropy를 보상으로 치면 state value의 정의가 달라진다. soft Q 값에는 다음 스텝 이후의 entropy가 모두 들어가고, 현재
+                        Entropy를 보상으로 치면 state value의 정의가 달라진다. Soft Q 값에는 다음 스텝 이후의 entropy가 모두 들어가고, 현재
                         스텝의 entropy는 들어가지 않는다. 지금 할 행동은 이미 주어졌기 때문이다.
                     </p>
                     <BlockMath math="\begin{gathered} Q^\pi(s, a) = r(s, a) + \gamma\, \mathbb{E}_{s'}\big[V^\pi(s')\big] \\[4pt] V^\pi(s) = \mathbb{E}_{a \sim \pi}\big[Q^\pi(s, a) - \alpha \log \pi(a \mid s)\big] \end{gathered}"/>
@@ -285,7 +285,7 @@ const SacPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        actor의 손실은 지금 고치고 있는 정책에서 뽑은 행동에 대한 기댓값이다. sample을 가중치와 독립적인 noise의 함수로 쓰면
+                        Actor의 손실은 지금 고치고 있는 정책에서 뽑은 행동에 대한 기댓값이다. Sample을 가중치와 독립적인 noise의 함수로 쓰면
                         기울기가 sample을 지나 critic까지 이어진다.
                     </p>
                     <BlockMath math="\begin{gathered} u = m_\phi(s) + \sigma_\phi(s) \odot \varepsilon, \quad \varepsilon \sim \mathcal{N}(0, I), \qquad a = \tanh(u) \\[4pt] L(\phi) = \mathbb{E}_{s \sim D,\, \varepsilon}\big[\alpha \log \pi_\phi(a \mid s) - \min_{i=1,2} Q_{w_i}(s, a)\big] \end{gathered}"/>
@@ -364,14 +364,14 @@ const SacPage = () => {
                         ["\\bar{\\mathcal{H}}", <><strong>새로 추가된 항</strong>. 유지해야 하는 entropy</>],
                     ]}/>
                     <p>
-                        이 제약의 Lagrange multiplier가 temperature의 역할을 한다. dual 문제를 multiplier에 대해 최소화하면 기울기가 간단한 손실이
+                        이 제약의 Lagrange multiplier가 temperature의 역할을 한다. Dual 문제를 multiplier에 대해 최소화하면 기울기가 간단한 손실이
                         나온다.
                     </p>
                     <BlockMath math="L(\alpha) = \mathbb{E}_{a \sim \pi}\big[-\alpha \log \pi(a \mid s) - \alpha\, \bar{\mathcal{H}}\big] = \alpha\,\big(\mathcal{H}(\pi) - \bar{\mathcal{H}}\big)"/>
                     <Terms items={[
                         ["L(\\alpha)", "temperature의 손실"],
-                        ["\\alpha", "temperature. entropy 제약의 multiplier이며 음수가 될 수 없다"],
-                        ["\\mathcal{H}(\\pi)", "현재 entropy. minibatch에서 -log π의 평균으로 추정한다"],
+                        ["\\alpha", "temperature. Entropy 제약의 multiplier이며 음수가 될 수 없다"],
+                        ["\\mathcal{H}(\\pi)", "현재 entropy. Minibatch에서 -log π의 평균으로 추정한다"],
                         ["\\bar{\\mathcal{H}}", "유지해야 하는 entropy"],
                     ]}/>
                     <p>
@@ -434,7 +434,7 @@ const SacPage = () => {
                         ]}/>
                         <p>
                             <strong>2단계.</strong> 안쪽 최대화는 temperature가 <InlineMath math="\alpha_T"/>인 maximum entropy 문제다. 그 해를{" "}
-                            <InlineMath math="\pi_T^*"/>라 하자. dual 함수를 <InlineMath math="\alpha_T"/>로 미분하면 envelope theorem에 따라{" "}
+                            <InlineMath math="\pi_T^*"/>라 하자. Dual 함수를 <InlineMath math="\alpha_T"/>로 미분하면 envelope theorem에 따라{" "}
                             <InlineMath math="\mathcal{H}(\pi_T^*) - \bar{\mathcal{H}}"/>가 된다. <InlineMath math="\pi_T^*"/>는 이미
                             최댓값을 주는 정책이므로, 이 정책이 조금 바뀌는 것은 일차 근사에서 영향이 없다. 이 값은 정책을 고정하고{" "}
                             <InlineMath math="L(\alpha)"/>를 미분한 것과 같다.
@@ -465,7 +465,7 @@ const SacPage = () => {
                         <InlineMath math="\tanh(m_\phi(s))"/> is common, and the demo evaluates it.</li>
                     <li><strong>Fewer noise settings.</strong> There is no exploration noise and no target actor. The target entropy
                         remains to be chosen.</li>
-                    <li><strong>One peak.</strong> A squashed Gaussian cannot keep two separate good actions.</li>
+                    <li><strong>Unimodal policy.</strong> A squashed Gaussian cannot keep two separate good actions.</li>
                     <li><strong>Cost per update</strong>: two critic regressions, and one actor step that passes through both
                         critics. This is the most expensive update of the three methods in this section.</li>
                 </ul>}
@@ -475,9 +475,9 @@ const SacPage = () => {
                     <li><strong>최적해가 다르다.</strong> <InlineMath math="\alpha > 0"/>이면 soft objective의 optimal policy는 stochastic하고, 보상만
                         보면 가장 좋은 deterministic policy보다 적게 얻는다. 실제로 쓸 때는 평균 행동{" "}
                         <InlineMath math="\tanh(m_\phi(s))"/>를 내는 경우가 많다. 데모도 평균 행동으로 평가한다.</li>
-                    <li><strong>정할 noise가 적다.</strong> exploration noise와 target actor가 없다. target entropy는 여전히 정해야 한다.</li>
-                    <li><strong>unimodal 정책이다.</strong> tanh를 씌운 Gaussian은 서로 떨어진 좋은 행동 두 개를 함께 나타내지 못한다.</li>
-                    <li><strong>갱신 한 번의 비용.</strong> critic 회귀를 두 번 하고, actor를 갱신할 때도 두 critic을 모두 지난다. 이
+                    <li><strong>정할 noise가 적다.</strong> Exploration noise와 target actor가 없다. Target entropy는 여전히 정해야 한다.</li>
+                    <li><strong>Unimodal 정책이다.</strong> tanh를 씌운 Gaussian은 서로 떨어진 좋은 행동 두 개를 함께 나타내지 못한다.</li>
+                    <li><strong>갱신 한 번의 비용.</strong> Critic 회귀를 두 번 하고, actor를 갱신할 때도 두 critic을 모두 지난다. 이
                         대분류의 세 방법 중 갱신 비용이 가장 크다.</li>
                 </ul>}
             />
@@ -510,12 +510,12 @@ const SacPage = () => {
                     <li>행동은 정책에서 뽑는다. 처음 1,000스텝은 DDPG처럼 균등한 무작위 행동이다.</li>
                     <li>다음 행동은 buffer에 저장된 것을 쓰지 않고 <em>현재</em> actor에서 새로 뽑는다. log 밀도도 바로 그 sample의 값이어야
                         한다.</li>
-                    <li>entropy bonus도 진짜 종료일 때 함께 없어진다. terminal state 뒤에는 행동이 없기 때문이다.</li>
-                    <li>noise를 새로 뽑고, <InlineMath math="b"/>에서 <InlineMath math="\phi"/>로 이어지는 계산 그래프를 유지한다. sample을
+                    <li>Entropy bonus도 진짜 종료일 때 함께 없어진다. Terminal state 뒤에는 행동이 없기 때문이다.</li>
+                    <li>Noise를 새로 뽑고, <InlineMath math="b"/>에서 <InlineMath math="\phi"/>로 이어지는 계산 그래프를 유지한다. Sample을
                         그래프에서 떼어 내면 critic의 기울기가 사라져 actor가 보상에 대해 아무것도 배우지 못한다.</li>
                     <li>여기서 critic의 가중치는 고정한다. <InlineMath math="\log \pi"/>에서 tanh 보정을 빠뜨리는 버그가 흔하다. 그러면
                         정책이 행동 범위의 양 끝으로 쏠린다.</li>
-                    <li>이 단계에서 entropy는 숫자일 뿐이다. actor로는 기울기가 흐르지 않는다.</li>
+                    <li>이 단계에서 entropy는 숫자일 뿐이다. Actor로는 기울기가 흐르지 않는다.</li>
                 </ol>}
             />
 
@@ -550,18 +550,18 @@ const SacPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        <strong>진자.</strong> DDPG 페이지와 같은 과제다. 지도는 평균 행동을 나타낸다. seed 여섯 개로 돌렸을 때 모두
-                        2,600~5,200스텝에서 평균 행동의 return이 −30을 넘었고, 학습이 끝날 때는 −20 정도였다. entropy는 균등한 행동의 값인{" "}
-                        <InlineMath math="\log 2 \approx 0.69"/> 근처에서 출발해 −1 부근에 자리를 잡는다. temperature는 0.1로
+                        <strong>진자.</strong> DDPG 페이지와 같은 과제다. 지도는 평균 행동을 나타낸다. Seed 여섯 개로 돌렸을 때 모두
+                        2,600~5,200스텝에서 평균 행동의 return이 −30을 넘었고, 학습이 끝날 때는 −20 정도였다. Entropy는 균등한 행동의 값인{" "}
+                        <InlineMath math="\log 2 \approx 0.69"/> 근처에서 출발해 −1 부근에 자리를 잡는다. Temperature는 0.1로
                         시작하고 학습이 끝날 때는 0.002~0.006이다.
                     </p>
                     <p>
                         <strong>로봇.</strong> <code>env</code>를 <code>pointnav</code>로 바꾼다. 반지름 0.3 m인 원판 로봇이 속도 명령을 받아
                         장애물이나 벽에 닿지 않고 초록색 목표까지 가야 한다. 진한 선은 네 출발점에서 평균 행동으로 달린 경로이고,
                         옅은 선은 한 출발점에서 행동을 뽑아 가며 여섯 번 달린 경로다. 옅은 선은 처음에 흩어져 있다가 나중에는 좁은
-                        다발로 모인다. seed 여섯 개 모두, 학습이 끝났을 때 평균 행동이 네 출발점에서 목표에 도달했고 return은 약
+                        다발로 모인다. Seed 여섯 개 모두, 학습이 끝났을 때 평균 행동이 네 출발점에서 목표에 도달했고 return은 약
                         2.5였다. 로봇은 장애물 위쪽이나 아래쪽으로 돌아가고, 가운데의 폭 0.8 m 틈은 쓰지 않는다. 다발은 늘 한쪽 길만
-                        지나고, 어느 쪽인지는 seed에 따라 달랐다. unimodal 정책에서 나올 만한 결과다. 학습 도중에는 네 경로 중 하나가 장애물에 닿아 return이 잠시 떨어지기도 한다. 학습용 episode는 바닥의 아무
+                        지나고, 어느 쪽인지는 seed에 따라 달랐다. Unimodal 정책에서 나올 만한 결과다. 학습 도중에는 네 경로 중 하나가 장애물에 닿아 return이 잠시 떨어지기도 한다. 학습용 episode는 바닥의 아무
                         곳에서나 출발한다. 왼쪽 아래에서만 출발시키면 목표를 만나는 일이 드물어서, 대부분 틈 앞에 멈추는 정책을 배웠다.
                     </p>
                     <p>
@@ -610,7 +610,7 @@ const SacPage = () => {
                 </p>}
                 ko={<p>
                     tanh를 씌운 밀도는 <code>nn/distributions</code>의 <code>squashed_log_prob</code>이다. 코드는 value network를 따로 두지
-                    않는 두 번째 논문을 따른다. 신경망은 더 작다(256 대신 32개). batch는 256 대신 64, step size는 0.0003 대신 0.003,{" "}
+                    않는 두 번째 논문을 따른다. 신경망은 더 작다(256 대신 32개). Batch는 256 대신 64, step size는 0.0003 대신 0.003,{" "}
                     <InlineMath math="\tau"/>는 0.005 대신 0.01, <InlineMath math="\gamma"/>는 0.99 대신 0.98이다.
                 </p>}
             />

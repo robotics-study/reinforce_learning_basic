@@ -22,8 +22,8 @@ const section: ISection = {
             title: {en: "Go2 Walking with ARS", ko: "ARS로 배우는 Go2 보행"},
             section: "robotics",
             blurb: {
-                en: "A four-legged robot learns to walk in under a minute. Augmented Random Search changes the policy at " +
-                    "random and keeps what makes whole rollouts better.",
+                en: "A four-legged robot learns to walk in under a minute. Augmented Random Search perturbs the policy at " +
+                    "random and moves it toward the perturbations with higher returns.",
                 ko: "사족보행 로봇이 1분 안에 걷는 법을 배운다. Augmented Random Search는 정책을 무작위로 바꿔 보고 rollout " +
                     "전체의 성적이 좋아지는 쪽으로 옮긴다.",
             },

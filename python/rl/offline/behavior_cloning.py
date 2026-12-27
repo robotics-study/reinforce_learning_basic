@@ -56,9 +56,9 @@ def run(ctx: RunContext) -> Iterator[Frame]:
     labels: list[Point] = []
     for episode in range(1, p.i("episodes") + 1):
         # The first episode is always the expert's; an untrained learner visits nothing useful.
-        learner_drives = p.b("dagger") and episode > 1
-        driver = learner if learner_drives else expert
-        demo = rollout(env, draw_near(DOCK, rng), driver)
+        learner_acts = p.b("dagger") and episode > 1
+        acting = learner if learner_acts else expert
+        demo = rollout(env, draw_near(DOCK, rng), acting)
         states += demo.obs[:-1]
         labels += expert_labels(demo, clearance)
 

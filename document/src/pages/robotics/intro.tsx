@@ -7,8 +7,7 @@ const RoboticsIntro = () => {
         <>
             <T
                 en={<p>
-                    The earlier sections used small tasks so that one idea could be seen at a time. Here the same ideas control a
-                    robots with twelve or more motors, whose feet hit and leave the ground many times per second. The robots are simulated in
+                    The earlier sections used small tasks so that one idea could be seen at a time. Here the same ideas control robots with twelve or more motors, whose feet hit and leave the ground many times per second. The robots are simulated in
                     three dimensions while the page is open.
                 </p>}
                 ko={<p>
@@ -26,7 +25,7 @@ const RoboticsIntro = () => {
                     <li><strong>A mistake ends the attempt.</strong> After a fall there is nothing more to learn from that
                         rollout.</li>
                     <li><strong>The reward does not describe the motion.</strong> It says how fast to move, not which leg to lift.
-                        Standing still can be a tempting local optimum.</li>
+                        Standing still can be a local optimum.</li>
                 </ul>}
                 ko={<ul>
                     <li><strong>몸통에는 모터가 없다.</strong> 몸통의 위치와 자세를 정하는 6 DoF는 발로 땅을 밀어야만 움직인다.</li>

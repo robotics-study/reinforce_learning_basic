@@ -16,7 +16,7 @@ interface Episode {
     rew: number[]         // reward received on arriving at each image
 }
 
-// h is the deterministic memory, z a sampled summary of what h could not predict.
+// h is the deterministic state, z a sampled summary of what h could not predict.
 export class WorldModel {
     readonly deter: number
     readonly groups: number

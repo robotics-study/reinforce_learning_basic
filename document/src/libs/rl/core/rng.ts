@@ -41,7 +41,7 @@ export class Rng {
         return Math.floor(this.uniform() * n)
     }
 
-    // Box-Muller의 cos 쪽만 쓴다. 그래야 가우시안 하나가 항상 균일 난수 두 개를 쓴다.
+    // Box-Muller의 cos 쪽만 쓴다. 그래야 Gaussian 하나가 항상 균일 난수 두 개를 쓴다.
     gaussian(mu = 0, sigma = 1): number {
         const u1 = this.uniform()
         const u2 = this.uniform()

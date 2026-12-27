@@ -74,7 +74,7 @@ export class GridWorld {
         return {prob, state: next, reward: this.spec.step_reward, terminated: false}
     }
 
-    // 모델 p(s', r | s, a). 계획 방법만 이 함수를 쓴다.
+    // 모델 p(s', r | s, a). Planning 방법만 이 함수를 쓴다.
     outcomes(s: number, a: number): Outcome[] {
         const {slip} = this.spec
         if (slip === 0) return [this.land(s, a, 1)]

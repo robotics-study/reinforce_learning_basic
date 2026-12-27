@@ -36,7 +36,7 @@ const Go2WalkPage = () => {
                     Unitree Go2는 모터 열두 개로 움직이는 사족보행 로봇이다. 이 페이지의 Go2는 가만히 선 상태에서 출발해, 요청받은
                     속도로 앞으로 걷는 법을 배운다. 시뮬레이터는 WebAssembly로 빌드한 MuJoCo다. 로봇이 배우는 동안 발의 접촉과 관절
                     토크, 넘어지는 과정까지 모두 브라우저가 계산한다. 학습 방법은 Augmented Random Search(ARS, Mania, Guy &amp;
-                    Recht, 2018)다. value function도 backpropagation도 쓰지 않고, rollout 전체의 return만 있으면 된다.
+                    Recht, 2018)다. Value function도 backpropagation도 쓰지 않고, rollout 전체의 return만 있으면 된다.
                 </p>}
             />
 
@@ -61,12 +61,12 @@ const Go2WalkPage = () => {
                     ]}/>
                     <p>
                         One matrix serves both sides. The right legs see the mirrored situation and do what the left legs would do
-                        there. A policy with separate weights for every leg can settle for a limp: in an earlier version of this page
+                        there. A policy with separate weights for every leg can converge to an asymmetric gait: in an earlier version of this page
                         one hind foot never left the ground. Sharing also halves the matrix, to 78 numbers.
                     </p>
                     <p>
                         The reference motion bends the diagonal legs in turn and swings them a little. The swing is just large enough
-                        that a policy of zeros treads on the spot. Bending alone would push the robot backward. The reward of one step is
+                        that a policy of zeros steps in place. Bending alone would push the robot backward. The reward of one step is
                     </p>
                     <BlockMath math="\begin{gathered} r_t = 1.7 - 1.5\, \frac{|v_x - v^{*}|}{v^{*}} - 0.5\,|v_y| - \psi^2 - y^2 \\[4pt] {}- (g_x^2 + g_y^2) - 0.01\, \|a_t\|^2 - 0.05\, \|a_t - a_{t-1}\|^2 - 0.3 \sum_{i=1}^{4} c_i\, \|u_i\| \end{gathered}"/>
                     <Terms items={[
@@ -79,13 +79,12 @@ const Go2WalkPage = () => {
                         ["c_i", <><strong>new term</strong>: 1 when foot i is on the floor, falling to 0 at a height of 5 cm</>],
                     ]}/>
                     <p>
-                        The last term concerns the feet. Without it the reward only looks at the trunk, and dragging the feet moves
+                        The last term concerns the feet. Without it the reward depends only on the trunk, and dragging the feet moves
                         the trunk just as well as stepping. A foot that slides costs reward, so the policy learns to lift a foot
                         before moving it forward.
                     </p>
                     <p>
-                        A rollout lasts four seconds and ends early when the robot falls. Falling is not punished directly. The robot
-                        simply stops collecting reward.
+                        A rollout lasts four seconds and ends early when the robot falls. There is no separate penalty for falling. The robot only stops receiving reward.
                     </p>
                 </>}
                 ko={<>
@@ -97,12 +96,12 @@ const Go2WalkPage = () => {
                     <Terms items={[
                         ["q^{\\mathrm{target}}_t", "시각 t에 관절 12개의 목표 각도(rad)"],
                         ["q^{\\mathrm{ref}}(\\phi_t)", "reference motion. 서 있는 자세이거나, 대각선 다리를 함께 들어 앞뒤로 젓는 trot"],
-                        ["\\phi_t", "걸음 시계의 위상. 1초에 두 걸음"],
+                        ["\\phi_t", "gait phase. 1초에 두 걸음"],
                         ["a_t", "행동. 관절마다 숫자 하나이고, 왼쪽 다리와 오른쪽 다리가 여섯 개씩이다"],
                         ["M", <><strong>새로 추가된 항</strong>. 정책. 행이 6개인 행렬이다</>],
-                        ["s_t", "입력. 몸의 기울기, 높이, 회전 속도, 이동 속도, 방향, 옆으로 밀린 거리, 걸음 시계, 상수"],
+                        ["s_t", "입력. 몸의 기울기, 높이, 회전 속도, 이동 속도, 방향, 옆으로 밀린 거리, gait phase, 상수"],
                         ["\\bar{s}_t", <><strong>새로 추가된 항</strong>. 왼쪽과 오른쪽을 맞바꾼 입력</>],
-                        ["F", <><strong>새로 추가된 항</strong>. hip 관절의 부호를 뒤집는다. 좌우의 hip은 서로 반대쪽으로 벌어진다</>],
+                        ["F", <><strong>새로 추가된 항</strong>. Hip 관절의 부호를 뒤집는다. 좌우의 hip은 서로 반대쪽으로 벌어진다</>],
                         ["\\mu, \\sigma_s", "지금까지 본 입력마다의 평균과 표준편차"],
                     ]}/>
                     <p>
@@ -111,7 +110,7 @@ const Go2WalkPage = () => {
                         떨어지지 않았다. 함께 쓰면 행렬도 절반으로 줄어 숫자가 78개다.
                     </p>
                     <p>
-                        reference motion은 대각선 다리를 번갈아 굽히면서 앞뒤로 조금 젓는다. 젓는 폭은 값이 모두 0인 정책이 제자리걸음을 할
+                        Reference motion은 대각선 다리를 번갈아 굽히면서 앞뒤로 조금 젓는다. 젓는 폭은 값이 모두 0인 정책이 제자리걸음을 할
                         만큼만 준다. 다리를 굽히기만 하면 로봇이 뒤로 밀린다. 한 스텝의 보상은 다음과 같다.
                     </p>
                     <BlockMath math="\begin{gathered} r_t = 1.7 - 1.5\, \frac{|v_x - v^{*}|}{v^{*}} - 0.5\,|v_y| - \psi^2 - y^2 \\[4pt] {}- (g_x^2 + g_y^2) - 0.01\, \|a_t\|^2 - 0.05\, \|a_t - a_{t-1}\|^2 - 0.3 \sum_{i=1}^{4} c_i\, \|u_i\| \end{gathered}"/>
@@ -129,7 +128,7 @@ const Go2WalkPage = () => {
                         점수가 같다. 바닥에서 미끄러지는 발에 penalty를 주면 정책은 발을 들어서 앞으로 옮기는 법을 배운다.
                     </p>
                     <p>
-                        rollout은 4초이고, 넘어지면 일찍 끝난다. 넘어졌다고 penalty를 주지는 않는다. 그 뒤로 보상을 받지 못할 뿐이다.
+                        Rollout은 4초이고, 넘어지면 일찍 끝난다. 넘어졌다고 penalty를 주지는 않는다. 그 뒤로 보상을 받지 못할 뿐이다.
                     </p>
                 </>}
             />
@@ -153,7 +152,7 @@ const Go2WalkPage = () => {
                     ]}/>
                     <p>
                         The simulator is never differentiated. This matters for walking, because a foot touching the ground changes
-                        the forces abruptly and the return is a rough function of the weights. Averaging over perturbations smooths
+                        the forces abruptly and the return is not a smooth function of the weights. Averaging over perturbations smooths
                         it. ARS adds two changes that make this plain estimate practical. It keeps only the best directions, and it
                         divides the step by the standard deviation of their returns:
                     </p>
@@ -172,7 +171,7 @@ const Go2WalkPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        policy gradient 방법은 행동마다 noise를 더한다. ARS는 가중치에 한 번만 noise를 더하고, 그렇게 고정한 정책으로
+                        Policy gradient 방법은 행동마다 noise를 더한다. ARS는 가중치에 한 번만 noise를 더하고, 그렇게 고정한 정책으로
                         rollout을 끝까지 돌린다. 한 방향과 그 반대 방향의 return을 비교하면 그 방향으로 return이 얼마나 가파른지 알 수
                         있다.
                     </p>
@@ -221,13 +220,13 @@ const Go2WalkPage = () => {
                         robot must estimate. The floor is flat, the motors have no delay, and nothing was randomized.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>local search다.</strong> 부드럽게 만든 return의 기울기를 따라가므로 local optimum에서 멈출 수 있다.
+                    <li><strong>Local search다.</strong> 부드럽게 만든 return의 기울기를 따라가므로 local optimum에서 멈출 수 있다.
                         방향을 골라 버리는 것도 추정에 편향을 준다. 가장 좋은 걸음에 도달한다는 보장은 없다.</li>
                     <li><strong>가중치가 많을수록 noise가 커진다.</strong> 갱신마다 78차원 공간에서 방향 <InlineMath math="N"/>개만
                         본다. 여기서 입력이 적을 때 더 빨리 배우는 이유이고, 큰 신경망을 보통 policy gradient로 학습하는 이유다.</li>
-                    <li><strong>갱신 한 번의 비용</strong>은 rollout <InlineMath math="2N"/>번이고 그 밖의 계산은 거의 없다. rollout은 서로
+                    <li><strong>갱신 한 번의 비용</strong>은 rollout <InlineMath math="2N"/>번이고 그 밖의 계산은 거의 없다. Rollout은 서로
                         독립이라 병렬로 돌리기 쉽다. 메모리는 방향마다 행렬 하나다.</li>
-                    <li><strong>rollout 하나에서 숫자 하나만 쓴다.</strong> 어느 스텝이 보상을 벌었는지는 보지 않는다. PPO는 그 정보를
+                    <li><strong>Rollout 하나에서 숫자 하나만 쓴다.</strong> 어느 스텝이 보상을 벌었는지는 보지 않는다. PPO는 그 정보를
                         쓰고, 시뮬레이터 수천 개를 함께 돌릴 수 있으면 다리 로봇에는 보통 PPO를 쓴다(Rudin et al., 2021).</li>
                     <li><strong>실제 로봇에 바로 올릴 수는 없다.</strong> 정책이 정확한 속도와 방향, 밀린 거리를 입력으로 받는데, 실제
                         로봇은 이 값들을 추정해야 한다. 바닥은 평평하고 모터에 지연이 없으며, 무작위로 바꿔 본 물리 상수도 없다.</li>
@@ -255,7 +254,7 @@ const Go2WalkPage = () => {
                 ko={<ol>
                     <li>회전 속도는 몇 rad/s까지 커지는데 높이는 몇 cm만 변한다. 크기를 맞추지 않으면 한 가지 크기로 둘 다 알맞게 흔들 수
                         없다. 통계는 갱신 한 번이 끝날 때까지 고정한다. 도중에 바뀌면 짝을 이룬 두 rollout을 비교할 수 없다.</li>
-                    <li>rollout이 끝날 때까지 가중치는 그대로다. 양쪽을 모두 시험하면 차이를 구할 때 평균적인 return이 지워진다.</li>
+                    <li>Rollout이 끝날 때까지 가중치는 그대로다. 양쪽을 모두 시험하면 차이를 구할 때 평균적인 return이 지워진다.</li>
                     <li>둘 중 한쪽이라도 잘했으면 좋은 방향이다. 나쁜 쪽의 return도 어느 쪽으로 가야 할지 알려 준다.</li>
                     <li>남긴 방향의 return만 쓴다. 나머지에는 일찍 넘어진 rollout이 섞여 있어 표준편차가 커질 수 있다.</li>
                     <li>여기서 흔드는 크기로 한 번 더 나누는 실수가 흔하다. 그 값은 이미 step size에 들어 있다.</li>
@@ -401,7 +400,7 @@ const Go2WalkPage = () => {
                             2.1~2.4 m를 걸었지만 배우는 것이 늦다. 학습을 3분의 1쯤 했을 때 다섯 seed 중 넷이 0.4 m도 넘지
                             못했다. 마지막 return은 207~254로, trot이 있을 때의 262~284보다 낮다.</li>
                         <li><code>reward</code>를 <code>exp</code>로 바꾸면 속도 오차 제곱의 지수함수를 쓴다. 다리 로봇에 흔히 쓰는 꼴이다.
-                            오차가 0.6 m/s이면 이 함수는 거의 평평해서, 가만히 서 있어도 조금씩 나아가는 것과 점수가 비슷하다. seed 셋은
+                            오차가 0.6 m/s이면 이 함수는 거의 평평해서, 가만히 서 있어도 조금씩 나아가는 것과 점수가 비슷하다. Seed 셋은
                             기본 보상만큼 잘 걸었고, 하나는 훨씬 늦게 걷기 시작했고, 하나는 끝까지 서 있기만 했다.</li>
                         <li><code>command</code>가 1.0이면 더 어렵다. 요청한 4 m 가운데 3.6~3.8 m를 갔다.</li>
                         <li><code>joints</code>를 켜면 모든 관절의 각도와 속도가 입력에 더해진다. 행렬의 숫자가 222개로 늘어난다. 거리는

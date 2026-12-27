@@ -93,7 +93,7 @@ const DdpgPage = () => {
                     <p>
                         <InlineMath math="\theta"/>를 바꾸면 행동이 바뀌고, 그 때문에 나중에 방문하는 상태도 바뀐다. 그런데 이 식에는{" "}
                         <InlineMath math="\rho^\mu"/>의 미분이 없다. 방문하는 상태가 바뀌는 효과는 <InlineMath math="Q^\mu"/>에 이미 들어
-                        있기 때문이다. 아래 유도에서 확인할 수 있다. stochastic policy의 기울기와 비교하면 행동에 대한 평균도,{" "}
+                        있기 때문이다. 아래 유도에서 확인할 수 있다. Stochastic policy의 기울기와 비교하면 행동에 대한 평균도,{" "}
                         <InlineMath math="\log \pi"/>도 나오지 않는다.
                     </p>
                     <p>
@@ -213,7 +213,7 @@ const DdpgPage = () => {
                         gradient of <InlineMath math="J"/>.
                     </p>
                     <p>
-                        DQN copies the weights to the target network once in a while. DDPG moves the targets a little at every
+                        DQN copies the weights to the target network periodically. DDPG moves the targets a little at every
                         update:
                     </p>
                     <BlockMath math="w' \leftarrow \tau\, w + (1 - \tau)\, w', \qquad \theta' \leftarrow \tau\, \theta + (1 - \tau)\, \theta'"/>
@@ -223,7 +223,7 @@ const DdpgPage = () => {
                         ["w', \\theta'", "target weights, an exponential average of the trained ones"],
                     ]}/>
                     <p>
-                        The average reaches back about <InlineMath math="1/\tau"/> updates. The target then has no jumps, but it lags.
+                        The average has a time constant of about <InlineMath math="1/\tau"/> updates. The target then has no jumps, but it lags.
                         A small <InlineMath math="\tau"/> slows learning, because reward information travels through the target
                         network. With <InlineMath math="\tau = 1"/> the targets are the trained networks themselves.
                     </p>
@@ -260,7 +260,7 @@ const DdpgPage = () => {
                         ["w', \\theta'", "target의 가중치. 학습하는 가중치의 exponential moving average다"],
                     ]}/>
                     <p>
-                        이 평균에는 최근 <InlineMath math="1/\tau"/>번 정도의 갱신이 반영된다. target이 갑자기 튀지 않는 대신 뒤처진다.
+                        이 평균에는 최근 <InlineMath math="1/\tau"/>번 정도의 갱신이 반영된다. Target이 갑자기 튀지 않는 대신 뒤처진다.
                         보상 정보는 target network를 거쳐 퍼지므로 <InlineMath math="\tau"/>가 작으면 학습이 느려진다.{" "}
                         <InlineMath math="\tau = 1"/>이면 학습하는 신경망을 그대로 target으로 쓰는 것과 같다.
                     </p>
@@ -271,7 +271,7 @@ const DdpgPage = () => {
             <T
                 en={<>
                     <p>
-                        A deterministic policy never tries anything else. DDPG explores by adding noise to the action during
+                        A deterministic policy always takes the same action in a given state. DDPG explores by adding noise to the action during
                         training. This is allowed because the critic is learned off-policy: the target uses{" "}
                         <InlineMath math="\mu_{\theta'}(s')"/>, whatever the action in the buffer was. The paper used
                         Ornstein-Uhlenbeck noise, whose consecutive values are correlated:
@@ -293,14 +293,14 @@ const DdpgPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        deterministic policy는 스스로 다른 행동을 해 보지 않는다. 그래서 DDPG는 학습하는 동안 행동에 noise를 더해 exploration을 한다. critic을
-                        off-policy로 배우기 때문에 이렇게 해도 된다. buffer에 든 행동이 무엇이든 target에는{" "}
+                        Deterministic policy는 스스로 다른 행동을 해 보지 않는다. 그래서 DDPG는 학습하는 동안 행동에 noise를 더해 exploration을 한다. Critic을
+                        off-policy로 배우기 때문에 이렇게 해도 된다. Buffer에 든 행동이 무엇이든 target에는{" "}
                         <InlineMath math="\mu_{\theta'}(s')"/>를 쓴다. 논문은 이웃한 값끼리 상관이 있는 Ornstein-Uhlenbeck noise를 썼다.
                     </p>
                     <BlockMath math="a_t = \operatorname{clip}\big(\mu_\theta(s_t) + n_t,\, -1,\, 1\big), \qquad n_t = (1 - \kappa)\, n_{t-1} + c\,\varepsilon_t"/>
                     <Terms items={[
                         ["a_t", "환경에 보내는 행동. [-1, 1]로 맞춘 값이다"],
-                        ["n_t", <><strong>새로 추가된 항</strong>. exploration noise. episode를 시작할 때 0으로 되돌린다</>],
+                        ["n_t", <><strong>새로 추가된 항</strong>. exploration noise. Episode를 시작할 때 0으로 되돌린다</>],
                         ["\\kappa", "스텝마다 0으로 되돌아가는 비율. 논문처럼 0.15를 쓴다"],
                         ["\\varepsilon_t", "서로 독립인 표준정규 난수"],
                         ["c", <>noise가 한 스텝에 변하는 크기. 코드는 <InlineMath math="c = \sigma \sqrt{1 - (1-\kappa)^2}"/>로 두어 장기적인 표준편차가 <InlineMath math="\sigma"/>가 되게 한다</>],
@@ -330,16 +330,16 @@ const DdpgPage = () => {
                         of choosing an action does not grow exponentially with the number of joints.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>수렴이 보장되지 않는다.</strong> 정리는 실제 value를 알 때의 정확한 기울기에 관한 것이다. off-policy
+                    <li><strong>수렴이 보장되지 않는다.</strong> 정리는 실제 value를 알 때의 정확한 기울기에 관한 것이다. Off-policy
                         데이터로 두 신경망이 서로를 기준 삼아 학습하면 성능이 진동하거나 무너질 수 있다.</li>
-                    <li><strong>critic이 overestimation을 일으키는 경향이 있다.</strong> actor는 critic이 지나치게 높게 매긴 행동 쪽으로 움직인다. TD3
+                    <li><strong>Critic이 overestimation을 일으키는 경향이 있다.</strong> Actor는 critic이 지나치게 높게 매긴 행동 쪽으로 움직인다. TD3
                         페이지에서 이 현상을 측정하고 줄인다.</li>
-                    <li><strong>데이터를 아껴 쓴다.</strong> transition 하나를 여러 번 쓸 수 있고, 환경을 한 스텝 진행할 때마다 한 번씩
+                    <li><strong>데이터를 아껴 쓴다.</strong> Transition 하나를 여러 번 쓸 수 있고, 환경을 한 스텝 진행할 때마다 한 번씩
                         갱신한다.</li>
-                    <li><strong>local search다.</strong> actor는 <InlineMath math="Q_w"/>의 기울기를 따르므로 좋지 않은 local maximum에 머무를
+                    <li><strong>Local search다.</strong> Actor는 <InlineMath math="Q_w"/>의 기울기를 따르므로 좋지 않은 local maximum에 머무를
                         수 있다.</li>
                     <li><strong>갱신 한 번의 비용</strong>은 batch 크기가 <InlineMath math="B"/>일 때{" "}
-                        <InlineMath math="O(B\,|w| + B\,|\theta|)"/>다. critic을 한 번 회귀하고, actor를 위해 두 신경망을 forward pass와 backward pass로
+                        <InlineMath math="O(B\,|w| + B\,|\theta|)"/>다. Critic을 한 번 회귀하고, actor를 위해 두 신경망을 forward pass와 backward pass로
                         한 번씩 지난다. 행동을 고르는 비용이 관절 수에 따라 지수적으로 늘지 않는다.</li>
                 </ul>}
             />
@@ -365,17 +365,16 @@ const DdpgPage = () => {
                     <li>Both networks in the target are target networks. Using the trained actor here is a common slip.</li>
                     <li>Regress the critic on the actions that were taken.</li>
                     <li>Now the action comes from the actor and the critic&apos;s weights stay fixed. The sign is negative because the
-                        optimizer minimizes. An optimizer that also updates <InlineMath math="w"/> here would teach the critic to
-                        report large values.</li>
+                        optimizer minimizes. An optimizer that also updates <InlineMath math="w"/> here would train the critic to output large values.</li>
                     <li>Move both targets by the fraction <InlineMath math="\tau"/>.</li>
                 </ol>}
                 ko={<ol>
                     <li>현재 actor의 출력에 noise를 더하고 허용 범위로 자른다. 환경이 실제로 실행한 것은 잘린 행동이므로 buffer에도 그 값을
                         저장한다.</li>
                     <li>진짜 종료만 기록한다. 진자는 종료하는 일이 없으므로, 200스텝의 시간 제한에 걸렸다고 종료로 표시하면 안 된다.</li>
-                    <li>target에 쓰는 신경망은 둘 다 target network다. 여기에 학습 중인 actor를 넣는 실수가 흔하다.</li>
+                    <li>Target에 쓰는 신경망은 둘 다 target network다. 여기에 학습 중인 actor를 넣는 실수가 흔하다.</li>
                     <li>실제로 한 행동에 대해 critic을 회귀한다.</li>
-                    <li>이번에는 행동이 actor에서 나오고 critic의 가중치는 고정한다. optimizer가 최소화를 하므로 부호가 음수다. 이때{" "}
+                    <li>이번에는 행동이 actor에서 나오고 critic의 가중치는 고정한다. Optimizer가 최소화를 하므로 부호가 음수다. 이때{" "}
                         <InlineMath math="w"/>까지 함께 갱신하면 critic은 무조건 큰 값을 내놓도록 배운다.</li>
                     <li>두 target을 <InlineMath math="\tau"/>의 비율만큼 옮긴다.</li>
                 </ol>}
@@ -401,7 +400,7 @@ const DdpgPage = () => {
                         the solution at the end of the run. With 0.001, the value used in the paper for far longer runs, the critic
                         lags so much that 12,000 steps are not enough. Turning the noise off does little here: all five seeds still
                         learned, because the random warmup and the random starting angles already visit the whole state space. The
-                        two kinds of noise also gave similar curves. Tasks with sparse rewards are less forgiving.
+                        two kinds of noise also gave similar curves. Tasks with sparse rewards are more sensitive to these settings.
                     </p>
                 </>}
                 ko={<>
@@ -459,8 +458,8 @@ const DdpgPage = () => {
                 </p>}
                 ko={<p>
                     평가 코드와 고정한 critic을 통과하는 코드는 <code>common.py</code>와 <code>common.ts</code>에 있고 TD3, SAC와 함께 쓴다.
-                    논문과 다른 점은 다음과 같다. 신경망이 작다(400과 300 대신 32개짜리 두 layer). 행동을 critic의 첫 layer에 넣는다. batch
-                    normalization과 weight decay를 쓰지 않는다. step size와 <InlineMath math="\tau"/>가 크고,{" "}
+                    논문과 다른 점은 다음과 같다. 신경망이 작다(400과 300 대신 32개짜리 두 layer). 행동을 critic의 첫 layer에 넣는다. Batch
+                    normalization과 weight decay를 쓰지 않는다. Step size와 <InlineMath math="\tau"/>가 크고,{" "}
                     <InlineMath math="\gamma"/>는 0.99 대신 0.98이다.
                 </p>}
             />

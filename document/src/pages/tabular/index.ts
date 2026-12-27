@@ -31,7 +31,7 @@ const section: ISection = {
             },
             contents: lazy(() => import("./monte_carlo")),
             sections: [
-                {en: "Averaging Returns", ko: "return의 평균으로 value 추정하기"},
+                {en: "Averaging Returns", ko: "Return의 평균으로 value 추정하기"},
                 {en: "Control with ε-Soft Policies", ko: "ε-soft 정책을 쓰는 control"},
                 {en: "Off-Policy Evaluation by Importance Sampling", ko: "Importance sampling을 쓰는 off-policy evaluation"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
@@ -71,7 +71,7 @@ const section: ISection = {
             blurb: {
                 en: "On-policy control: learns the value of the policy that acts, exploration included. Expected Sarsa " +
                     "averages over the next action, which removes one source of variance.",
-                ko: "on-policy control. exploration까지 포함해 지금 행동하는 정책의 value를 배운다. Expected Sarsa는 다음 행동에 대해 " +
+                ko: "On-policy control. Exploration까지 포함해 지금 행동하는 정책의 value를 배운다. Expected Sarsa는 다음 행동에 대해 " +
                     "평균을 내서 분산의 원인 하나를 없앤다.",
             },
             contents: lazy(() => import("./sarsa")),
@@ -115,7 +115,7 @@ const section: ISection = {
             blurb: {
                 en: "Stores observed transitions in a model and replays them as extra Q-learning updates. Includes " +
                     "prioritized sweeping and Dyna-Q+ for mazes that change.",
-                ko: "관측한 transition을 모델에 저장하고 추가 Q-learning 갱신에 다시 쓴다. prioritized sweeping과, 바뀌는 미로에 " +
+                ko: "관측한 transition을 모델에 저장하고 추가 Q-learning 갱신에 다시 쓴다. Prioritized sweeping과, 바뀌는 미로에 " +
                     "쓰는 Dyna-Q+를 함께 다룬다.",
             },
             contents: lazy(() => import("./dyna_q")),

@@ -27,7 +27,7 @@ const section: ISection = {
             blurb: {
                 en: "An actor outputs one real-valued action and is trained on the slope of the critic. Replay and " +
                     "slowly moving target networks are taken over from DQN.",
-                ko: "actor가 실수 행동 하나를 내놓고, critic의 기울기를 따라 학습한다. replay buffer와 target " +
+                ko: "Actor가 실수 행동 하나를 내놓고, critic의 기울기를 따라 학습한다. Replay buffer와 target " +
                     "network는 DQN에서 가져왔고, target은 조금씩 옮긴다.",
             },
             contents: lazy(() => import("./ddpg")),
@@ -48,7 +48,7 @@ const section: ISection = {
             section: "continuous",
             blurb: {
                 en: "DDPG with two critics, delayed actor updates, and noise in the target action. The demo measures " +
-                    "how far the critic is off while it learns.",
+                    "the error of the critic during training.",
                 ko: "DDPG에 critic을 하나 더 두고, actor를 덜 자주 갱신하고, target의 행동에 noise를 더한다. " +
                     "데모에서는 학습하는 동안 critic이 얼마나 틀리는지 잰다.",
             },
@@ -71,7 +71,7 @@ const section: ISection = {
             blurb: {
                 en: "A random policy that is rewarded for its entropy as well as its return. The weight of the entropy " +
                     "adjusts itself during training.",
-                ko: "return과 함께 entropy도 보상으로 받는 stochastic policy를 배운다. entropy에 붙는 계수는 " +
+                ko: "Return과 함께 entropy도 보상으로 받는 stochastic policy를 배운다. Entropy에 붙는 계수는 " +
                     "학습하면서 스스로 조절된다.",
             },
             contents: lazy(() => import("./sac")),

@@ -74,7 +74,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
 
     # A fixed subset is enough to follow how likely the data itself becomes.
     preferred_probe = [w for w, _ in pairs[:n_eval]]
-    rejected_probe = [lose for _, lose in pairs[:n_eval]]
+    dispreferred_probe = [lose for _, lose in pairs[:n_eval]]
     for step in range(p.i("steps") + 1):
         if step % p.i("report_every") == 0:
             outs = generate(policy, [[] for _ in range(n_eval)], max_new, rng)
@@ -84,7 +84,7 @@ def run(ctx: RunContext) -> Iterator[Frame]:
                     "gold": sum(gold_score(s) for s in outs) / n_eval,
                     "kl": mean_log_ratio(policy, reference, outs),
                     "preferred": mean_log_ratio(policy, reference, preferred_probe),
-                    "rejected": mean_log_ratio(policy, reference, rejected_probe),
+                    "dispreferred": mean_log_ratio(policy, reference, dispreferred_probe),
                 },
                 arrays={
                     "strings": padded(outs[:SHOWN], max_new),

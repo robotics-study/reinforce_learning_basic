@@ -143,7 +143,7 @@ const FunctionApproximationPage = () => {
                     <p>
                         이 오차에 stochastic gradient descent를 쓰면 <InlineMath math="w"/>는{" "}
                         <InlineMath math="\alpha [v_\pi(s) - \hat v(s, w)]\, x(s)"/>만큼 움직인다. 그런데{" "}
-                        <InlineMath math="v_\pi(s)"/>는 모르는 값이다. Monte Carlo는 그 자리에 return을 넣는다. return은 편향이 없으므로
+                        <InlineMath math="v_\pi(s)"/>는 모르는 값이다. Monte Carlo는 그 자리에 return을 넣는다. Return은 편향이 없으므로
                         여전히 gradient descent다. TD는 bootstrap한 target을 넣는다.
                     </p>
                     <BlockMath math="w \leftarrow w + \alpha\,\big[\,r + \gamma\, w^\top x(s') - w^\top x(s)\,\big]\, x(s)"/>
@@ -214,7 +214,7 @@ const FunctionApproximationPage = () => {
                     ]}/>
                     <p>
                         평균 이동량이 0이 되는 <InlineMath math="w_{TD} = A^{-1} b"/>를 <strong>TD fixed point</strong>라고 한다. 기하적인
-                        뜻도 있다. Bellman operator <InlineMath math="T"/>를 적용하면 대개 feature로 나타낼 수 없는 함수가 된다. projection{" "}
+                        뜻도 있다. Bellman operator <InlineMath math="T"/>를 적용하면 대개 feature로 나타낼 수 없는 함수가 된다. Projection{" "}
                         <InlineMath math="\Pi"/>는 나타낼 수 있는 함수 중 가장 가까운 것을 돌려준다. 이 둘을 차례로 적용해도 바뀌지 않는
                         점이 TD fixed point이고, 그 조건에서 벗어난 정도가 projected Bellman error다.
                     </p>
@@ -256,7 +256,7 @@ const FunctionApproximationPage = () => {
                     <p>
                         Tsitsiklis와 Van Roy(1997)는 on-policy 선형 TD가 확률 1로 이 점에 수렴함을 증명했다. 가정은 다음과 같다. 정책은
                         고정되어 있고 그 Markov chain은 irreducible, aperiodic이다. 그 chain의 trajectory를 따라 갱신하므로{" "}
-                        <InlineMath math="\mu"/>는 stationary distribution이다. feature들은 선형 독립이고 <InlineMath math="\gamma < 1"/>이다. step size는{" "}
+                        <InlineMath math="\mu"/>는 stationary distribution이다. Feature들은 선형 독립이고 <InlineMath math="\gamma < 1"/>이다. Step size는{" "}
                         <InlineMath math="\sum_t \alpha_t = \infty"/>, <InlineMath math="\sum_t \alpha_t^2 < \infty"/>를 만족하며
                         줄어든다. 수렴하는 곳은 projection <InlineMath math="\Pi v_\pi"/>가 아니지만 오차에는 한계가 있다.
                     </p>
@@ -322,7 +322,7 @@ const FunctionApproximationPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        위의 수렴 결과에서 <InlineMath math="\mu"/>는 평가하는 정책 자신의 분포여야 한다. off-policy 데이터의 분포는 이와
+                        위의 수렴 결과에서 <InlineMath math="\mu"/>는 평가하는 정책 자신의 분포여야 한다. Off-policy 데이터의 분포는 이와
                         다르다. 그러면 행렬 <InlineMath math="A"/>에 실수부가 음수인 eigenvalue가 생길 수 있다. 그 방향에서는 step size와 상관없이
                         평균 갱신이 fixed point에서 멀어진다. Function approximation, bootstrap, off-policy 학습이 함께 있을 때 이런 발산이 생길 수 있고,
                         Sutton과 Barto는 이 조합을 <strong>deadly triad</strong>라고 부른다.
@@ -330,9 +330,9 @@ const FunctionApproximationPage = () => {
                     <p>
                         Baird(1995)는 작은 예제로 이를 보였다. 여기서는 Sutton과 Barto의 예제 11.2에 나오는 형태를 쓴다. 상태가 일곱 개,
                         가중치가 여덟 개다. 위쪽 상태의 value는 <InlineMath math="2 w_i + w_8"/>, 아래쪽 상태의 value는{" "}
-                        <InlineMath math="w_7 + 2 w_8"/>이다. behaviour policy는 6/7의 확률로 위쪽 상태 중 하나로, 1/7의 확률로 아래쪽
-                        상태로 간다. target policy는 언제나 아래쪽 상태로 간다. 보상이 모두 0이므로 <InlineMath math="w = 0"/>이 정확한
-                        해다. feature로 답을 나타낼 수 있는데도 importance sampling을 쓴 TD는 발산한다.
+                        <InlineMath math="w_7 + 2 w_8"/>이다. Behaviour policy는 6/7의 확률로 위쪽 상태 중 하나로, 1/7의 확률로 아래쪽
+                        상태로 간다. Target policy는 언제나 아래쪽 상태로 간다. 보상이 모두 0이므로 <InlineMath math="w = 0"/>이 정확한
+                        해다. Feature로 답을 나타낼 수 있는데도 importance sampling을 쓴 TD는 발산한다.
                     </p>
                     <BlockMath math="w \leftarrow w + \alpha\,\rho\,\big[\,r + \gamma\, w^\top x(s') - w^\top x(s)\,\big]\, x(s), \qquad \rho = \frac{\pi(a \mid s)}{b(a \mid s)}"/>
                     <Terms items={[
@@ -377,11 +377,11 @@ const FunctionApproximationPage = () => {
                         few state variables.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>On-policy 평가는 수렴한다.</strong> linear feature를 쓰고 위의 가정이 성립할 때 그렇다. 데모처럼 step size가
+                    <li><strong>On-policy 평가는 수렴한다.</strong> Linear feature를 쓰고 위의 가정이 성립할 때 그렇다. 데모처럼 step size가
                         상수이면 가중치가 fixed point 둘레에서 계속 흔들린다.</li>
                     <li><strong>제어에는 이런 보장이 없다.</strong> Sarsa에서는 가중치가 바뀌면 정책도 바뀌고 <InlineMath math="\mu"/>도
-                        바뀐다. mountain car에서는 잘 되지만 정리가 보장하는 결과는 아니다.</li>
-                    <li><strong>Off-policy TD는 발산할 수 있다.</strong> linear feature로 정책을 평가할 때도 그렇다. 비선형 근사는 on-policy에서도
+                        바뀐다. Mountain car에서는 잘 되지만 정리가 보장하는 결과는 아니다.</li>
+                    <li><strong>Off-policy TD는 발산할 수 있다.</strong> Linear feature로 정책을 평가할 때도 그렇다. 비선형 근사는 on-policy에서도
                         발산할 수 있다(Tsitsiklis &amp; Van Roy, 1997).</li>
                     <li><strong>스텝마다 드는 비용</strong>은 tiling이 <InlineMath math="k"/>개일 때 행동마다{" "}
                         <InlineMath math="O(k)"/>이고 tile의 개수와는 상관없다. 메모리는 차원마다 tile이{" "}
@@ -413,10 +413,10 @@ const FunctionApproximationPage = () => {
                         division multiplies the step by the number of tilings and usually makes learning unstable.</li>
                 </ol>}
                 ko={<ol>
-                    <li>terminal state의 value는 0이다. 그 자리에서 feature를 계산하면 안 된다. 근처 tile의 가중치가 target에 섞여 들어간다.</li>
+                    <li>Terminal state의 value는 0이다. 그 자리에서 feature를 계산하면 안 된다. 근처 tile의 가중치가 target에 섞여 들어간다.</li>
                     <li>갱신하기 전에 다음 행동을 고르고, 실제로 그 행동을 한다. 그래야 on-policy가 유지된다.</li>
                     <li>TD error는 가중치를 바꾸기 전에 한 번만 계산한다.</li>
-                    <li>켜진 feature의 기울기는 모두 1이다. step size를 tiling 개수로 나누면 <InlineMath math="\alpha = 1"/>이 예측값을
+                    <li>켜진 feature의 기울기는 모두 1이다. Step size를 tiling 개수로 나누면 <InlineMath math="\alpha = 1"/>이 예측값을
                         target까지 한 번에 옮긴다는 뜻이 된다. 나누는 것을 잊으면 step이 tiling 개수만큼 커져 학습이 불안정해지기 쉽다.</li>
                 </ol>}
             />
@@ -475,7 +475,7 @@ const FunctionApproximationPage = () => {
                             <InlineMath math="\mu"/>가 정책의 stationary distribution이고, 모든 상태에서 <InlineMath math="\mu(s) > 0"/>이며,{" "}
                             <InlineMath math="X"/>의 열들이 선형 독립이고, <InlineMath math="\gamma < 1"/>이라고 가정한다.
                         </p>
-                        <p><strong>1단계.</strong> transition matrix는 가중 norm을 키우지 않는다. Jensen 부등식과 stationary distribution의 성질을 쓰면
+                        <p><strong>1단계.</strong> Transition matrix는 가중 norm을 키우지 않는다. Jensen 부등식과 stationary distribution의 성질을 쓰면
                             다음과 같다.</p>
                         <BlockMath math="\lVert P v \rVert_\mu^2 = \sum_s \mu(s) \Big(\sum_{s'} P_{ss'} v_{s'}\Big)^2 \le \sum_{s'} \Big(\sum_s \mu(s) P_{ss'}\Big) v_{s'}^2 = \lVert v \rVert_\mu^2"/>
                         <Terms items={[
@@ -535,7 +535,7 @@ const FunctionApproximationPage = () => {
                     <p>
                         <strong>Mountain car.</strong> 엔진이 약해서 오른쪽 비탈을 곧장 오르지 못한다. 먼저 뒤로 물러나야 한다. 한 스텝마다
                         비용이 1이다. 오른쪽 그림은 위치와 속도에 따른 cost-to-go의 추정이고, 그 위의 선이 가장 최근 episode다. 처음 몇
-                        episode는 수백 스텝이 걸린다. seed 다섯 개로 돌렸을 때 500 episode 중 마지막 50개의 평균은 111~120스텝이었다.
+                        episode는 수백 스텝이 걸린다. Seed 다섯 개로 돌렸을 때 500 episode 중 마지막 50개의 평균은 111~120스텝이었다.
                         무작위 exploration은 하지 않는다. 가중치의 초깃값 0이 어떤 true value보다도 좋은 값이라서, 해 보지 않은 행동이 좋아 보이기
                         때문이다. <code>tilings</code>를 1로 바꾸면 grid 하나로 만든 계단 모양의 추정이 나온다. 이때는 190스텝 근처에서
                         끝났다.
@@ -570,8 +570,8 @@ const FunctionApproximationPage = () => {
                     With <code>off_policy</code> or <code>bootstrap</code> off, the error falls to zero. With{" "}
                     <code>approximate</code> off, each state has its own entry and the error stays bounded and shrinks slowly. The
                     same happens with <InlineMath math="\gamma = 0.8"/>, where the mean update is stable. TDC (
-                    <code>correction</code>) drops to an error near 2 and then creeps down. It also needs a small step size: with{" "}
-                    <code>alpha</code> at 0.03 it blew up in our runs. When <code>off_policy</code> is off, only the lower state is
+                    <code>correction</code>) drops to an error near 2 and then decreases slowly. It also needs a small step size: with{" "}
+                    <code>alpha</code> at 0.03 it diverged in our runs. When <code>off_policy</code> is off, only the lower state is
                     visited, so the error is measured there.
                 </p>}
                 ko={<p>

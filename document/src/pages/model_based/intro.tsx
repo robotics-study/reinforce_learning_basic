@@ -56,7 +56,7 @@ const ModelBasedIntro = () => {
                 </>}
                 ko={<>
                     <p>
-                        모델은 환경의 dynamics와 보상을 근사한다. planning은 그 모델 안에서 예측 return이 큰 행동을 찾는 일이다.
+                        모델은 환경의 dynamics와 보상을 근사한다. Planning은 그 모델 안에서 예측 return이 큰 행동을 찾는 일이다.
                     </p>
                     <BlockMath math={MODEL}/>
                     <Terms items={[
@@ -69,7 +69,7 @@ const ModelBasedIntro = () => {
                         ["\\mathbb{E}_{\\hat p}", "모델이 예측한 결과에 대한 평균"],
                     ]}/>
                     <p>
-                        이 식은 action sequence 하나를 미리 정한다. 실제로는 첫 행동만 실행하고 결과를 본 다음 replanning한다. tree search는 앞에서 일어난 일에
+                        이 식은 action sequence 하나를 미리 정한다. 실제로는 첫 행동만 실행하고 결과를 본 다음 replanning한다. Tree search는 앞에서 일어난 일에
                         따라 나중 행동을 다르게 고를 수 있다. 상대가 있는 게임에는 이것이 필요하다. 첫 대분류에 나온 dynamic programming도 planning이지만 모든
                         상태를 훑는다. 여기 나오는 방법들은 현재 상태에서 갈 만한 상태만 본다.
                     </p>
@@ -97,7 +97,7 @@ const ModelBasedIntro = () => {
                         문제를 키운다.
                     </p>
                     <p>
-                        이에 대처하는 방법이 페이지마다 나온다. planning horizon을 짧게 잡고 자주 replanning하기도 하고, ensemble의 disagreement를 재기도 한다. 먼
+                        이에 대처하는 방법이 페이지마다 나온다. Planning horizon을 짧게 잡고 자주 replanning하기도 하고, ensemble의 disagreement를 재기도 한다. 먼
                         미래의 예측을 value function으로 대신하거나, 간결한 latent state만 예측하도록 모델을 학습하기도 한다. 정확한 규칙을 아는 경우에는 이
                         문제가 없으므로 search만 다루면 된다.
                     </p>
@@ -140,8 +140,8 @@ const ModelBasedIntro = () => {
                     baseline, and its latent state <InlineMath math="s = (h, z)"/> takes the place of the state everywhere.
                 </p>}
                 ko={<p>
-                    AlphaZero는 tree search 페이지의 내용을 그대로 이어받으므로 두 페이지는 순서대로 읽는 편이 좋다. 나머지는 따로 읽어도 된다. value
-                    function과 policy gradient를 알고 있으면 도움이 된다. world model 페이지는 baseline이 있는 actor-critic도 쓰며, 상태 자리에는 언제나
+                    AlphaZero는 tree search 페이지의 내용을 그대로 이어받으므로 두 페이지는 순서대로 읽는 편이 좋다. 나머지는 따로 읽어도 된다. Value
+                    function과 policy gradient를 알고 있으면 도움이 된다. World model 페이지는 baseline이 있는 actor-critic도 쓰며, 상태 자리에는 언제나
                     latent state <InlineMath math="s = (h, z)"/>가 들어간다.
                 </p>}
             />

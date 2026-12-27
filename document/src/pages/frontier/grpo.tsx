@@ -59,7 +59,7 @@ const GrpoPage = () => {
                     <p>
                         The signal is sparse. If the starting model never solves a problem, all its answers get 0 and nothing can
                         be learned from it. RLVR makes more frequent what the model can already do sometimes. The pretrained model
-                        therefore matters a great deal, and problems are chosen to be neither trivial nor hopeless.
+                        therefore matters a great deal, and problems are chosen to be neither too easy nor too hard.
                     </p>
                 </>}
                 ko={<>
@@ -134,7 +134,7 @@ const GrpoPage = () => {
                     <Terms items={[
                         ["G", <><strong>새로 추가된 항</strong>. group size. 한 문제에 대해 뽑는 답의 수다</>],
                         ["r_i", "답 i의 보상"],
-                        ["\\bar r", "group의 평균 보상. baseline으로 쓴다"],
+                        ["\\bar r", "group의 평균 보상. Baseline으로 쓴다"],
                         ["\\operatorname{std}", "group 안의 표준편차"],
                         ["\\hat A_i", <><strong>새로 추가된 항</strong>. group-relative advantage. 답 i의 모든 token에 같은 값을 쓴다</>],
                     ]}/>
@@ -160,7 +160,7 @@ const GrpoPage = () => {
                         ["y_{i,t}", "답 i의 token t. 점은 문제와 그 앞의 token들을 뜻한다"],
                     ]}/>
                     <p>
-                        clip과 KL penalty, 표준편차로 나누는 것을 빼면 sample로 baseline을 추정하는 REINFORCE가 된다. Ahmadian et al.(2024)이 이
+                        Clip과 KL penalty, 표준편차로 나누는 것을 빼면 sample로 baseline을 추정하는 REINFORCE가 된다. Ahmadian et al.(2024)이 이
                         단순한 형태(RLOO)로 충분하다고 주장한 바 있다. 언어 모델에서는 GAE의 이점이 작다. 보상은 끝에 한 번 나오고, transition은
                         deterministic하며, 같은 문제에서 다시 시작하는 데 드는 비용이 없다.
                     </p>
@@ -182,7 +182,7 @@ const GrpoPage = () => {
                     </p>
                     <ul>
                         <li><strong>DAPO</strong> (Yu et al., 2025) raises only the upper clip limit so that unlikely tokens can grow,
-                            replaces groups without information, averages over tokens instead of answers, and drops the KL penalty. It
+                            replaces groups in which all answers are right or all are wrong, averages over tokens instead of answers, and drops the KL penalty. It
                             reached 50% on AIME 2024 with a 32B model.</li>
                         <li><strong>Dr. GRPO</strong> (Liu et al., 2025) argues that dividing by the answer length favours long wrong
                             answers and that dividing by the standard deviation gives very easy and very hard questions too much weight. It
@@ -238,22 +238,22 @@ const GrpoPage = () => {
                     <li><strong>On-policy</strong>: old answers cannot be reused beyond a few epochs.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>메모리</strong>: critic이 없다. reference는 <InlineMath math="\beta > 0"/>일 때만 필요하다.</li>
+                    <li><strong>메모리</strong>: critic이 없다. Reference는 <InlineMath math="\beta > 0"/>일 때만 필요하다.</li>
                     <li><strong>시간</strong>: 문제마다 답을 <InlineMath math="G"/>개 생성하는 데 대부분이 든다. DeepSeekMath는{" "}
                         <InlineMath math="G = 64"/>를 썼다.</li>
-                    <li><strong>group 평균은 올바른 baseline이다.</strong> 기울기의 기댓값에 <InlineMath math="(G-1)/G"/>가 곱해질 뿐 방향은 바뀌지
+                    <li><strong>Group 평균은 올바른 baseline이다.</strong> 기울기의 기댓값에 <InlineMath math="(G-1)/G"/>가 곱해질 뿐 방향은 바뀌지
                         않는다(아래 증명).</li>
                     <li><strong>표준편차로 나누면 결과가 달라진다.</strong> 나누는 값이 문제마다 다르므로, 문제들에 대해 더한 갱신은 평균 성공률의 기울기와
                         일치하지 않는다.</li>
-                    <li><strong>credit assignment가 거칠다.</strong> 답 하나의 모든 token이 advantage를 똑같이 받는다. 틀린 풀이 안에 있는 옳은 단계도
+                    <li><strong>Credit assignment가 거칠다.</strong> 답 하나의 모든 token이 advantage를 똑같이 받는다. 틀린 풀이 안에 있는 옳은 단계도
                         함께 벌을 받는다.</li>
-                    <li><strong>on-policy</strong> 방법이다. 예전에 뽑은 답은 몇 epoch만 쓰고 버려야 한다.</li>
+                    <li><strong>On-policy</strong> 방법이다. 예전에 뽑은 답은 몇 epoch만 쓰고 버려야 한다.</li>
                 </ul>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
-                en={<p>Compared with PPO for RLHF, the critic, GAE, and the reward model are gone. Sampling happens in groups.</p>}
+                en={<p>Compared with PPO for RLHF, the critic, GAE, and the reward model are not needed. Sampling happens in groups.</p>}
                 ko={<p>RLHF의 PPO와 비교하면 critic, GAE, reward model이 없다. 대신 답을 group으로 뽑는다.</p>}
             />
             <Pseudocode code={PSEUDOCODE}/>
@@ -270,7 +270,7 @@ const GrpoPage = () => {
                         step.</li>
                 </ol>}
                 ko={<ol>
-                    <li>지금의 정책으로 temperature 1에서 뽑는다. greedy로 뽑으면 답이 모두 같아서 배울 것이 없다.</li>
+                    <li>지금의 정책으로 temperature 1에서 뽑는다. Greedy로 뽑으면 답이 모두 같아서 배울 것이 없다.</li>
                     <li>평균과 표준편차는 한 group 안에서 구한다. 보상이 모두 같으면 분자가 0이고, 작은 상수를 더해 0으로 나누는 일을 막는다.</li>
                     <li>답마다 나온 숫자 하나를 EOS token까지 모든 token에 똑같이 준다. EOS token을 빼면 언제 멈출지 배우지 못한다.</li>
                     <li><InlineMath math="\pi_{\mathrm{old}}"/>는 이번 batch를 뽑은 정책이고 <InlineMath math="\pi_{\mathrm{ref}}"/>는 RL을 하기
@@ -358,7 +358,7 @@ const GrpoPage = () => {
                         ]}/>
                         <p>
                             <strong>결론.</strong> <InlineMath math="(G-1)/G"/>는 모든 문제에서 같으므로 step size에 흡수된다. 이 결과는 한 반복의 첫
-                            기울기 스텝에 대한 것이다. clip을 쓰거나, 여러 epoch을 돌거나, 표준편차로 나누면 갱신은 더 이상 편향 없는 policy
+                            기울기 스텝에 대한 것이다. Clip을 쓰거나, 여러 epoch을 돌거나, 표준편차로 나누면 갱신은 더 이상 편향 없는 policy
                             gradient가 아니다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -383,8 +383,7 @@ const GrpoPage = () => {
                         <li><code>group</code> = 2: fewer groups contain both right and wrong answers, and the seeds ended between 64% and
                             78%. With 32 answers per question four seeds ended between 94% and 98%, at four times the sampling cost of the
                             default.</li>
-                        <li><code>baseline</code> = <code>none</code> or <code>batch</code>: about as good as the group mean here. This toy
-                            is too easy to separate the baselines.</li>
+                        <li><code>baseline</code> = <code>none</code> or <code>batch</code>: about as good as the group mean here. The task is too simple to distinguish the baselines.</li>
                         <li><code>beta</code> = 1: the KL penalty holds the policy near the poor base model, and it ends near 50%.</li>
                     </ul>
                 </>}
@@ -392,15 +391,15 @@ const GrpoPage = () => {
                     <p>
                         작은 모델을 한 자리 덧셈으로 pretraining하되 답을 대부분 틀리게 주었다. 형식은 맞게 쓰지만 정답을 낼 확률은 4분의 1쯤이다. GRPO는
                         맞고 틀림만 알려 주는 verifier로 이 모델을 개선한다. 칸 하나가 문제 하나이고, 색은 정답을 낼 확률을 정확히 계산한 값이다. 점선 칸은
-                        GRPO가 한 번도 묻지 않는 문제 20개다. seed 여섯 개에서 학습 문제의 정답률이 82~96%로 올랐다.
+                        GRPO가 한 번도 묻지 않는 문제 20개다. Seed 여섯 개에서 학습 문제의 정답률이 82~96%로 올랐다.
                     </p>
                     <p>
-                        held-out 문제의 정답률은 오르지 않고 17~28%로 끝난다. 모델은 답을 외울 뿐, 예제 80개로 덧셈의 규칙을 발견하지는 못한다. 큰 모델은
+                        Held-out 문제의 정답률은 오르지 않고 17~28%로 끝난다. 모델은 답을 외울 뿐, 예제 80개로 덧셈의 규칙을 발견하지는 못한다. 큰 모델은
                         다를 수 있다. 어느 경우든 학습에 쓰지 않은 문제로 평가해야 한다.
                     </p>
                     <ul>
                         <li><code>group</code>을 2로 두면 맞은 답과 틀린 답이 함께 있는 group이 줄어들고, 정답률은 64~78%로 끝났다. 32로 두면 네
-                            seed가 94~98%로 끝났다. sample은 기본값의 네 배가 든다.</li>
+                            seed가 94~98%로 끝났다. Sample은 기본값의 네 배가 든다.</li>
                         <li><code>baseline</code>을 <code>none</code>이나 <code>batch</code>로 바꿔도 여기서는 group 평균과 비슷하다. 과제가 쉬워서
                             baseline의 차이가 드러나지 않는다.</li>
                         <li><code>beta</code>를 1로 두면 KL penalty가 정책을 성능이 낮은 출발 모델 근처에 머물게 하여 50% 부근에서 끝난다.</li>

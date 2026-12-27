@@ -1,4 +1,4 @@
-"""AlphaZero (Silver et al., 2018) on tic-tac-toe, with exact play as the yardstick."""
+"""AlphaZero (Silver et al., 2018) on tic-tac-toe, with exact minimax play as the reference."""
 
 from __future__ import annotations
 

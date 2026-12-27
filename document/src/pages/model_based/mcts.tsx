@@ -89,13 +89,13 @@ const MctsPage = () => {
             <T
                 en={<p>
                     Random play prefers the lower left corner. That move loses, because X answers in the upper right corner and threatens
-                    the top row and the right column at once. Random opponents rarely find that reply, so the average hides it. More random rollouts only measure the wrong quantity more accurately. The opponent inside the simulation has to become better as the
+                    the top row and the right column at once. Random opponents rarely find that reply, so the average does not show it. More random rollouts only measure the wrong quantity more accurately. The opponent inside the simulation has to become better as the
                     search goes on, and the tree provides this.
                 </p>}
                 ko={<p>
-                    random rollout은 왼쪽 아래 구석을 가장 좋게 본다. 그런데 거기 두면 진다. X가 오른쪽 위 구석에 두면 윗줄과 오른쪽 줄을 동시에
+                    Random rollout은 왼쪽 아래 구석을 가장 좋게 본다. 그런데 거기 두면 진다. X가 오른쪽 위 구석에 두면 윗줄과 오른쪽 줄을 동시에
                     위협하기 때문이다. 무작위로 두는 상대는 이 수를 잘 찾지 못하므로 평균에는 잘 드러나지 않는다. 대국 수를 늘려도 엉뚱한 값을 더
-                    정확하게 잴 뿐이다. search가 진행될수록 시뮬레이션 속의 상대도 잘 두어야 하는데, 트리가 그 일을 한다.
+                    정확하게 잴 뿐이다. Search가 진행될수록 시뮬레이션 속의 상대도 잘 두어야 하는데, 트리가 그 일을 한다.
                 </p>}
             />
 
@@ -135,9 +135,9 @@ const MctsPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        시뮬레이션 한 번은 네 단계로 이루어진다. <strong>selection</strong>은 이미 있는 트리를 따라 내려간다.{" "}
-                        <strong>expansion</strong>은 새 노드 하나를 붙인다. <strong>rollout</strong>은 무작위로 두어 게임을 끝낸다.{" "}
-                        <strong>backup</strong>은 결과를 지나온 모든 노드에 적는다. selection 단계에서는 각 노드를 수를 arm으로 하는 multi-armed bandit으로
+                        시뮬레이션 한 번은 네 단계로 이루어진다. <strong>Selection</strong>은 이미 있는 트리를 따라 내려간다.{" "}
+                        <strong>Expansion</strong>은 새 노드 하나를 붙인다. <strong>Rollout</strong>은 무작위로 두어 게임을 끝낸다.{" "}
+                        <strong>Backup</strong>은 결과를 지나온 모든 노드에 적는다. Selection 단계에서는 각 노드를 수를 arm으로 하는 multi-armed bandit으로
                         보고 UCB1(Auer et al., 2002)로 고른다.
                     </p>
                     <BlockMath math={UCT}/>
@@ -151,7 +151,7 @@ const MctsPage = () => {
                     ]}/>
                     <p>
                         첫 항은 성적이 좋았던 수를 고르게 한다. 둘째 항은 적게 둔 수에서 크고, 고르지 않는 동안 천천히 커진다. 그래서 어떤 수도
-                        영영 버려지지 않는다. backup은 다음과 같다.
+                        영영 버려지지 않는다. Backup은 다음과 같다.
                     </p>
                     <BlockMath math={BACKUP}/>
                     <Terms items={[
@@ -161,7 +161,7 @@ const MctsPage = () => {
                     ]}/>
                     <p>
                         두 사람은 각자 자기 결과를 최대화한다. X가 이기면 X가 둔 수들의 평균은 올라가고 O가 둔 수들의 평균은 내려간다. 어떤
-                        노드의 방문이 가장 좋은 응수에 몰리면, 그 노드의 평균은 그 응수의 값에 가까워진다. search는 평균만 계산하지만 이렇게 해서
+                        노드의 방문이 가장 좋은 응수에 몰리면, 그 노드의 평균은 그 응수의 값에 가까워진다. Search는 평균만 계산하지만 이렇게 해서
                         minimax에 점점 다가간다.
                     </p>
                 </>}
@@ -217,14 +217,14 @@ const MctsPage = () => {
                     <li>Finish the game at random. Rollout positions are not stored.</li>
                     <li>Update the path. The usual bug is the sign: the value in a node must be the result for the player who{" "}
                         <em>chooses</em> that node, which is the opponent of the player to move in it.</li>
-                    <li>Return the most visited move. A move with few visits can have a high average by luck, so the average alone is a
+                    <li>Return the most visited move. A move with few visits can have a high average by chance, so the average alone is a
                         riskier criterion.</li>
                 </ol>}
                 ko={<ol>
                     <li>모든 수를 한 번씩 둔 노드에서만 내려간다. 아직 안 둔 수는 점수가 무한대인 셈이므로, 식을 쓰기 전에 모든 수를 한 번씩
                         둔다.</li>
-                    <li>노드를 하나만 붙인다. random rollout 전체를 저장하면 다시 찾지 않을 자리에 메모리를 쓰게 된다.</li>
-                    <li>무작위로 끝까지 둔다. rollout에서 지나간 자리는 저장하지 않는다.</li>
+                    <li>노드를 하나만 붙인다. Random rollout 전체를 저장하면 다시 찾지 않을 자리에 메모리를 쓰게 된다.</li>
+                    <li>무작위로 끝까지 둔다. Rollout에서 지나간 자리는 저장하지 않는다.</li>
                     <li>지나온 길을 고친다. 부호를 틀리는 버그가 가장 흔하다. 노드에 적는 값은 그 노드를 <em>고르는</em> 쪽의 결과여야 한다. 그
                         노드에서 둘 차례인 쪽의 상대다.</li>
                     <li>가장 많이 방문한 수를 둔다. 방문이 적은 수는 운으로 평균이 높을 수 있어서 평균만 보고 고르면 위험하다.</li>
@@ -300,9 +300,9 @@ const MctsPage = () => {
                             따라 0으로 간다. 따라서 평균은 <InlineMath math="\max_a q_a"/>로 수렴한다.
                         </p>
                         <p>
-                            게임이 끝난 자리에서 시작해 한 층씩 올라가며 적용하면 평균이 minimax 값이 된다. 문제는 가정 (iii)이다. arm의 결과가
+                            게임이 끝난 자리에서 시작해 한 층씩 올라가며 적용하면 평균이 minimax 값이 된다. 문제는 가정 (iii)이다. Arm의 결과가
                             독립이고 평균이 고정되어 있으면 UCB1이 이를 보장한다. 트리 안에서는 아래쪽 부분 트리가 아직 배우는 중이라 팔의
-                            평균이 계속 변한다. 이 변화를 다루는 것이 위에서 인용한 정리들의 어려운 부분이다. flat Monte Carlo에는 첫 수 아래에
+                            평균이 계속 변한다. 이 변화를 다루는 것이 위에서 인용한 정리들의 어려운 부분이다. Flat Monte Carlo에는 첫 수 아래에
                             트리가 없다. 그래서 (i)의 <InlineMath math="q_a"/>가 random rollout의 값이 되고, 틀린 수로 수렴할 수 있다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
@@ -325,7 +325,7 @@ const MctsPage = () => {
                             contain all the simulations spent on bad moves.</li>
                         <li><code>c = 0.5</code> gets there sooner and ends near 0.9. <code>c = 5</code> keeps spreading its visits and stays
                             near 0.3.</li>
-                        <li><code>c = 0</code> never explores. Depending on the seed it locks on to a right or a wrong move.</li>
+                        <li><code>c = 0</code> never explores. Depending on the seed it settles on a right or a wrong move.</li>
                         <li><code>grow = off</code> is flat Monte Carlo. The share of the correct moves is lower after 2,000 games than after
                             200.</li>
                         <li><code>position = corners</code> is a milder case. Random play again prefers a losing move, but the tree gives most
@@ -343,7 +343,7 @@ const MctsPage = () => {
                             그때도 점수 추정은 완벽한 대국의 0.5보다 낮다. 나쁜 수에 쓴 시뮬레이션이 평균에 모두 들어 있기 때문이다.</li>
                         <li><code>c = 0.5</code>면 더 빨리 바뀌고 0.9 근처에서 끝난다. <code>c = 5</code>면 방문을 계속 고르게 나누어 0.3 근처에
                             머문다.</li>
-                        <li><code>c = 0</code>은 exploration을 하지 않는다. seed에 따라 맞는 수에 굳기도 하고 틀린 수에 굳기도 한다.</li>
+                        <li><code>c = 0</code>은 exploration을 하지 않는다. Seed에 따라 맞는 수에 굳기도 하고 틀린 수에 굳기도 한다.</li>
                         <li><code>grow = off</code>는 flat Monte Carlo다. 올바른 수의 비율이 200번째보다 2,000번째에 더 낮다.</li>
                         <li><code>position = corners</code>는 더 쉬운 경우다. 여기서도 random rollout은 지는 수를 가장 좋게 보지만, 트리는 수백 번
                             안에 방문 대부분을 올바른 수에 준다.</li>

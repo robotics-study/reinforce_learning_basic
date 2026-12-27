@@ -25,7 +25,7 @@ const section: ISection = {
             blurb: {
                 en: "An ensemble of networks learns how a pendulum moves, and the cross-entropy method plans on it at " +
                     "every step. The pendulum swings up after a few episodes.",
-                ko: "신경망 ensemble이 진자의 움직임을 배우고, cross-entropy method가 매 스텝 그 위에서 planning한다. episode 몇 번 " +
+                ko: "신경망 ensemble이 진자의 움직임을 배우고, cross-entropy method가 매 스텝 그 위에서 planning한다. Episode 몇 번 " +
                     "만에 진자가 선다.",
             },
             contents: lazy(() => import("./cem_mpc")),
@@ -45,8 +45,8 @@ const section: ISection = {
             title: {en: "Monte Carlo Tree Search", ko: "Monte Carlo Tree Search"},
             section: "model_based",
             blurb: {
-                en: "Plays many random rollouts from the current position and grows a tree where they look promising. Watch " +
-                    "the statistics, then play against the search.",
+                en: "Plays many random rollouts from the current position and grows a tree toward the promising moves. The demo shows " +
+                    "the statistics and lets you play against the search.",
                 ko: "현재 자리에서 random rollout을 많이 두고, 유망해 보이는 쪽으로 트리를 키운다. 통계가 변하는 것을 보고 직접 상대해 " +
                     "볼 수 있다.",
             },
@@ -68,7 +68,7 @@ const section: ISection = {
             blurb: {
                 en: "A network guides the tree search and is trained on what the search finds, using only games against " +
                     "itself. It learns tic-tac-toe in the browser.",
-                ko: "신경망이 tree search를 이끌고, search가 찾은 결과로 다시 학습한다. self-play만으로 브라우저에서 " +
+                ko: "신경망이 tree search를 이끌고, search가 찾은 결과로 다시 학습한다. Self-play만으로 브라우저에서 " +
                     "tic-tac-toe를 배운다.",
             },
             contents: lazy(() => import("./alphazero")),

@@ -40,7 +40,7 @@ const DecisionTransformerPage = () => {
                 </p>}
                 ko={<p>
                     언어 모델은 앞의 단어들을 보고 다음 단어를 예측한다. Decision Transformer(Chen et al., 2021)는 trajectory도 같은 식으로
-                    다루어 다음 행동을 예측한다. value function도 bootstrap도 policy gradient도 없다. 좋은 행동을 얻고 싶으면 원하는
+                    다루어 다음 행동을 예측한다. Value function도 bootstrap도 policy gradient도 없다. 좋은 행동을 얻고 싶으면 원하는
                     return을 시퀀스 앞에 적어 준다. 이 페이지의 모델은 브라우저에서 학습할 만큼 작다. 데모에서는 이 방법이 하지 못하는
                     일도 확인한다.
                 </p>}
@@ -89,7 +89,7 @@ const DecisionTransformerPage = () => {
                         ["D", "고정된 데이터"],
                     ]}/>
                     <p>
-                        <InlineMath math="\hat R"/>를 빼면 과거를 기억하는 behavior cloning이다. behavior cloning이 뒤섞어 버리는 기록들을
+                        <InlineMath math="\hat R"/>를 빼면 과거를 기억하는 behavior cloning이다. Behavior cloning이 뒤섞어 버리는 기록들을
                         return이 구별해 준다. 막다른 곳으로 가던 스텝에는 낮은 수가, 목표로 가던 스텝에는 높은 수가 붙어 있다.
                     </p>
                 </>}
@@ -120,7 +120,7 @@ const DecisionTransformerPage = () => {
                 </>}
                 ko={<>
                     <p>
-                        return, 상태, 행동을 각각 벡터 하나로 바꾸고 시각마다 배우는 벡터를 더한다. token이 세 종류이고 마지막 행동은 아직
+                        Return, 상태, 행동을 각각 벡터 하나로 바꾸고 시각마다 배우는 벡터를 더한다. Token이 세 종류이고 마지막 행동은 아직
                         모르므로 행은 <InlineMath math="3K - 1"/>개다. 한 layer에서 각 token은 자기보다 앞에 있는 token들의 정보를 모은다.
                     </p>
                     <BlockMath math={ATTENTION}/>
@@ -133,7 +133,7 @@ const DecisionTransformerPage = () => {
                     ]}/>
                     <p>
                         여기에 학습 가능한 행렬과 residual connection이 붙고, 작은 MLP와 residual connection이 한 번 더 이어진다. 이 페이지의
-                        모델은 이런 블록을 두 개 쌓았다. mask는 학습할 때 꼭 필요하다. 기록된 행동 <InlineMath math="a_t"/>가{" "}
+                        모델은 이런 블록을 두 개 쌓았다. Mask는 학습할 때 꼭 필요하다. 기록된 행동 <InlineMath math="a_t"/>가{" "}
                         <InlineMath math="s_t"/> 바로 뒤에 있어서, mask가 없으면 모델이 정답을 그대로 출력한다.
                     </p>
                 </>}
@@ -156,11 +156,11 @@ const DecisionTransformerPage = () => {
                         <InlineMath math="O(K d^2)"/> for the matrices.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>bootstrap이 없다.</strong> 학습은 supervised classification이므로 offline Q-learning처럼 값이 발산하지 않는다.</li>
+                    <li><strong>Bootstrap이 없다.</strong> 학습은 supervised classification이므로 offline Q-learning처럼 값이 발산하지 않는다.</li>
                     <li><strong>구조상 stitching을 하지 않는다.</strong> 모델은 어떤 행동이 어떤 return과 함께 나왔는지를 배운다. S에서 G까지
                         13번에 간 기록이 없다면 (S, −13)이라는 조합은 데이터 밖이다. IQL에서는 Bellman equation이 한 걸음의 앞부분과 다른
                         걸음의 뒷부분을 이어 주는데, 여기의 손실에는 그런 역할을 하는 항이 없다.</li>
-                    <li><strong>stochastic한 결과에 취약하다.</strong> stochastic한 환경에서 높은 return은 좋은 행동 덕분일 수도 있고 운 덕분일 수도 있다. 아래
+                    <li><strong>Stochastic한 결과에 취약하다.</strong> Stochastic한 환경에서 높은 return은 좋은 행동 덕분일 수도 있고 우연일 수도 있다. 아래
                         증명은 가장 높은 return을 조건으로 줬을 때 더 나쁜 행동을 고르는 예를 보인다(Paster et al., 2022와 Brandfonbrener et al.,
                         2022도 참고).</li>
                     <li><strong>목표 return을 사람이 정해야 한다.</strong> 어떤 return이 가능한지 알고 있어야 한다. 데이터에서 멀리 벗어난 수를
@@ -178,7 +178,7 @@ const DecisionTransformerPage = () => {
                     and dropout.
                 </p>}
                 ko={<p>
-                    학습은 평범한 시퀀스 모델링이다. return은 실행할 때 다시 쓰이는데, 이때는 원하는 값을 적는다. 원 논문에 비하면 모델이 아주
+                    학습은 평범한 시퀀스 모델링이다. Return은 실행할 때 다시 쓰이는데, 이때는 원하는 값을 적는다. 원 논문에 비하면 모델이 아주
                     작고(폭 32, 블록 두 개, attention head 하나) layer normalization과 dropout은 뺐다.
                 </p>}
             />
@@ -189,14 +189,14 @@ const DecisionTransformerPage = () => {
                     <li>Windows start anywhere, so the model also learns to act in the middle of a walk. Time embeddings use the
                         true time step of the walk, not the position in the window.</li>
                     <li>Read the prediction at the state token, which sees the return and the state but not the action. Reading it at
-                        the action token is the classic off-by-one error: the loss drops to zero and the policy is useless.</li>
+                        the action token is a common off-by-one error: the loss drops to zero and the policy is useless.</li>
                     <li>At test time the model sees its own past actions and the requested return.</li>
                     <li>Lower the request by the reward received. Forgetting this step asks for the full return again at every
                         state.</li>
                 </ol>}
                 ko={<ol>
                     <li>앞으로 받을 보상을 discount factor 없이 더한다. 그래야 보상을 빼면 정확히 다음 값이 된다.</li>
-                    <li>window는 아무 데서나 시작한다. 그래서 걸음 중간에서 행동하는 법도 배운다. 시각 벡터는 window 안의 위치가 아니라 걸음의
+                    <li>Window는 아무 데서나 시작한다. 그래서 걸음 중간에서 행동하는 법도 배운다. 시각 벡터는 window 안의 위치가 아니라 걸음의
                         실제 시각으로 고른다.</li>
                     <li>예측은 상태 token에서 읽는다. 이 token은 return과 상태를 보지만 행동은 보지 못한다. 행동 token에서 읽는 한 칸 밀림
                         버그가 흔하다. 손실은 0으로 떨어지지만 정책은 쓸모가 없다.</li>
@@ -246,10 +246,10 @@ const DecisionTransformerPage = () => {
                     </>}
                     ko={<>
                         <p>
-                            behaviour policy 하나에서 얻은 데이터가 무한히 많고, 모델이 데이터에 정확히 맞으며, context가 한 스텝이라고
+                            Behaviour policy 하나에서 얻은 데이터가 무한히 많고, 모델이 데이터에 정확히 맞으며, context가 한 스텝이라고
                             가정한다.
                         </p>
-                        <p><strong>1단계.</strong> maximum likelihood는 데이터의 조건부 확률분포를 찾아낸다. Bayes 정리로 쓰면 다음과 같다.</p>
+                        <p><strong>1단계.</strong> Maximum likelihood는 데이터의 조건부 확률분포를 찾아낸다. Bayes 정리로 쓰면 다음과 같다.</p>
                         <BlockMath math={BAYES}/>
                         <Terms items={[
                             ["P(a \\mid s, R)", "return R을 요청했을 때의 학습된 정책"],

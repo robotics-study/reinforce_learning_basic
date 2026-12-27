@@ -1,4 +1,4 @@
-"""Scripted drivers and the fixed datasets they log, shared by the offline methods."""
+"""Scripted policies and the fixed datasets they generate, shared by the offline methods."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def decayed(lr: float, step: int, total: int) -> float:
 
 # --- PointNav floor -------------------------------------------------------------------
 
-# Every test drive leaves from the dock in the lower left corner.
+# Every test episode starts from the dock in the lower left corner.
 DOCK: Point = (1.2, 1.2)
 
 # Eight compass headings for the methods that need a finite action set.
@@ -70,7 +70,7 @@ def nearest_heading(v: Point) -> int:
 
 @dataclass
 class Episode:
-    """One drive. `obs` and `points` hold one more position than there are actions."""
+    """One episode. `obs` and `points` hold one more position than there are actions."""
 
     obs: list[list[float]]
     points: list[float]
@@ -83,7 +83,7 @@ class Episode:
 
 
 def rollout(env: PointNav, start: Point, act: Callable[[list[float]], Sequence[float]]) -> Episode:
-    """Drive from `start` until the episode ends."""
+    """Act from `start` until the episode ends."""
     ep = Episode([env.reset_to(*start)], env.pose())
     while True:
         a = list(act(ep.obs[-1]))
@@ -104,7 +104,7 @@ def draw_near(center: Point, rng: Rng, spread: float = 0.4) -> Point:
     return x, center[1] + rng.uniform(-spread, spread)
 
 
-def wander_once(env: PointNav, start: Point, spot: Point, noise: float, rng: Rng) -> Episode:
+def behaviour_episode(env: PointNav, start: Point, spot: Point, noise: float, rng: Rng) -> Episode:
     """Visit `spot`, then head for the goal; with probability `noise` a heading is random.
 
     The logged action is the index of the heading.
@@ -128,12 +128,12 @@ def wander_once(env: PointNav, start: Point, spot: Point, noise: float, rng: Rng
     return ep
 
 
-def wander(rng: Rng, noise: float, episodes: int) -> list[Episode]:
-    """Logs of a mediocre driver who takes a random detour on every drive."""
+def behaviour_episodes(rng: Rng, noise: float, episodes: int) -> list[Episode]:
+    """Episodes of a suboptimal behaviour policy that visits a random spot first."""
     env, data = PointNav(), []
     for _ in range(episodes):
         start, spot = draw_near(DOCK, rng), draw_near((5.0, 5.0), rng, 4.0)
-        data.append(wander_once(env, start, spot, noise, rng))
+        data.append(behaviour_episode(env, start, spot, noise, rng))
     return data
 
 

@@ -112,7 +112,7 @@ const PolicyGradientIntro = () => {
                 </p>}
                 ko={<p>
                     순서대로 읽는 것이 좋다. 각 페이지는 앞 페이지의 코드를 유지하면서 일부를 바꾼다. 모두 cart-pole을 배우므로 학습 곡선을
-                    서로 비교할 수 있고, PPO는 연속 행동 과제도 배운다. 빠른 시뮬레이터에서 로봇을 학습시킬 때는 보통 PPO를 먼저 써 본다. sample
+                    서로 비교할 수 있고, PPO는 연속 행동 과제도 배운다. 빠른 시뮬레이터에서 로봇을 학습시킬 때는 보통 PPO를 먼저 써 본다. Sample
                     하나하나가 비싸다면 Continuous Control 대분류의 off-policy 방법이 데이터를 더 잘 쓴다.
                 </p>}
             />
@@ -142,16 +142,16 @@ const PolicyGradientIntro = () => {
                         <li><InlineMath math="V^\pi(s)"/>, <InlineMath math="Q^\pi(s, a)"/>: <InlineMath math="\pi"/>를 따를 때 상태에서,
                             또는 상태와 행동에서 기대되는 return. 둘의 차이{" "}
                             <InlineMath math="A^\pi = Q^\pi - V^\pi"/>가 advantage다.</li>
-                        <li><strong>softmax 정책</strong>: 신경망이 행동마다 logit을 하나씩 출력한다. <strong>Gaussian 정책</strong>:
+                        <li><strong>Softmax 정책</strong>: 신경망이 행동마다 logit을 하나씩 출력한다. <strong>Gaussian 정책</strong>:
                             신경망이 평균을 출력하고 표준편차는 별도의 파라미터로 둔다.</li>
                         <li><strong>KL divergence</strong>{" "}
                             <InlineMath math="D_{\mathrm{KL}}(p \,\|\, q) = \sum_a p(a) \log \tfrac{p(a)}{q(a)}"/>: 두 분포가 얼마나
                             다른지 나타낸다. 두 분포가 같을 때만 0이고, 대칭이 아니다.</li>
-                        <li><strong>terminated와 truncated</strong>: 막대가 쓰러지는 것처럼 과제가 정말로 끝나면 terminated다. 시간이 다 되어
-                            끊기면 truncated다. truncated일 때는 bootstrap을 계속한다.</li>
+                        <li><strong>Terminated와 truncated</strong>: 막대가 쓰러지는 것처럼 과제가 정말로 끝나면 terminated다. 시간이 다 되어
+                            끊기면 truncated다. Truncated일 때는 bootstrap을 계속한다.</li>
                     </ul>
                     <p>
-                        actor-critic 페이지를 읽을 때는 TD 학습과 TD(λ)를, 움직이는 target으로 신경망을 학습하는 문제는 DQN을 알고 있으면
+                        Actor-critic 페이지를 읽을 때는 TD 학습과 TD(λ)를, 움직이는 target으로 신경망을 학습하는 문제는 DQN을 알고 있으면
                         도움이 된다. TRPO에는 Lagrange multiplier와 quadratic form이 나온다.
                     </p>
                 </>}

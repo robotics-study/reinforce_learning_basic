@@ -22,7 +22,7 @@ function gradient(loss: Tensor, params: Tensor[]): number[] {
 }
 
 // Root of the total variance of one episode's gradient, summed over all weights.
-function gradientNoise(grads: number[][]): number {
+function gradientStd(grads: number[][]): number {
     let total = 0
     for (let j = 0; j < grads[0].length; j++) {
         const column = grads.map((g) => g[j])
@@ -73,7 +73,7 @@ export function* run(ctx: RunContext): Generator<Frame, void, void> {
             const values = critic.predict(Tensor.fromRows(obs)).data
             return weight.map((g, t) => g - values[t])
         })
-        const noise = gradientNoise(episodes.map((e, k) =>
+        const noise = gradientStd(episodes.map((e, k) =>
             gradient(surrogate(policy, e.obs, e.act, weights[k]), policy.params)))
         const obsAll = episodes.flatMap((e) => e.obs)
         const entropy = policy.frozen(Tensor.fromRows(obsAll)).entropy().mean().item()

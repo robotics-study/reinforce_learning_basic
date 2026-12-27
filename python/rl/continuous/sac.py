@@ -36,8 +36,8 @@ def make_env(name: str) -> ControlEnv:
 def training_start(env: ControlEnv, rng: Rng) -> list[float]:
     """The robot trains from anywhere on the floor and is evaluated from the lower left.
 
-    From the lower left alone it hardly ever meets the goal by chance, and it settles for
-    waiting in front of the gap between the obstacles.
+    From the lower left alone it hardly ever meets the goal by chance, and it learns to
+    wait in front of the gap between the obstacles.
     """
     if not isinstance(env, PointNav):
         return env.reset(rng)
@@ -93,12 +93,12 @@ def run(ctx: RunContext) -> Iterator[Frame]:
             arrays["policy"] = pendulum_map(mean_policy)
         else:
             # Sampled actions from one start show how much randomness the policy kept.
-            fans = [PointNav() for _ in range(6)]
-            fan = rollout(
-                fans, [e.reset_to(1.0, 1.0) for e in fans],
+            sample_envs = [PointNav() for _ in range(6)]
+            sample_runs = rollout(
+                sample_envs, [e.reset_to(1.0, 1.0) for e in sample_envs],
                 lambda o: sample_action(actor, o, eval_rng)[0].data,
             )
-            for k, r in enumerate(fan):
+            for k, r in enumerate(sample_runs):
                 arrays[f"sample{k}"] = r.poses
             for k, r in enumerate(runs):
                 arrays[f"mean{k}"] = r.poses
