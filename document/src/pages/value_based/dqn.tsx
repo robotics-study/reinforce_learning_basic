@@ -144,9 +144,9 @@ const DqnPage = () => {
                     <BlockMath math="V_{\text{step}} = \frac{1 - \gamma^{N}}{1 - \gamma}, \qquad V_{\text{fall}} = -\gamma^{N-1}, \qquad V_{\text{step}} = \frac{1 + \gamma V_{\text{fall}}}{1 - \gamma}"/>
                     <Terms items={[
                         ["N", "number of steps until the pole falls or the cart leaves the track"],
-                        ["V_{\text{step}}", "value when every step pays 1"],
-                        ["V_{\text{fall}}", "value when only a fall is punished, with -1"],
-                        ["\gamma", "discount factor, below 1"],
+                        ["V_{\\text{step}}", "value when every step pays 1"],
+                        ["V_{\\text{fall}}", "value when only a fall is punished, with -1"],
+                        ["\\gamma", "discount factor, below 1"],
                     ]}/>
                     <p>
                         The last equation is increasing in <InlineMath math="V_{\text{fall}}"/>, and it is linear, so it also holds
@@ -171,9 +171,9 @@ const DqnPage = () => {
                     <BlockMath math="V_{\text{step}} = \frac{1 - \gamma^{N}}{1 - \gamma}, \qquad V_{\text{fall}} = -\gamma^{N-1}, \qquad V_{\text{step}} = \frac{1 + \gamma V_{\text{fall}}}{1 - \gamma}"/>
                     <Terms items={[
                         ["N", "막대가 넘어지거나 카트가 트랙을 벗어날 때까지의 스텝 수"],
-                        ["V_{\text{step}}", "매 스텝 1을 줄 때의 value"],
-                        ["V_{\text{fall}}", "넘어질 때만 -1을 줄 때의 value"],
-                        ["\gamma", "discount factor. 1보다 작다"],
+                        ["V_{\\text{step}}", "매 스텝 1을 줄 때의 value"],
+                        ["V_{\\text{fall}}", "넘어질 때만 -1을 줄 때의 value"],
+                        ["\\gamma", "discount factor. 1보다 작다"],
                     ]}/>
                     <p>
                         마지막 식은 <InlineMath math="V_{\text{fall}}"/>에 대한 증가함수이고 선형이라 기댓값에서도 성립한다. 따라서 두 보상은
@@ -352,7 +352,7 @@ const DqnPage = () => {
                         title: {en: "Mean predicted Q", ko: "예측한 Q의 평균"},
                         series: [
                             {metric: "mean_q", label: {en: "mean Q", ko: "Q 평균"}},
-                            {metric: "perfect_q", label: {en: "value of never falling", ko: "넘어지지 않을 때의 value"}, dashed: true},
+                            {metric: "no_failure_value", label: {en: "value of never falling", ko: "넘어지지 않을 때의 value"}, dashed: true},
                         ],
                     },
                 ]}
