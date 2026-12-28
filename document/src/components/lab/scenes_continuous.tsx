@@ -55,7 +55,7 @@ export const SwingUpScene = ({poses, policy}: {poses: number[]; policy: number[]
     const t = useTr()
     return (
         <div>
-            <div className="grid grid-cols-[2fr_3fr] items-center gap-3">
+            <div className="grid sm:grid-cols-[2fr_3fr] items-center gap-3">
                 <PendulumScene poses={poses}/>
                 <PolicyMap policy={policy} poses={poses}/>
             </div>

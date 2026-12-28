@@ -1511,3 +1511,29 @@ a.mini-chip:hover {
         padding: 26px 20px 70px;
     }
 }
+
+/* 3D 장면의 버튼과 안내. 좁은 장면에서는 그림을 가리므로 버튼을 아래에 두고 안내는 숨긴다. */
+.stage {
+    container-type: inline-size;
+}
+
+.stage-hint {
+    display: none;
+}
+
+.stage-moves {
+    margin-top: 0.375rem;
+}
+
+@container (min-width: 26rem) {
+    .stage-hint {
+        display: block;
+    }
+
+    .stage-moves {
+        position: absolute;
+        right: 0.375rem;
+        bottom: 0.375rem;
+        margin-top: 0;
+    }
+}
