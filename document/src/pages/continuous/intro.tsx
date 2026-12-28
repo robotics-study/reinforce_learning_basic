@@ -148,6 +148,75 @@ const ContinuousIntro = () => {
                 </>}
             />
 
+            <h2>{t("Two Ways to Estimate the Slope", "기울기를 추정하는 두 가지 방법")}</h2>
+            <T
+                en={<>
+                    <p>
+                        The common problem of the section is to find a policy with a large expected return when the actions form
+                        a box <InlineMath math="[-1, 1]^m"/>, the environment is unknown, and past transitions may be reused.
+                        Policy gradient methods can also handle such actions. They use the score function, which needs only the
+                        value of the sampled action. The methods here differentiate a learned critic, which gives a slope at the
+                        action itself.
+                    </p>
+                    <p>
+                        A small calculation shows the difference in noise. Let <InlineMath math="Q(a) = -(a - 0.3)^2"/>, and let
+                        the policy draw <InlineMath math="a = \mu + \sigma \epsilon"/> with <InlineMath math="\mu = 0"/>,{" "}
+                        <InlineMath math="\sigma = 0.1"/> and standard normal <InlineMath math="\epsilon"/>. The derivative of
+                        the expected value with respect to <InlineMath math="\mu"/> is <InlineMath math="-2(\mu - 0.3) = 0.6"/>.
+                        Both estimators have this mean:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        이 대분류의 공통 문제는 행동이 상자 <InlineMath math="[-1, 1]^m"/> 안의 벡터이고, 환경을 모르며, 지난 transition을 다시 쓸 수 있을 때 기대
+                        return이 큰 정책을 찾는 것이다. Policy gradient 방법도 이런 행동을 다룰 수 있다. 이때는 score function을 쓰고, 뽑은 행동의 값만 있으면 된다. 여기서
+                        다루는 방법은 학습한 critic을 미분해 그 행동에서의 기울기를 직접 얻는다.
+                    </p>
+                    <p>
+                        간단한 계산으로 noise의 차이를 볼 수 있다. <InlineMath math="Q(a) = -(a - 0.3)^2"/>이고 정책은{" "}
+                        <InlineMath math="a = \mu + \sigma \epsilon"/>으로 행동을 뽑는다. <InlineMath math="\mu = 0"/>,{" "}
+                        <InlineMath math="\sigma = 0.1"/>이고 <InlineMath math="\epsilon"/>은 표준정규분포를 따른다. 기댓값을{" "}
+                        <InlineMath math="\mu"/>로 미분하면 <InlineMath math="-2(\mu - 0.3) = 0.6"/>이다. 두 추정량의 평균은 모두 이 값이다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\hat g_{\text{score}} = \frac{\epsilon}{\sigma}\, Q(\mu + \sigma\epsilon), \qquad \hat g_{\text{path}} = \nabla_a Q(a)\big|_{a = \mu + \sigma\epsilon}"/>
+            <Terms items={[
+                ["\\hat g_{\\text{score}}", t("estimate with the score function of a Gaussian policy", "Gaussian 정책의 score function을 쓴 추정값")],
+                ["\\hat g_{\\text{path}}", t("estimate that differentiates Q through the action", "행동을 통해 Q를 미분한 추정값")],
+                ["\\mu, \\sigma", t("mean and standard deviation of the policy", "정책의 평균과 표준편차")],
+                ["\\epsilon", t("standard normal noise", "표준정규분포의 noise")],
+                ["Q", t("value of an action", "행동의 value")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        In a simulation with two million samples, a single sample of the first estimator had a standard
+                        deviation of 1.49, or 0.93 after subtracting the baseline <InlineMath math="Q(\mu)"/>. For the second it
+                        was 0.20. To reach the same accuracy the first needs about <InlineMath math="(1.49/0.20)^2 \approx 55"/>{" "}
+                        times as many samples. In higher dimensions the score function also collects the noise of all other
+                        action components.
+                    </p>
+                    <p>
+                        The price is bias. The second estimator is only as good as the slope of the critic. A critic can predict
+                        values well and still have a wrong slope, because the regression never sees slopes. This is why the
+                        pages of this section spend so much effort on the critic.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        Sample 200만 개로 시뮬레이션하면 sample 하나의 표준편차가 첫 번째 추정량에서는 1.49이고, baseline <InlineMath math="Q(\mu)"/>를 빼면
+                        0.93이다. 두 번째 추정량에서는 0.20이다. 정확도를 똑같이 맞추려면 첫 번째 방법에는 sample이 약{" "}
+                        <InlineMath math="(1.49/0.20)^2 \approx 55"/>배 필요하다. 행동의 차원이 높으면 score function에는 다른 성분의 noise까지 모두
+                        들어온다.
+                    </p>
+                    <p>
+                        대신 편향이 생긴다. 두 번째 추정량은 critic의 기울기만큼만 정확하다. Critic이 value를 잘 예측해도 기울기는 틀릴 수 있다. 회귀에서 기울기를 직접 맞춰 보지는 않기
+                        때문이다. 이 대분류의 페이지들이 critic을 많이 다루는 이유가 여기에 있다.
+                    </p>
+                </>}
+            />
+
             <h2>{t("How the Methods Differ", "방법들의 차이")}</h2>
             <T
                 en={<>
@@ -195,6 +264,41 @@ const ContinuousIntro = () => {
                     </p>
                 </>}
             />
+            <h3>{t("What each method assumes", "방법마다 필요한 가정")}</h3>
+            <T
+                en={<p>
+                    None of the three has a convergence proof with neural networks. The table lists what each one relies on
+                    and how it typically fails.
+                </p>}
+                ko={<p>
+                    신경망을 쓸 때 수렴한다는 증명은 세 방법 모두 없다. 표에는 각 방법이 무엇에 의존하고 보통 어떻게 실패하는지 정리했다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Method", "방법")}</th><th>{t("Relies on", "의존하는 것")}</th><th>{t("Typical failure", "흔한 실패")}</th><th>{t("Parameter to set first", "먼저 정할 값")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>DDPG</td>
+                        <td>{t("a critic whose slope is right near the current action", "지금 행동 근처에서 critic의 기울기가 맞을 것")}</td>
+                        <td>{t("values grow too large and the actor follows them", "Value가 지나치게 커지고 actor가 그 값을 따라간다")}</td>
+                        <td>{t("exploration noise, step sizes", "Exploration noise와 step size")}</td>
+                    </tr>
+                    <tr>
+                        <td>TD3</td>
+                        <td>{t("errors of two critics that are not identical", "두 critic의 오차가 똑같지 않을 것")}</td>
+                        <td>{t("too little exploration, since the policy is deterministic", "정책이 deterministic해서 exploration이 부족하다")}</td>
+                        <td>{t("exploration noise", "Exploration noise")}</td>
+                    </tr>
+                    <tr>
+                        <td>SAC</td>
+                        <td>{t("a reward scale that fits the entropy term", "Entropy 항과 맞는 보상의 크기")}</td>
+                        <td>{t("too random or too greedy if the temperature is wrong; automatic adjustment helps", "Temperature가 맞지 않으면 너무 무작위이거나 너무 greedy하다. 자동 조절이 도움이 된다")}</td>
+                        <td>{t("target entropy, reward scale", "Target entropy와 보상의 크기")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <h2>{t("Robots and the Cost of Samples", "로봇과 sample의 비용")}</h2>
             <T

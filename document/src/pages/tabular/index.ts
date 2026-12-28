@@ -16,6 +16,7 @@ const section: ISection = {
         {en: "Learning from Sampled Transitions", ko: "경험한 transition으로 배우기"},
         {en: "Prediction, Control, and Exploration", ko: "Prediction, control, exploration"},
         {en: "Comparison of the Methods", ko: "방법 비교"},
+        {en: "What Each Method Assumes", ko: "방법마다 필요한 가정"},
         {en: "Notation and Prerequisites", ko: "표기와 배경지식"},
     ],
     algorithms: [
@@ -78,7 +79,10 @@ const section: ISection = {
             sections: [
                 {en: "TD Learning for Action Values", ko: "Action value의 TD 학습"},
                 {en: "Expected Sarsa", ko: "Expected Sarsa"},
+                {en: "Updates Computed by Hand", ko: "손으로 계산한 갱신"},
+                {en: "n-Step Sarsa and Sarsa(λ)", ko: "n-step Sarsa와 Sarsa(λ)"},
                 {en: "On-Policy and Off-Policy Targets on the Cliff", ko: "절벽에서 비교한 on-policy와 off-policy target"},
+                {en: "Convergence of On-Policy Control", ko: "On-policy control의 수렴"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},
@@ -99,7 +103,9 @@ const section: ISection = {
             contents: lazy(() => import("./q_learning")),
             sections: [
                 {en: "Learning the Optimal Value Directly", ko: "Optimal Value를 직접 배우기"},
+                {en: "Updates Computed by Hand", ko: "손으로 계산한 갱신"},
                 {en: "Cliff Walking Example", ko: "Cliff Walking 예제"},
+                {en: "Convergence to the Optimal Value", ko: "Optimal value로의 수렴"},
                 {en: "Maximization Bias and Double Q-Learning", ko: "Maximization Bias와 Double Q-learning"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
@@ -121,7 +127,9 @@ const section: ISection = {
             contents: lazy(() => import("./dyna_q")),
             sections: [
                 {en: "Planning with a Learned Model", ko: "배운 모델로 planning하기"},
+                {en: "How a Reward Spreads During Planning", ko: "Planning에서 보상이 퍼지는 과정"},
                 {en: "Prioritized Sweeping", ko: "Prioritized sweeping"},
+                {en: "Error of the Model and Its Effect on the Values", ko: "모델 오차가 value에 미치는 영향"},
                 {en: "Changing Environments and Dyna-Q+", ko: "환경 변화와 Dyna-Q+"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},

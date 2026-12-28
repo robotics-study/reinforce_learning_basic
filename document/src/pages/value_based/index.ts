@@ -14,6 +14,7 @@ const section: ISection = {
     sections: [
         {en: "Generalization with Shared Weights", ko: "가중치 공유와 generalization"},
         {en: "Methods in This Section", ko: "이 갈래의 방법들"},
+        {en: "What Is Guaranteed", ko: "보장되는 것"},
         {en: "Notation", ko: "표기"},
     ],
     algorithms: [
@@ -53,8 +54,11 @@ const section: ISection = {
             contents: lazy(() => import("./dqn")),
             sections: [
                 {en: "Approximating Q with a Neural Network", ko: "Neural Network로 Q 근사하기"},
+                {en: "The Deadly Triad", ko: "Deadly triad"},
                 {en: "Replay Buffer and Target Network", ko: "Replay buffer와 target network"},
+                {en: "The Huber Loss on a Minibatch", ko: "Minibatch로 계산하는 Huber 손실"},
                 {en: "Reward and Input Scale", ko: "보상과 입력의 크기"},
+                {en: "Evaluating a Trained Agent", ko: "학습한 agent의 평가"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},

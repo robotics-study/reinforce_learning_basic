@@ -102,6 +102,105 @@ const DynaQPage = () => {
                     </p>
                 </>}
             />
+            <h3>{t("Stochastic environments", "Stochastic한 환경")}</h3>
+            <T
+                en={<p>
+                    With random outcomes the model has to estimate probabilities. Count how often each outcome followed a
+                    pair and average the rewards. These are the maximum-likelihood estimates:
+                </p>}
+                ko={<p>
+                    결과가 무작위이면 모델이 확률을 추정해야 한다. 쌍마다 각 결과가 나온 횟수를 세고 보상을 평균한다. 이것이 maximum likelihood 추정값이다.
+                </p>}
+            />
+            <BlockMath math="\hat p(s' \mid s, a) = \frac{n(s, a, s')}{n(s, a)}, \qquad \hat r(s, a) = \frac{1}{n(s, a)} \sum_{i=1}^{n(s, a)} r_i"/>
+            <Terms items={[
+                ["\\hat p, \\hat r", <T en={<><strong>new term</strong>: estimated transition probability and mean reward</>} ko={<><strong>새로 추가된 항</strong>. 추정한 transition probability와 평균 보상</>}/>],
+                ["n(s, a)", t("number of times (s, a) was tried", "(s, a)를 해 본 횟수")],
+                ["n(s, a, s')", t("number of times it led to s'", "그 결과 s'에 도착한 횟수")],
+                ["r_i", t("reward of the i-th trial", "i번째 시도의 보상")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        Planning can then sample <InlineMath math="\hat s'"/> from <InlineMath math="\hat p"/> and apply the
+                        update above (a sample update), or average over all outcomes,{" "}
+                        <InlineMath math="Q(s, a) \leftarrow \hat r + \gamma \sum_{s'} \hat p(s' \mid s, a) \max_{a'} Q(s', a')"/>{" "}
+                        (an expected update). The expected update has no sampling noise and allows{" "}
+                        <InlineMath math="\alpha = 1"/>. It costs one maximum per possible next state.
+                    </p>
+                    <p>
+                        A model that stores only the last outcome goes wrong here. Let an action end the episode with reward 1
+                        in 20% of the trials and with 0 otherwise. Its value is 0.2. If the last trial happened to succeed and
+                        planning repeats it 50 times with <InlineMath math="\alpha = 0.1"/>, the entry moves by a share of{" "}
+                        <InlineMath math="1 - 0.9^{50} = 0.995"/> toward 1. The step size no longer averages over the
+                        environment, because all these updates contain the same sample.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        그러면 planning에서 <InlineMath math="\hat p"/>로 <InlineMath math="\hat s'"/>을 뽑아 위의 갱신을 할 수도 있고(sample
+                        update), 모든 결과에 대해 평균해{" "}
+                        <InlineMath math="Q(s, a) \leftarrow \hat r + \gamma \sum_{s'} \hat p(s' \mid s, a) \max_{a'} Q(s', a')"/>로
+                        갱신할 수도 있다(expected update). Expected update에는 sampling noise가 없어서 <InlineMath math="\alpha = 1"/>을 쓸 수
+                        있다. 대신 가능한 다음 상태마다 최댓값을 한 번씩 구해야 한다.
+                    </p>
+                    <p>
+                        마지막 결과만 저장하는 모델은 이런 환경에서 틀린다. 어떤 행동이 20%의 확률로 보상 1을, 나머지는 0을 주고 episode를 끝낸다고 하자. 참값은 0.2다. 마지막 시도가 우연히
+                        성공했고 planning이 <InlineMath math="\alpha = 0.1"/>로 이 결과를 50번 되풀이하면, 값은 1까지의 거리 가운데{" "}
+                        <InlineMath math="1 - 0.9^{50} = 0.995"/>만큼을 이동한다. 이 갱신들에는 모두 같은 sample이 들어 있으므로 step size를 줄여도 환경의
+                        무작위성이 평균되지 않는다.
+                    </p>
+                </>}
+            />
+
+            <h2>{t("How a Reward Spreads During Planning", "Planning에서 보상이 퍼지는 과정")}</h2>
+            <T
+                en={<>
+                    <p>
+                        A corridor has the cells 1, 2, 3, 4 and then the goal, which pays 1. Let{" "}
+                        <InlineMath math="\gamma = 0.9"/> and <InlineMath math="\alpha = 1"/>, and let the model know the four
+                        pairs "move right". On the first arrival the real step sets <InlineMath math="Q(4) = 1"/>. The final
+                        values are <InlineMath math="Q(3) = 0.9"/>, <InlineMath math="Q(2) = 0.81"/> and{" "}
+                        <InlineMath math="Q(1) = 0.729"/>.
+                    </p>
+                    <p>
+                        Without planning, each further episode corrects one more cell, so three more episodes are needed. A
+                        planning update helps only if it hits the one pair whose successor has just become correct. With{" "}
+                        <InlineMath math="N"/> known pairs drawn uniformly, a draw hits it with probability{" "}
+                        <InlineMath math="1/N"/>, and the mean waiting time is <InlineMath math="N"/> draws. A corridor of{" "}
+                        <InlineMath math="L"/> cells has <InlineMath math="L - 1"/> such stages:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        복도에 칸 1, 2, 3, 4가 있고 그 끝에 보상 1을 주는 목표가 있다. <InlineMath math="\gamma = 0.9"/>,{" "}
+                        <InlineMath math="\alpha = 1"/>이고, 모델은 오른쪽으로 가는 네 쌍을 안다고 하자. 처음 도착할 때 실제 스텝이{" "}
+                        <InlineMath math="Q(4) = 1"/>로 만든다. 최종 값은 <InlineMath math="Q(3) = 0.9"/>,{" "}
+                        <InlineMath math="Q(2) = 0.81"/>, <InlineMath math="Q(1) = 0.729"/>다.
+                    </p>
+                    <p>
+                        Planning이 없으면 episode마다 한 칸씩만 맞게 되므로 세 번이 더 필요하다. Planning 갱신은 다음 칸의 값이 방금 맞게 된 바로 그 쌍을 뽑을 때만 도움이 된다. 아는
+                        쌍 <InlineMath math="N"/>개에서 균등하게 뽑으면 그 확률은 <InlineMath math="1/N"/>이고, 평균 <InlineMath math="N"/>번을 뽑아야
+                        한다. 칸이 <InlineMath math="L"/>개인 복도에는 이런 단계가 <InlineMath math="L - 1"/>개 있다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\mathbb{E}[\text{random planning updates}] = N (L - 1), \qquad \text{updates in backward order} = L - 1"/>
+            <Terms items={[
+                ["N", t("number of known pairs, all drawn with the same probability", "아는 쌍의 수. 모두 같은 확률로 뽑는다")],
+                ["L", t("number of cells between start and goal", "출발점과 목표 사이의 칸 수")],
+            ]}/>
+            <T
+                en={<p>
+                    Here that is 12 updates against 3. For a corridor of 10 cells inside a map with 40 known pairs it is 360
+                    against 9. Most of the random updates compute an error of exactly 0. The next section orders the updates
+                    so that this waste disappears.
+                </p>}
+                ko={<p>
+                    이 예에서는 12번과 3번이다. 칸이 10개인 복도가 아는 쌍이 40개인 지도 안에 있으면 360번과 9번이다. 무작위 갱신은 대부분 오차가 정확히 0이다. 다음 절에서는 갱신의 순서를
+                    정해 이 낭비를 없앤다.
+                </p>}
+            />
 
             <h2>{t("Prioritized Sweeping", "Prioritized sweeping")}</h2>
             <T
@@ -145,6 +244,157 @@ const DynaQPage = () => {
                     </p>
                 </>}
             />
+            <T
+                en={<>
+                    <p>
+                        In the corridor the queue runs as follows. The first arrival gives the pair of cell 4 the priority{" "}
+                        <InlineMath math="|1 - 0| = 1"/>. Updating it changes the value of cell 4 by 1, and its predecessor
+                        enters with priority <InlineMath math="0.9 \cdot 1 = 0.9"/>. The next priorities are 0.81 and 0.729.
+                        After four updates, the one for the real step included, the queue is empty and all values are exact.
+                    </p>
+                    <p>
+                        With a stochastic model a predecessor <InlineMath math="(x, u)"/> reaches the changed state only with
+                        probability <InlineMath math="\hat p(s \mid x, u)"/>. If <InlineMath math="\max_a Q(s, a)"/> changed by{" "}
+                        <InlineMath math="\Delta"/>, the expected target of <InlineMath math="(x, u)"/> changes by{" "}
+                        <InlineMath math="\gamma\, \hat p(s \mid x, u)\, \Delta"/>. The absolute value of this number is an
+                        upper estimate of the new error as long as the old error was 0, and it can serve as the priority without
+                        recomputing the whole target.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        복도의 예에서 queue는 다음과 같이 움직인다. 처음 도착하면 4번 칸의 쌍이 priority <InlineMath math="|1 - 0| = 1"/>로 들어간다. 이 쌍을 갱신하면
+                        4번 칸의 value가 1만큼 바뀌고, 그 앞의 쌍이 priority <InlineMath math="0.9 \cdot 1 = 0.9"/>로 들어간다. 그다음 priority는 0.81과
+                        0.729다. 실제 스텝에 해당하는 갱신까지 모두 네 번이면 queue가 비고 모든 값이 정확해진다.
+                    </p>
+                    <p>
+                        모델이 stochastic하면 앞의 쌍 <InlineMath math="(x, u)"/>는 바뀐 상태에 <InlineMath math="\hat p(s \mid x, u)"/>의 확률로만
+                        도착한다. <InlineMath math="\max_a Q(s, a)"/>가 <InlineMath math="\Delta"/>만큼 바뀌면{" "}
+                        <InlineMath math="(x, u)"/>의 expected target은{" "}
+                        <InlineMath math="\gamma\, \hat p(s \mid x, u)\, \Delta"/>만큼 바뀐다. 이전 오차가 0이었다면 이 값의 크기가 새 오차의 크기다. 그래서
+                        target 전체를 다시 계산하지 않고 이 값을 priority로 쓸 수 있다.
+                    </p>
+                </>}
+            />
+
+            <h2>{t("Error of the Model and Its Effect on the Values", "모델 오차가 value에 미치는 영향")}</h2>
+            <T
+                en={<p>
+                    Planning solves the learned model, so its result is only as good as the model. Fix a policy{" "}
+                    <InlineMath math="\pi"/>, and let <InlineMath math="V"/> be its value in the environment and{" "}
+                    <InlineMath math="\hat V"/> its value in the model. Let the mean rewards differ by at most{" "}
+                    <InlineMath math="\epsilon_r"/> in every state, and the rows of the transition matrices by at most{" "}
+                    <InlineMath math="\epsilon_p"/> in the sum of absolute differences. Then
+                </p>}
+                ko={<p>
+                    Planning은 배운 모델을 푸는 것이므로 결과는 모델보다 정확할 수 없다. 정책 <InlineMath math="\pi"/>를 고정하고, 환경에서의 value를{" "}
+                    <InlineMath math="V"/>, 모델에서의 value를 <InlineMath math="\hat V"/>라 하자. 모든 상태에서 평균 보상의 차이가{" "}
+                    <InlineMath math="\epsilon_r"/> 이하이고, transition matrix의 각 행은 차이의 절댓값 합이 <InlineMath math="\epsilon_p"/>{" "}
+                    이하라고 하자. 그러면 다음이 성립한다.
+                </p>}
+            />
+            <BlockMath math="\lVert \hat V - V \rVert_\infty \;\le\; \frac{1}{1 - \gamma} \Big( \epsilon_r + \frac{\gamma\, \epsilon_p}{2}\, \operatorname{span}(\hat V) \Big)"/>
+            <Terms items={[
+                ["V, \\hat V", t("value of the same policy in the environment and in the model", "같은 정책의 환경에서의 value와 모델에서의 value")],
+                ["\\epsilon_r", <T en={<><strong>new term</strong>: largest error of the mean reward</>} ko={<><strong>새로 추가된 항</strong>. 평균 보상의 최대 오차</>}/>],
+                ["\\epsilon_p", <T en={<><strong>new term</strong>: largest value of <InlineMath math="\sum_{s'} |\hat p(s' \mid s) - p(s' \mid s)|"/> over the states</>} ko={<><strong>새로 추가된 항</strong>. 상태에 대한 <InlineMath math="\sum_{s'} \lvert \hat p(s' \mid s) - p(s' \mid s)\rvert"/>의 최댓값</>}/>],
+                ["\\operatorname{span}(\\hat V)", <T en={<>largest minus smallest entry; at most <InlineMath math="1/(1-\gamma)"/> for rewards in <InlineMath math="[0, 1]"/></>} ko={<>가장 큰 값에서 가장 작은 값을 뺀 것. 보상이 <InlineMath math="[0, 1]"/> 안에 있으면 <InlineMath math="1/(1-\gamma)"/>을 넘지 않는다</>}/>],
+                ["\\gamma", "discount factor"],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        Bounds of this kind are known as the simulation lemma, after Kearns and Singh (2002). With{" "}
+                        <InlineMath math="\gamma = 0.95"/>, exact rewards in <InlineMath math="[0, 1]"/> and{" "}
+                        <InlineMath math="\epsilon_p = 0.01"/>, the bound is{" "}
+                        <InlineMath math="\tfrac{1}{0.05} \cdot \tfrac{0.95 \cdot 0.01}{2} \cdot 20 = 1.9"/>, where the largest
+                        possible value is 20. For <InlineMath math="\epsilon_p = 0.1"/> it is 19 and says nothing. The error
+                        grows with <InlineMath math="1/(1-\gamma)^2"/>, because a wrong transition is repeated at every step of
+                        a long prediction.
+                    </p>
+                    <p>
+                        If the bound <InlineMath math="b"/> holds for every policy, the policy <InlineMath math="\hat\pi"/> that
+                        is optimal in the model loses at most <InlineMath math="2b"/> in the environment. The chain{" "}
+                        <InlineMath math="V^{\pi_*} \le \hat V^{\pi_*} + b \le \hat V^{\hat\pi} + b \le V^{\hat\pi} + 2b"/> uses
+                        the bound twice, and in the middle the optimality of <InlineMath math="\hat\pi"/> in the model. The
+                        bound asks for accuracy in all states. States that no good policy visits do not matter in practice, and
+                        this is why a model learned along the visited paths can be useful.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        이런 bound를 Kearns와 Singh(2002)의 연구를 따라 simulation lemma라고 부른다. <InlineMath math="\gamma = 0.95"/>이고 보상이{" "}
+                        <InlineMath math="[0, 1]"/> 안에서 정확하며 <InlineMath math="\epsilon_p = 0.01"/>이면 bound는{" "}
+                        <InlineMath math="\tfrac{1}{0.05} \cdot \tfrac{0.95 \cdot 0.01}{2} \cdot 20 = 1.9"/>다. 가능한 최대 value는
+                        20이다. <InlineMath math="\epsilon_p = 0.1"/>이면 19가 되어 아무 정보도 주지 못한다. 잘못된 transition이 긴 예측의 모든 스텝에서 되풀이되므로
+                        오차는 <InlineMath math="1/(1-\gamma)^2"/>에 비례해 커진다.
+                    </p>
+                    <p>
+                        모든 정책에 대해 bound <InlineMath math="b"/>가 성립한다면, 모델에서 최적인 정책 <InlineMath math="\hat\pi"/>가 환경에서 보는 손해는{" "}
+                        <InlineMath math="2b"/>를 넘지 않는다.{" "}
+                        <InlineMath math="V^{\pi_*} \le \hat V^{\pi_*} + b \le \hat V^{\hat\pi} + b \le V^{\hat\pi} + 2b"/>에서
+                        양쪽은 bound를, 가운데는 <InlineMath math="\hat\pi"/>가 모델에서 최적이라는 사실을 쓴다. 이 bound는 모든 상태에서 모델이 정확하기를 요구한다. 실제로는
+                        좋은 정책이 가지 않는 상태의 오차는 문제가 되지 않는다. 그래서 다녀 본 길에서만 배운 모델도 쓸모가 있다.
+                    </p>
+                </>}
+            />
+
+            <Proof title={t("Derivation of the bound", "Bound의 유도")}>
+                <T
+                    en={<p>
+                        <strong>Step 1.</strong> Write both Bellman equations in matrix form,{" "}
+                        <InlineMath math="V = r + \gamma P V"/> and{" "}
+                        <InlineMath math="\hat V = \hat r + \gamma \hat P \hat V"/>. Subtract them and insert{" "}
+                        <InlineMath math="\gamma P \hat V"/>:
+                    </p>}
+                    ko={<p>
+                        <strong>1단계.</strong> 두 Bellman equation을 행렬로 <InlineMath math="V = r + \gamma P V"/>,{" "}
+                        <InlineMath math="\hat V = \hat r + \gamma \hat P \hat V"/>라고 쓴다. 둘을 빼면서{" "}
+                        <InlineMath math="\gamma P \hat V"/>를 더하고 뺀다.
+                    </p>}
+                />
+                <BlockMath math="\hat V - V = (\hat r - r) + \gamma (\hat P - P) \hat V + \gamma P (\hat V - V)"/>
+                <Terms items={[
+                    ["r, \\hat r", t("vectors of mean rewards under the policy", "정책을 따를 때 평균 보상의 벡터")],
+                    ["P, \\hat P", t("transition matrices under the policy", "정책을 따를 때의 transition matrix")],
+                    ["V, \\hat V", t("values in the environment and in the model", "환경과 모델에서의 value")],
+                    ["\\gamma", "discount factor"],
+                ]}/>
+                <T
+                    en={<>
+                        <p>
+                            <strong>Step 2.</strong> Both matrices have rows that sum to 1, so each row of{" "}
+                            <InlineMath math="\hat P - P"/> sums to 0. Subtracting a constant from <InlineMath math="\hat V"/>{" "}
+                            therefore changes nothing. Subtract the midpoint between its largest and smallest entry. All entries
+                            then have absolute value at most <InlineMath math="\tfrac12 \operatorname{span}(\hat V)"/>, and each
+                            entry of <InlineMath math="(\hat P - P)\hat V"/> is at most{" "}
+                            <InlineMath math="\tfrac12 \epsilon_p \operatorname{span}(\hat V)"/>.
+                        </p>
+                        <p>
+                            <strong>Step 3.</strong> Averaging with <InlineMath math="P"/> does not increase the largest entry,
+                            so <InlineMath math="\lVert P (\hat V - V) \rVert_\infty \le \lVert \hat V - V \rVert_\infty"/>.
+                            Taking norms gives{" "}
+                            <InlineMath math="\lVert \hat V - V \rVert_\infty \le \epsilon_r + \tfrac{\gamma}{2} \epsilon_p \operatorname{span}(\hat V) + \gamma \lVert \hat V - V \rVert_\infty"/>.
+                            Solve for the norm. <InlineMath math="\blacksquare"/>
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            <strong>2단계.</strong> 두 행렬 모두 행의 합이 1이므로 <InlineMath math="\hat P - P"/>의 행은 합이 0이다. 따라서{" "}
+                            <InlineMath math="\hat V"/>에서 상수를 빼도 결과는 같다. 가장 큰 값과 가장 작은 값의 중간을 빼면 모든 원소의 크기가{" "}
+                            <InlineMath math="\tfrac12 \operatorname{span}(\hat V)"/> 이하가 된다. 그러면{" "}
+                            <InlineMath math="(\hat P - P)\hat V"/>의 원소는{" "}
+                            <InlineMath math="\tfrac12 \epsilon_p \operatorname{span}(\hat V)"/>를 넘지 않는다.
+                        </p>
+                        <p>
+                            <strong>3단계.</strong> <InlineMath math="P"/>로 평균해도 최댓값은 커지지 않으므로{" "}
+                            <InlineMath math="\lVert P (\hat V - V) \rVert_\infty \le \lVert \hat V - V \rVert_\infty"/>이다. 따라서{" "}
+                            <InlineMath math="\lVert \hat V - V \rVert_\infty \le \epsilon_r + \tfrac{\gamma}{2} \epsilon_p \operatorname{span}(\hat V) + \gamma \lVert \hat V - V \rVert_\infty"/>이고,
+                            이 식을 norm에 대해 풀면 된다. <InlineMath math="\blacksquare"/>
+                        </p>
+                    </>}
+                />
+            </Proof>
 
             <h2>{t("Changing Environments and Dyna-Q+", "환경 변화와 Dyna-Q+")}</h2>
             <T
@@ -188,6 +438,45 @@ const DynaQPage = () => {
                         보상을 압도해서 agent가 오래 방문하지 않은 상태만 확인하러 다닌다.
                     </p>
                 </>}
+            />
+            <T
+                en={<p>
+                    <strong>Choosing κ.</strong> Compare the action of the known route, worth <InlineMath math="V"/>, with
+                    an action that has not been tried for <InlineMath math="\tau"/> steps and that, as far as the model
+                    knows, leads to a state of about the same value <InlineMath math="V"/>. Planning gives the second action
+                    the value <InlineMath math="\kappa \sqrt{\tau} + \gamma V"/>. It becomes greedy when
+                </p>}
+                ko={<p>
+                    <strong>κ의 선택.</strong> 아는 길을 따르는 행동의 value를 <InlineMath math="V"/>라 하자. <InlineMath math="\tau"/>스텝 동안
+                    해 보지 않은 다른 행동이 있고, 모델이 아는 한 그 행동은 value가 거의 같은 상태로 이어진다. Planning은 이 행동의 값을{" "}
+                    <InlineMath math="\kappa \sqrt{\tau} + \gamma V"/>로 만든다. 이 행동이 greedy가 되는 조건은 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="\kappa \sqrt{\tau} + \gamma V > V \quad \Longleftrightarrow \quad \tau > \left( \frac{(1 - \gamma) V}{\kappa} \right)^2"/>
+            <Terms items={[
+                ["\\tau", t("real steps since the action was last tried", "그 행동을 마지막으로 해 본 뒤 지난 실제 스텝 수")],
+                ["\\kappa", t("weight of the bonus", "bonus의 가중치")],
+                ["V", t("value of the known route in this state", "이 상태에서 아는 길의 value")],
+                ["\\gamma", "discount factor"],
+            ]}/>
+            <T
+                en={<p>
+                    At the start of the 16-move route in the demo, <InlineMath math="V = 0.95^{15} \approx 0.46"/> with{" "}
+                    <InlineMath math="\gamma = 0.95"/>. For <InlineMath math="\kappa = 0.001"/> an action is tried again
+                    after about 540 steps. For <InlineMath math="\kappa = 0.0001"/> it takes about 54,000 steps, and for{" "}
+                    <InlineMath math="\kappa = 0.003"/> about 60. The estimate treats one action alone. Bonuses along a path
+                    of several untried actions add up, so real agents explore somewhat earlier. It still explains the three
+                    settings of the demo: with the smallest <InlineMath math="\kappa"/> the waiting time is longer than the
+                    whole run, and with the largest one the agent leaves the known route all the time.
+                </p>}
+                ko={<p>
+                    데모의 16걸음짜리 길에서 출발점의 value는 <InlineMath math="\gamma = 0.95"/>일 때{" "}
+                    <InlineMath math="V = 0.95^{15} \approx 0.46"/>이다. <InlineMath math="\kappa = 0.001"/>이면 어떤 행동을 약 540스텝
+                    뒤에 다시 해 본다. <InlineMath math="\kappa = 0.0001"/>이면 약 54,000스텝, <InlineMath math="\kappa = 0.003"/>이면 약
+                    60스텝이다. 이 추정은 행동 하나만 따로 본 것이다. 해 보지 않은 행동이 길을 따라 이어지면 bonus가 더해지므로 실제 agent는 조금 더 일찍 exploration을 한다.
+                    그래도 데모의 세 설정에서 나타나는 차이는 설명된다. <InlineMath math="\kappa"/>가 가장 작으면 기다리는 시간이 실행 전체보다 길고, 가장 크면 agent가 아는
+                    길에서 계속 벗어난다.
+                </p>}
             />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
@@ -448,6 +737,11 @@ const DynaQPage = () => {
                     R. S. Sutton, A. G. Barto,{" "}
                     <a href="http://incompleteideas.net/book/the-book-2nd.html" target="_blank" rel="noopener noreferrer">
                         <em>Reinforcement Learning: An Introduction</em></a>, 2nd ed., MIT Press, 2018. Sections 8.2–8.4.
+                </li>
+                <li>
+                    M. Kearns, S. Singh,{" "}
+                    <a href="https://doi.org/10.1023/A:1017984413808" target="_blank" rel="noopener noreferrer">
+                        <em>Near-Optimal Reinforcement Learning in Polynomial Time</em></a>, Machine Learning 49, 2002.
                 </li>
             </ul>
         </>

@@ -84,6 +84,43 @@ const ValueBasedIntro = () => {
                     </p>
                 </>}
             />
+            <h3>{t("One update moves every state", "갱신 한 번에 모든 상태가 움직인다")}</h3>
+            <T
+                en={<>
+                    <p>
+                        Let <InlineMath math="V(s; w) = w_1 + w_2\, s"/> with <InlineMath math="w = (0, 0)"/>, and let the state{" "}
+                        <InlineMath math="s = 1"/> receive the target 1. The error is 1, the gradient of <InlineMath math="V"/>{" "}
+                        is <InlineMath math="(1, 1)"/>, and with <InlineMath math="\alpha = 0.1"/> the weights become{" "}
+                        <InlineMath math="(0.1, 0.1)"/>. The value at <InlineMath math="s = 1"/> is now 0.2. The values at{" "}
+                        <InlineMath math="s = 0"/> and <InlineMath math="s = 2"/>, which were not visited, have changed to 0.1
+                        and 0.3, and the state farthest to the right has moved more than the one that was trained. If{" "}
+                        <InlineMath math="s = 2"/> is the successor of <InlineMath math="s = 1"/>, the next target is larger as
+                        well. The two-state example on the DQN page shows how this can lead to divergence.
+                    </p>
+                    <p>
+                        A function also needs far fewer numbers. A table for cart-pole with 20 intervals for each of the four
+                        state variables and two actions has <InlineMath math="2 \cdot 20^4 = 320{,}000"/> entries, and most of
+                        them would never be visited. The network of the DQN page, with two hidden layers of 64 units, has 4,610
+                        weights.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <InlineMath math="V(s; w) = w_1 + w_2\, s"/>이고 <InlineMath math="w = (0, 0)"/>이라고 하자. 상태{" "}
+                        <InlineMath math="s = 1"/>에서 target 1을 받으면 오차는 1이고 <InlineMath math="V"/>의 기울기는{" "}
+                        <InlineMath math="(1, 1)"/>이다. <InlineMath math="\alpha = 0.1"/>이면 가중치는 <InlineMath math="(0.1, 0.1)"/>이
+                        되고, <InlineMath math="s = 1"/>의 value는 0.2가 된다. 방문하지 않은 <InlineMath math="s = 0"/>과{" "}
+                        <InlineMath math="s = 2"/>의 value도 0.1과 0.3으로 바뀐다. 학습한 상태보다 오른쪽 상태가 더 많이 움직였다.{" "}
+                        <InlineMath math="s = 2"/>가 <InlineMath math="s = 1"/>의 다음 상태라면 다음 target도 커진다. DQN 페이지의 두 상태 예제는 이것이
+                        어떻게 발산으로 이어지는지 보여 준다.
+                    </p>
+                    <p>
+                        함수는 숫자도 훨씬 적게 쓴다. Cart-pole의 상태 변수 네 개를 20구간씩 나누고 행동을 두 개로 하면 표의 칸은{" "}
+                        <InlineMath math="2 \cdot 20^4 = 320{,}000"/>개이고, 대부분은 한 번도 방문하지 않는다. DQN 페이지의 신경망은 64개짜리 hidden layer가
+                        둘이고 가중치는 4,610개다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Methods in This Section", "이 갈래의 방법들")}</h2>
             <T
@@ -123,6 +160,71 @@ const ValueBasedIntro = () => {
                 ko={<p>
                     모두 출력을 비교해 행동을 고르므로 행동의 개수가 유한해야 한다. 토크나 속도처럼 연속인 행동은 policy gradient와
                     continuous control 갈래에서 다룬다.
+                </p>}
+            />
+
+            <h2>{t("What Is Guaranteed", "보장되는 것")}</h2>
+            <T
+                en={<p>
+                    The section has one common problem. Given sampled transitions, find weights such that{" "}
+                    <InlineMath math="Q(s, a; \theta)"/> is close to <InlineMath math="q_*(s, a)"/> where it matters for the
+                    policy. What can be proved depends on three choices: the form of the function, the target, and the
+                    origin of the data.
+                </p>}
+                ko={<p>
+                    이 갈래의 공통 문제는 하나다. Transition sample이 주어졌을 때, 정책에 중요한 곳에서 <InlineMath math="Q(s, a; \theta)"/>가{" "}
+                    <InlineMath math="q_*(s, a)"/>에 가깝도록 가중치를 찾는다. 증명할 수 있는 것은 함수의 형태, target, 데이터를 모은 방식에 따라 다르다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Function", "함수")}</th><th>Target</th><th>{t("Data", "데이터")}</th><th>{t("Result", "결과")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>{t("Table", "표")}</td>
+                        <td>Q-learning</td>
+                        <td>{t("any behaviour that updates all pairs", "모든 쌍을 갱신하는 임의의 행동 방식")}</td>
+                        <td><T en={<>converges to <InlineMath math="q_*"/></>} ko={<><InlineMath math="q_*"/>로 수렴</>}/></td>
+                    </tr>
+                    <tr>
+                        <td>{t("Linear", "선형")}</td>
+                        <td>{t("observed return", "관측한 return")}</td>
+                        <td>on-policy</td>
+                        <td>{t("converges to the best fit in the weighted squared error", "가중 제곱 오차가 가장 작은 해로 수렴")}</td>
+                    </tr>
+                    <tr>
+                        <td>{t("Linear", "선형")}</td>
+                        <td>{t("TD(0) for a fixed policy", "고정된 정책의 TD(0)")}</td>
+                        <td>on-policy</td>
+                        <td><T en={<>converges; the error is at most <InlineMath math="1/(1-\gamma)"/> times that of the best fit</>} ko={<>수렴한다. 오차는 가장 좋은 해의 <InlineMath math="1/(1-\gamma)"/>배 이내</>}/></td>
+                    </tr>
+                    <tr>
+                        <td>{t("Linear", "선형")}</td>
+                        <td>TD(0)</td>
+                        <td>off-policy</td>
+                        <td>{t("can diverge (Baird's example)", "발산할 수 있다(Baird의 예제)")}</td>
+                    </tr>
+                    <tr>
+                        <td>{t("Network", "신경망")}</td>
+                        <td>Q-learning</td>
+                        <td>off-policy</td>
+                        <td>{t("no guarantee; can diverge", "보장이 없고 발산할 수 있다")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    The function approximation page treats the linear rows. DQN belongs to the last row. Its replay buffer
+                    and target network make training stable in many tasks, which is an experimental result and not a
+                    theorem. The extensions reduce the bias and the noise of the target but remain in the same row. In
+                    practice this means that several seeds are needed, that the predicted values should be compared with
+                    observed returns, and that the best network should be saved during training.
+                </p>}
+                ko={<p>
+                    선형인 경우는 Function Approximation 페이지에서 다룬다. DQN은 마지막 줄에 해당한다. Replay buffer와 target network는 많은 과제에서 학습을
+                    안정시키지만, 이것은 실험으로 확인한 사실이고 정리가 아니다. DQN의 확장들은 target의 편향과 noise를 줄이지만 여전히 마지막 줄에 있다. 그래서 실제로 쓸 때는 seed를
+                    여러 개 돌리고, 예측한 value를 관측한 return과 비교하며, 학습 도중 가장 좋았던 신경망을 저장해 두어야 한다.
                 </p>}
             />
 

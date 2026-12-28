@@ -69,6 +69,58 @@ const TabularIntro = () => {
                     편향이 없지만 분산이 크다.
                 </p>}
             />
+            <h3>{t("Three targets for the same episode", "같은 episode로 만든 세 가지 target")}</h3>
+            <T
+                en={<p>
+                    An episode visits <InlineMath math="s_0, s_1, s_2"/> and then ends, with the rewards 0, 0, 1. Let{" "}
+                    <InlineMath math="\gamma = 0.9"/>, and let the table contain <InlineMath math="V(s_1) = 0.4"/> and{" "}
+                    <InlineMath math="V(s_2) = 0.6"/>. For <InlineMath math="s_0"/> the methods compute different targets
+                    from the same data:
+                </p>}
+                ko={<p>
+                    어떤 episode가 <InlineMath math="s_0, s_1, s_2"/>를 지나 끝났고 보상은 차례로 0, 0, 1이었다.{" "}
+                    <InlineMath math="\gamma = 0.9"/>이고 표에는 <InlineMath math="V(s_1) = 0.4"/>,{" "}
+                    <InlineMath math="V(s_2) = 0.6"/>이 적혀 있다고 하자. 같은 데이터에서 <InlineMath math="s_0"/>의 target은 방법마다 다르게 나온다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Method", "방법")}</th><th><T en={<>Target for <InlineMath math="s_0"/></>} ko={<><InlineMath math="s_0"/>의 target</>}/></th><th>{t("Depends on", "의존하는 값")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>TD(0)</td>
+                        <td><InlineMath math="0 + 0.9 \cdot 0.4 = 0.36"/></td>
+                        <td><T en={<>one reward and <InlineMath math="V(s_1)"/></>} ko={<>보상 하나와 <InlineMath math="V(s_1)"/></>}/></td>
+                    </tr>
+                    <tr>
+                        <td>2-step TD</td>
+                        <td><InlineMath math="0 + 0 + 0.81 \cdot 0.6 = 0.486"/></td>
+                        <td><T en={<>two rewards and <InlineMath math="V(s_2)"/></>} ko={<>보상 둘과 <InlineMath math="V(s_2)"/></>}/></td>
+                    </tr>
+                    <tr>
+                        <td>Monte Carlo</td>
+                        <td><InlineMath math="0 + 0 + 0.81 \cdot 1 = 0.81"/></td>
+                        <td>{t("all rewards, no estimate", "모든 보상. 추정값은 쓰지 않는다")}</td>
+                    </tr>
+                    <tr>
+                        <td>TD(λ), <InlineMath math="\lambda = 0.5"/></td>
+                        <td><InlineMath math="0.5 \cdot 0.36 + 0.25 \cdot 0.486 + 0.25 \cdot 0.81 = 0.504"/></td>
+                        <td>{t("a weighted average of the three", "위 세 값의 가중 평균")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    If the final reward is random, only the Monte Carlo target for <InlineMath math="s_0"/> varies
+                    immediately. If <InlineMath math="V(s_1)"/> is wrong, only TD(0) inherits the error. This is the trade
+                    between variance and bias in its smallest form.
+                </p>}
+                ko={<p>
+                    마지막 보상이 무작위라면 그 영향이 <InlineMath math="s_0"/>의 target에 곧바로 나타나는 것은 Monte Carlo다.{" "}
+                    <InlineMath math="V(s_1)"/>이 틀렸다면 그 오차를 물려받는 것은 TD(0)다. 분산과 편향의 교환이 가장 작은 예에서 드러난다.
+                </p>}
+            />
 
             <h2>{t("Prediction, Control, and Exploration", "Prediction, control, exploration")}</h2>
             <T
@@ -142,6 +194,72 @@ const TabularIntro = () => {
                         transition을 모델에 저장해 두고 planning에 쓴다.
                     </p>
                 </>}
+            />
+
+            <h2>{t("What Each Method Assumes", "방법마다 필요한 가정")}</h2>
+            <T
+                en={<p>
+                    All methods assume finitely many states and actions and a state that contains everything relevant for
+                    the future (the Markov property). They differ in the remaining requirements. The last column names the
+                    condition under which the page proves or cites convergence. Step sizes must always satisfy the
+                    Robbins-Monro conditions <InlineMath math="\sum_t \alpha_t = \infty"/> and{" "}
+                    <InlineMath math="\sum_t \alpha_t^2 < \infty"/> for convergence with probability 1.
+                </p>}
+                ko={<p>
+                    모든 방법은 상태와 행동이 유한하고, 상태에 앞날과 관련된 정보가 모두 들어 있다고(Markov 성질) 가정한다. 그 밖에 필요한 조건은 방법마다 다르다. 마지막 열은 각 페이지가 수렴을
+                    증명하거나 인용할 때의 조건이다. 확률 1로 수렴하려면 step size가 언제나 Robbins-Monro 조건{" "}
+                    <InlineMath math="\sum_t \alpha_t = \infty"/>와 <InlineMath math="\sum_t \alpha_t^2 < \infty"/>를 만족해야 한다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Method", "방법")}</th><th>{t("Episodes must end", "Episode가 끝나야 하는가")}</th><th>{t("Effect if the state is not Markov", "상태가 Markov가 아닐 때")}</th><th>{t("Convergence needs", "수렴에 필요한 조건")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>Monte Carlo prediction</td>
+                        <td>{t("yes", "예")}</td>
+                        <td>{t("returns are still averaged correctly for the policy that was followed", "따라간 정책에 대한 return의 평균은 여전히 맞다")}</td>
+                        <td>{t("every state visited infinitely often", "모든 상태를 무한히 자주 방문")}</td>
+                    </tr>
+                    <tr>
+                        <td>TD prediction</td>
+                        <td>{t("no", "아니요")}</td>
+                        <td>{t("the bootstrapped value is biased", "Bootstrap한 값에 편향이 생긴다")}</td>
+                        <td>{t("every state visited infinitely often, fixed policy", "모든 상태를 무한히 자주 방문, 고정된 정책")}</td>
+                    </tr>
+                    <tr>
+                        <td>Sarsa</td>
+                        <td>{t("no", "아니요")}</td>
+                        <td>{t("biased", "편향이 생긴다")}</td>
+                        <td>{t("GLIE: all pairs explored, policy greedy in the limit", "GLIE. 모든 쌍을 계속 시도하고 극한에서 greedy")}</td>
+                    </tr>
+                    <tr>
+                        <td>Q-learning</td>
+                        <td>{t("no", "아니요")}</td>
+                        <td>{t("biased", "편향이 생긴다")}</td>
+                        <td>{t("every pair updated infinitely often, under any behaviour", "모든 쌍을 무한히 자주 갱신. 행동 방식은 자유")}</td>
+                    </tr>
+                    <tr>
+                        <td>Dyna-Q</td>
+                        <td>{t("no", "아니요")}</td>
+                        <td>{t("the model is wrong as well", "모델도 틀린다")}</td>
+                        <td>{t("as Q-learning, and a correct model for the planning part", "Q-learning과 같고, planning에는 정확한 모델이 필요")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    Practical choice: if episodes are short and the state is doubtful, Monte Carlo is robust. If the
+                    exploring behaviour itself must be safe, on-policy learning takes the risk of exploration into account.
+                    If the behaviour is given or data are reused, learning must be off-policy. If a real step is expensive
+                    and computation is cheap, planning with a model saves steps.
+                </p>}
+                ko={<p>
+                    실제로 고를 때는 다음을 본다. Episode가 짧고 상태가 충분한지 의심스러우면 Monte Carlo가 무난하다. Exploration을 하는 동안의 행동도 안전해야 한다면,
+                    exploration의 위험을 value에 반영하는 on-policy 학습이 알맞다. 행동 방식이 주어져 있거나 데이터를 다시 쓴다면 off-policy여야 한다. 실제 스텝이 비싸고
+                    계산이 싸다면 모델로 planning을 해서 스텝을 아낀다.
+                </p>}
             />
 
             <h2>{t("Notation and Prerequisites", "표기와 배경지식")}</h2>

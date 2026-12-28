@@ -1,7 +1,7 @@
 import {ReactNode} from "react";
 import {T, useTr} from "../../libs/i18n";
 import {useAlgoNav} from "../../libs/nav";
-import {BlockMath} from "../../components/math/Tex";
+import {BlockMath, InlineMath} from "../../components/math/Tex";
 import Terms from "../../components/math/Terms";
 import {AgentLoop} from "../../components/lab/scenes_foundations";
 
@@ -82,6 +82,25 @@ const FoundationsIntro = () => {
                     ]}/>
                 </>}
             />
+            <h3>{t("The reward decides what is optimal", "보상이 최적을 정한다")}</h3>
+            <T
+                en={<p>
+                    Give the mobile robot two routes. The long one takes 20 s and is safe. The short one takes 12 s and ends
+                    in a collision in 5% of the runs. With −1 per second and −100 for a collision and{" "}
+                    <InlineMath math="\gamma = 1"/>, the long route has the expected return <InlineMath math="-20"/> and the
+                    short one <InlineMath math="-12 - 0.05 \cdot 100 = -17"/>, so the optimal policy takes the risk. If a
+                    collision costs 200, the short route is worth <InlineMath math="-22"/> and the long one is optimal.
+                    Nothing about the robot or the building has changed. An agent that behaves in an unwanted way is often
+                    optimal for the reward that was written down.
+                </p>}
+                ko={<p>
+                    이동 로봇이 갈 수 있는 길이 둘 있다고 하자. 먼 길은 20초가 걸리고 안전하다. 짧은 길은 12초가 걸리고 5%의 확률로 충돌로 끝난다. 1초마다 −1, 충돌하면 −100이고{" "}
+                    <InlineMath math="\gamma = 1"/>이면 먼 길의 기대 return은 <InlineMath math="-20"/>, 짧은 길은{" "}
+                    <InlineMath math="-12 - 0.05 \cdot 100 = -17"/>이다. Optimal policy는 위험을 감수한다. 충돌의 비용을 200으로 올리면 짧은 길은{" "}
+                    <InlineMath math="-22"/>가 되어 먼 길이 최적이다. 로봇도 건물도 그대로다. Agent가 원하지 않는 행동을 할 때, 적어 준 보상에 대해서는 그것이 최적인 경우가
+                    많다.
+                </p>}
+            />
 
             <h2>{t("Why the Problem Is Hard", "이 문제가 어려운 이유")}</h2>
             <T
@@ -102,6 +121,116 @@ const FoundationsIntro = () => {
                         처음 보는 상태로 일반화해야 한다.</li>
                 </ul>}
             />
+
+            <h2>{t("Evaluation and Improvement", "Evaluation과 improvement")}</h2>
+            <T
+                en={<p>
+                    Almost every method on this site alternates between two subproblems. <strong>Policy evaluation</strong>{" "}
+                    asks how good the current policy is. <strong>Policy improvement</strong> asks for a policy that is
+                    better, given the answer. The value of an action connects them:
+                </p>}
+                ko={<p>
+                    이 사이트의 방법은 거의 모두 두 가지 문제를 번갈아 푼다. <strong>Policy evaluation</strong>은 지금 정책이 얼마나 좋은지 구한다. <strong>Policy
+                    improvement</strong>는 그 결과를 써서 더 나은 정책을 구한다. 둘을 잇는 것이 action value다.
+                </p>}
+            />
+            <BlockMath math="\begin{gathered} q_\pi(s, a) = \mathbb{E}_\pi\big[R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots \,\big|\, S_t = s, A_t = a\big] \\[4pt] \pi'(s) \in \arg\max_a\, q_\pi(s, a) \end{gathered}"/>
+            <Terms items={[
+                ["q_\\pi(s, a)", <T en={<><strong>new term</strong>: action value: expected return after taking a in s and following π afterwards</>} ko={<><strong>새로 추가된 항</strong>. action value. s에서 a를 하고 그 뒤로 π를 따를 때의 기대 return</>}/>],
+                ["\\pi'", <T en={<><strong>new term</strong>: improved policy, greedy with respect to the values of π</>} ko={<><strong>새로 추가된 항</strong>. π의 value에 대해 greedy한, 개선된 정책</>}/>],
+                ["R_{t+1}, R_{t+2}, \\ldots", t("rewards after time t", "시각 t 이후의 보상")],
+                ["S_t, A_t", t("state and action at time t", "시각 t의 상태와 행동")],
+                ["\\gamma", "discount factor"],
+                ["\\mathbb{E}_\\pi", t("average when the agent follows π", "agent가 π를 따를 때의 평균")],
+            ]}/>
+            <T
+                en={<p>
+                    The dynamic programming page proves that <InlineMath math="\pi'"/> is at least as good as{" "}
+                    <InlineMath math="\pi"/> in every state, and that a policy which cannot be improved in this way is
+                    optimal. The methods differ in how they obtain <InlineMath math="q_\pi"/> (from the known probabilities,
+                    from averages of observed returns, or from a network) and in how far they move toward{" "}
+                    <InlineMath math="\pi'"/> in one step. Sutton &amp; Barto call the general scheme generalized policy
+                    iteration.
+                </p>}
+                ko={<p>
+                    Dynamic programming 페이지는 <InlineMath math="\pi'"/>이 모든 상태에서 <InlineMath math="\pi"/>보다 나쁘지 않고, 이런 식으로 더
+                    개선할 수 없는 정책은 최적임을 증명한다. 방법들은 <InlineMath math="q_\pi"/>를 구하는 방식이 다르다. 아는 확률로 계산하거나, 관측한 return을 평균하거나,
+                    신경망으로 추정한다. 한 번에 <InlineMath math="\pi'"/> 쪽으로 얼마나 움직이는지도 다르다. Sutton &amp; Barto는 이 일반적인 틀을 generalized
+                    policy iteration이라고 부른다.
+                </p>}
+            />
+
+            <h2>{t("How the Sections Relax the Assumptions", "대분류마다 달라지는 가정")}</h2>
+            <T
+                en={<p>
+                    The dynamic programming of this section assumes a known model and a table with one entry per state.
+                    Every later section gives up at least one of these assumptions.
+                </p>}
+                ko={<p>
+                    이 대분류의 dynamic programming은 모델을 알고 상태마다 값을 하나씩 표에 적을 수 있다고 가정한다. 뒤의 대분류는 이 가운데 적어도 하나를 버린다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Section", "대분류")}</th><th>{t("Model", "모델")}</th><th>{t("Representation", "표현")}</th><th>{t("Data", "데이터")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>Foundations</td>
+                        <td>{t("known; unknown for the bandit", "앎. Bandit에서는 모름")}</td>
+                        <td>{t("table", "표")}</td>
+                        <td>{t("none needed; own trials for the bandit", "필요 없음. Bandit은 직접 시도한다")}</td>
+                    </tr>
+                    <tr>
+                        <td>Tabular</td>
+                        <td>{t("unknown; Dyna-Q learns one", "모름. Dyna-Q는 학습한다")}</td>
+                        <td>{t("table", "표")}</td>
+                        <td>{t("own experience", "직접 겪은 경험")}</td>
+                    </tr>
+                    <tr>
+                        <td>Value-Based</td>
+                        <td>{t("unknown", "모름")}</td>
+                        <td>{t("network for Q", "Q를 내는 신경망")}</td>
+                        <td>{t("own experience, reused from a buffer", "직접 겪은 경험. Buffer에 두고 다시 쓴다")}</td>
+                    </tr>
+                    <tr>
+                        <td>Policy Gradient</td>
+                        <td>{t("unknown", "모름")}</td>
+                        <td>{t("network for the policy", "정책을 내는 신경망")}</td>
+                        <td>{t("fresh experience of the current policy", "현재 정책으로 새로 모은 경험")}</td>
+                    </tr>
+                    <tr>
+                        <td>Continuous Control</td>
+                        <td>{t("unknown", "모름")}</td>
+                        <td>{t("networks for policy and Q", "정책과 Q를 내는 신경망")}</td>
+                        <td>{t("own experience, reused from a buffer", "직접 겪은 경험. Buffer에 두고 다시 쓴다")}</td>
+                    </tr>
+                    <tr>
+                        <td>Model-Based</td>
+                        <td>{t("known or learned", "알거나 학습함")}</td>
+                        <td>{t("table, tree, or network", "표, tree, 신경망")}</td>
+                        <td>{t("real and simulated", "실제 경험과 모델이 만든 경험")}</td>
+                    </tr>
+                    <tr>
+                        <td>Offline</td>
+                        <td>{t("unknown", "모름")}</td>
+                        <td>{t("networks", "신경망")}</td>
+                        <td>{t("fixed logs, no trials", "고정된 기록. 시도할 수 없다")}</td>
+                    </tr>
+                    <tr>
+                        <td>Frontier</td>
+                        <td>{t("inexact simulator, or text generation", "부정확한 시뮬레이터, 또는 문장 생성")}</td>
+                        <td>{t("networks", "신경망")}</td>
+                        <td>{t("own experience, comparisons, or a verifier", "직접 겪은 경험, 비교 데이터, verifier")}</td>
+                    </tr>
+                    <tr>
+                        <td>Robot Locomotion</td>
+                        <td>{t("physics simulator, used only for sampling", "물리 시뮬레이터. Sample을 얻는 데만 쓴다")}</td>
+                        <td>{t("matrix or network", "행렬이나 신경망")}</td>
+                        <td>{t("many simulated rollouts", "시뮬레이션한 많은 rollout")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <h2>{t("Pages in This Section", "이 대분류의 페이지")}</h2>
             <T

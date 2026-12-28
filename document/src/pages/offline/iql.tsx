@@ -43,6 +43,46 @@ const IqlPage = () => {
                 </p>}
             />
 
+            <h2>{t("Learning Without Querying Unseen Actions", "데이터에 없는 행동을 묻지 않는 학습")}</h2>
+            <T
+                en={<p>
+                    Given is a fixed data set <InlineMath math="D"/> of transitions <InlineMath math="(s, a, r, s', d)"/>{" "}
+                    collected by a behaviour policy <InlineMath math="\pi_\beta"/>. No further interaction is possible. A
+                    policy better than <InlineMath math="\pi_\beta"/> is sought. The target of Q-learning,{" "}
+                    <InlineMath math="r + \gamma \max_{a'} Q(s', a')"/>, compares all actions in <InlineMath math="s'"/>,
+                    and for an action that never occurs in <InlineMath math="D"/> the value <InlineMath math="Q(s', a')"/>{" "}
+                    is an unconstrained output of the network. The maximum prefers those outputs that are too high. The data
+                    support a smaller goal, the optimality equation restricted to actions that{" "}
+                    <InlineMath math="\pi_\beta"/> can take:
+                </p>}
+                ko={<p>
+                    주어진 것은 behaviour policy <InlineMath math="\pi_\beta"/>가 모은 transition{" "}
+                    <InlineMath math="(s, a, r, s', d)"/>의 고정된 데이터 <InlineMath math="D"/>다. 환경과 더 상호작용할 수는 없다. 찾으려는 것은{" "}
+                    <InlineMath math="\pi_\beta"/>보다 나은 정책이다. Q-learning의 target{" "}
+                    <InlineMath math="r + \gamma \max_{a'} Q(s', a')"/>는 <InlineMath math="s'"/>의 모든 행동을 비교한다. 그런데{" "}
+                    <InlineMath math="D"/>에 한 번도 나오지 않은 행동의 <InlineMath math="Q(s', a')"/>은 학습으로 정해진 적이 없는 출력이고, 최댓값은 그 가운데
+                    지나치게 큰 것을 고른다. 데이터로 풀 수 있는 것은 <InlineMath math="\pi_\beta"/>가 할 수 있는 행동으로 범위를 좁힌 optimality equation이다.
+                </p>}
+            />
+            <BlockMath math="Q^*_D(s, a) = \mathbb{E}\Big[r + \gamma \max_{a' :\, \pi_\beta(a' \mid s') > 0} Q^*_D(s', a')\Big]"/>
+            <Terms items={[
+                ["Q^*_D", <T en={<><strong>new term</strong>: optimal action value among policies that use only actions in the support of the behaviour policy</>} ko={<><strong>새로 추가된 항</strong>. behaviour policy가 고를 수 있는 행동만 쓰는 정책 가운데 최적인 정책의 action value</>}/>],
+                ["\\pi_\\beta(a' \\mid s')", t("probability of the action under the behaviour policy", "behaviour policy가 그 행동을 할 확률")],
+                ["r, s'", t("reward and next state", "보상과 다음 상태")],
+                ["\\gamma", "discount factor"],
+            ]}/>
+            <T
+                en={<p>
+                    The remaining difficulty is the restricted maximum. In a large state space every state occurs about
+                    once, so one cannot list the logged actions of <InlineMath math="s'"/> and compare them. IQL obtains the
+                    maximum from a regression on single samples.
+                </p>}
+                ko={<p>
+                    남은 문제는 범위를 좁힌 최댓값을 어떻게 구하느냐다. 상태공간이 크면 같은 상태는 거의 한 번씩만 나오므로, <InlineMath math="s'"/>에서 기록된 행동을 모아 비교할 수
+                    없다. IQL은 sample을 하나씩 쓰는 회귀로 이 최댓값을 구한다.
+                </p>}
+            />
+
             <h2>{t("Expectile Regression", "Expectile regression")}</h2>
             <T
                 en={<>
@@ -111,6 +151,107 @@ const IqlPage = () => {
                     </p>
                 </>}
             />
+            <h3>{t("Computing an expectile", "Expectile의 계산")}</h3>
+            <T
+                en={<p>
+                    The formula for two values is a special case of the optimality condition. Write <InlineMath math="m"/>{" "}
+                    for the unknown value of <InlineMath math="V"/> and <InlineMath math="X"/> for the random value{" "}
+                    <InlineMath math="\bar Q(s, a)"/>. The derivative of <InlineMath math="\mathbb{E}[L_2^\tau(X - m)]"/>{" "}
+                    with respect to <InlineMath math="m"/> is{" "}
+                    <InlineMath math="-2\,\mathbb{E}\big[\,|\tau - \mathbb{1}(X < m)|\,(X - m)\big]"/>. Setting it to 0 and
+                    separating samples above and below <InlineMath math="m"/> gives
+                </p>}
+                ko={<p>
+                    두 값에 대한 식은 최적 조건의 특수한 경우다. 구하려는 <InlineMath math="V"/>의 값을 <InlineMath math="m"/>, 무작위 값{" "}
+                    <InlineMath math="\bar Q(s, a)"/>를 <InlineMath math="X"/>로 쓰자.{" "}
+                    <InlineMath math="\mathbb{E}[L_2^\tau(X - m)]"/>을 <InlineMath math="m"/>으로 미분하면{" "}
+                    <InlineMath math="-2\,\mathbb{E}\big[\,|\tau - \mathbb{1}(X < m)|\,(X - m)\big]"/>이다. 이 값을 0으로 두고{" "}
+                    <InlineMath math="m"/>보다 큰 sample과 작은 sample을 나누면 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="\tau\, \mathbb{E}\big[(X - m)_+\big] = (1 - \tau)\, \mathbb{E}\big[(m - X)_+\big]"/>
+            <Terms items={[
+                ["m", t("the τ-expectile of X", "X의 τ-expectile")],
+                ["X", t("value of a logged action, random because the action is drawn from the behaviour policy", "기록된 행동의 value. 행동을 behaviour policy로 뽑으므로 확률변수다")],
+                ["(\\cdot)_+", t("positive part, max(·, 0)", "양수 부분. max(·, 0)")],
+                ["\\tau", t("level in (0, 1)", "0과 1 사이의 값")],
+            ]}/>
+            <T
+                en={<p>
+                    For two values, <InlineMath math="0 < m < q"/>, the condition reads{" "}
+                    <InlineMath math="\tau p (q - m) = (1 - \tau)(1 - p) m"/>, and solving for <InlineMath math="m"/> gives
+                    the formula above. Now take three logged actions with the values 0, 1 and 2 and the probabilities 0.5,
+                    0.4 and 0.1. For <InlineMath math="\tau = 0.9"/> suppose that <InlineMath math="m"/> lies between 1 and
+                    2. The condition is <InlineMath math="0.9 \cdot 0.1\,(2 - m) = 0.1\,\big(0.5\, m + 0.4\,(m - 1)\big)"/>,
+                    so <InlineMath math="0.18 - 0.09 m = 0.09 m - 0.04"/> and <InlineMath math="m = 0.22 / 0.18 = 1.222"/>,
+                    which lies in the assumed interval. Other levels:
+                </p>}
+                ko={<p>
+                    두 값이고 <InlineMath math="0 < m < q"/>이면 이 조건은 <InlineMath math="\tau p (q - m) = (1 - \tau)(1 - p) m"/>이
+                    되고, <InlineMath math="m"/>에 대해 풀면 위의 식이 나온다. 이번에는 기록된 행동 세 개의 값이 0, 1, 2이고 확률이 0.5, 0.4, 0.1이라고 하자.{" "}
+                    <InlineMath math="\tau = 0.9"/>에서 <InlineMath math="m"/>이 1과 2 사이라고 가정하면 조건은{" "}
+                    <InlineMath math="0.9 \cdot 0.1\,(2 - m) = 0.1\,\big(0.5\, m + 0.4\,(m - 1)\big)"/>이다. 즉{" "}
+                    <InlineMath math="0.18 - 0.09 m = 0.09 m - 0.04"/>이므로 <InlineMath math="m = 0.22 / 0.18 = 1.222"/>이고,
+                    가정한 구간 안에 있다. 다른 <InlineMath math="\tau"/>에서는 다음과 같다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th><InlineMath math="\tau"/></th><th>0.5</th><th>0.7</th><th>0.9</th><th>0.99</th><th>0.999</th></tr></thead>
+                    <tbody>
+                    <tr><td>Expectile</td><td>0.6</td><td>0.84</td><td>1.222</td><td>1.870</td><td>1.986</td></tr>
+                    <tr><td>Quantile</td><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<>
+                    <p>
+                        The quantile minimizes the absolute error with the same asymmetric weights. It depends only on how many
+                        samples lie on each side, and it jumps between the values. The expectile also depends on the distances
+                        and changes continuously. The table shows the effect of a rare good action. At{" "}
+                        <InlineMath math="\tau = 0.9"/> the value 2, which has probability 0.1, is still far from reached. How
+                        far it can be is bounded.
+                    </p>
+                    <p>
+                        <strong>Distance to the maximum.</strong> Let <InlineMath math="x^*"/> be the largest value, taken with
+                        probability at least <InlineMath math="p"/>, and let <InlineMath math="x_{\min}"/> be the smallest. In
+                        the condition above the left side is at least <InlineMath math="\tau p\,(x^* - m)"/>, and the right side
+                        is at most <InlineMath math="(1 - \tau)(x^* - x_{\min})"/>. Therefore
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        Quantile은 같은 비대칭 가중치로 절대 오차를 최소화하는 값이다. 양쪽에 sample이 몇 개 있는지에만 의존하고, 값들 사이를 건너뛴다. Expectile은 거리에도 의존하며
+                        연속으로 변한다. 표에는 드물게 나오는 좋은 행동의 영향도 보인다. <InlineMath math="\tau = 0.9"/>에서는 확률이 0.1인 값 2에 아직 한참 못 미친다. 이
+                        차이에는 상한이 있다.
+                    </p>
+                    <p>
+                        <strong>최댓값까지의 거리.</strong> 가장 큰 값 <InlineMath math="x^*"/>의 확률이 <InlineMath math="p"/> 이상이고 가장 작은 값이{" "}
+                        <InlineMath math="x_{\min}"/>이라고 하자. 위 조건의 좌변은 <InlineMath math="\tau p\,(x^* - m)"/> 이상이고 우변은{" "}
+                        <InlineMath math="(1 - \tau)(x^* - x_{\min})"/> 이하다. 따라서 다음이 성립한다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="0 \le x^* - m \le \frac{1 - \tau}{\tau} \cdot \frac{x^* - x_{\min}}{p}"/>
+            <Terms items={[
+                ["x^*", t("largest value of X", "X의 가장 큰 값")],
+                ["x_{\\min}", t("smallest value of X", "X의 가장 작은 값")],
+                ["p", t("probability of the largest value", "가장 큰 값의 확률")],
+                ["m", "τ-expectile"],
+                ["\\tau", t("level in (0, 1)", "0과 1 사이의 값")],
+            ]}/>
+            <T
+                en={<p>
+                    For the example with <InlineMath math="\tau = 0.99"/> the bound is{" "}
+                    <InlineMath math="0.0101 \cdot 2 / 0.1 = 0.202"/>, and the true gap is 0.130. A good action that occurs
+                    in one of a thousand logs needs a <InlineMath math="\tau"/> far closer to 1.
+                </p>}
+                ko={<p>
+                    예제에서 <InlineMath math="\tau = 0.99"/>이면 상한은 <InlineMath math="0.0101 \cdot 2 / 0.1 = 0.202"/>이고 실제 차이는
+                    0.130이다. 기록 천 개 가운데 하나에만 나오는 좋은 행동이라면 <InlineMath math="\tau"/>가 1에 훨씬 더 가까워야 한다.
+                </p>}
+            />
 
             <h2>{t("In-Sample Q-Learning and Policy Extraction", "In-sample Q-learning과 policy extraction")}</h2>
             <T
@@ -177,6 +318,116 @@ const IqlPage = () => {
                         <InlineMath math="\beta"/>를 바꿔도 value는 그대로다.</p>
                 </>}
             />
+            <h3>{t("A lucky transition", "운이 좋았던 transition")}</h3>
+            <T
+                en={<p>
+                    The separation of <InlineMath math="Q"/> and <InlineMath math="V"/> can be checked with numbers. In a
+                    state, action A ends the episode with reward 1 in 10% of the cases and with 0 otherwise, and action B
+                    always gives 0.3. The true values are 0.1 and 0.3. A single network that applies the expectile with{" "}
+                    <InlineMath math="\tau = 0.9"/> to the observed rewards would assign to A the value{" "}
+                    <InlineMath math="0.9 \cdot 0.1 / (0.9 \cdot 0.1 + 0.1 \cdot 0.9) = 0.5"/> and prefer it to B. In IQL
+                    the squared loss for <InlineMath math="Q"/> first gives 0.1 and 0.3. The expectile is then taken over
+                    actions only, and its limit is 0.3.
+                </p>}
+                ko={<p>
+                    <InlineMath math="Q"/>와 <InlineMath math="V"/>를 나눈 효과는 숫자로 확인할 수 있다. 한 상태에서 행동 A는 10%의 확률로 보상 1을, 나머지는
+                    0을 주고 episode를 끝낸다. 행동 B는 언제나 0.3을 준다. 참값은 0.1과 0.3이다. 신경망 하나로 관측한 보상에 <InlineMath math="\tau = 0.9"/>인
+                    expectile을 바로 적용하면 A의 값은 <InlineMath math="0.9 \cdot 0.1 / (0.9 \cdot 0.1 + 0.1 \cdot 0.9) = 0.5"/>가 되어
+                    B보다 좋아 보인다. IQL에서는 <InlineMath math="Q"/>의 제곱 손실이 먼저 0.1과 0.3을 구한다. Expectile은 행동에 대해서만 적용되고, 그 극한은
+                    0.3이다.
+                </p>}
+            />
+            <h3>{t("Derivation of the policy weights", "정책 가중치의 유도")}</h3>
+            <T
+                en={<p>
+                    Fix a state. The policy extraction problem is to maximize the expected advantage under a bound on the
+                    divergence from the behaviour policy:
+                </p>}
+                ko={<p>
+                    상태 하나를 고정하자. Policy extraction은 behaviour policy에서 벗어나는 정도를 제한하고 advantage의 기댓값을 최대로 만드는 문제다.
+                </p>}
+            />
+            <BlockMath math="\max_{\pi}\; \sum_a \pi(a)\, A(a) \quad \text{subject to} \quad \sum_a \pi(a) \log \frac{\pi(a)}{\pi_\beta(a)} \le \epsilon, \quad \sum_a \pi(a) = 1"/>
+            <Terms items={[
+                ["\\pi(a)", t("probability sought for action a in this state", "이 상태에서 구하려는 행동 a의 확률")],
+                ["A(a)", "advantage Q(s, a) − V(s)"],
+                ["\\pi_\\beta(a)", t("probability under the behaviour policy", "behaviour policy의 확률")],
+                ["\\epsilon", t("allowed KL divergence", "허용하는 KL divergence")],
+            ]}/>
+            <T
+                en={<p>
+                    Give the divergence the Lagrange multiplier <InlineMath math="1/\beta"/> and the normalization the
+                    multiplier <InlineMath math="\nu"/>. The Lagrangian is{" "}
+                    <InlineMath math="\sum_a \pi A - \tfrac{1}{\beta}\big(\sum_a \pi \log \tfrac{\pi}{\pi_\beta} - \epsilon\big) - \nu\,(\sum_a \pi - 1)"/>.
+                    It is concave in <InlineMath math="\pi"/>, so a stationary point is the maximum. The derivative with
+                    respect to <InlineMath math="\pi(a)"/> is
+                </p>}
+                ko={<p>
+                    Divergence 제약에 Lagrange multiplier <InlineMath math="1/\beta"/>를, 합이 1이라는 제약에 <InlineMath math="\nu"/>를
+                    준다. Lagrangian은{" "}
+                    <InlineMath math="\sum_a \pi A - \tfrac{1}{\beta}\big(\sum_a \pi \log \tfrac{\pi}{\pi_\beta} - \epsilon\big) - \nu\,(\sum_a \pi - 1)"/>이다.{" "}
+                    <InlineMath math="\pi"/>에 대해 concave이므로 미분이 0인 점이 최댓값이다. <InlineMath math="\pi(a)"/>로 미분해 0으로 두면 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="A(a) - \frac{1}{\beta}\Big(\log \frac{\pi(a)}{\pi_\beta(a)} + 1\Big) - \nu = 0 \quad \Longrightarrow \quad \pi^*(a) = \frac{\pi_\beta(a)\, e^{\beta A(a)}}{Z}"/>
+            <Terms items={[
+                ["\\pi^*", t("solution of the constrained problem", "제약이 있는 문제의 해")],
+                ["\\beta", t("inverse of the multiplier of the KL constraint", "KL 제약의 multiplier의 역수")],
+                ["\\nu", t("multiplier of the normalization", "합이 1이라는 제약의 multiplier")],
+                ["Z", t("constant that makes the probabilities sum to 1; it absorbs ν", "확률의 합을 1로 만드는 상수. ν가 여기에 들어간다")],
+                ["A(a), \\pi_\\beta(a)", t("advantage and behaviour probability", "advantage와 behaviour policy의 확률")],
+            ]}/>
+            <T
+                en={<p>
+                    An action with <InlineMath math="\pi_\beta(a) = 0"/> keeps probability 0. The behaviour policy is not
+                    known as a function, only through samples. Project <InlineMath math="\pi^*"/> onto the network by
+                    minimizing <InlineMath math="D_{\mathrm{KL}}(\pi^* \,\Vert\, \pi_\phi)"/>. Only the cross term depends
+                    on <InlineMath math="\phi"/>, and the sum over <InlineMath math="\pi^*"/> can be written as an
+                    expectation over logged actions:
+                </p>}
+                ko={<p>
+                    <InlineMath math="\pi_\beta(a) = 0"/>인 행동의 확률은 그대로 0이다. Behaviour policy는 함수로 알지 못하고 sample로만 안다.{" "}
+                    <InlineMath math="D_{\mathrm{KL}}(\pi^* \,\Vert\, \pi_\phi)"/>를 최소화해 <InlineMath math="\pi^*"/>를 신경망에
+                    projection한다. <InlineMath math="\phi"/>에 의존하는 것은 cross entropy 항뿐이고, <InlineMath math="\pi^*"/>에 대한 합은
+                    기록된 행동에 대한 기댓값으로 쓸 수 있다.
+                </p>}
+            />
+            <BlockMath math="-\sum_a \pi^*(a) \log \pi_\phi(a) = -\frac{1}{Z}\, \mathbb{E}_{a \sim \pi_\beta}\big[ e^{\beta A(a)} \log \pi_\phi(a) \big]"/>
+            <Terms items={[
+                ["\\pi_\\phi", t("policy network", "정책 신경망")],
+                ["\\pi^*", t("solution of the constrained problem", "제약이 있는 문제의 해")],
+                ["Z", t("normalization of this state", "이 상태의 정규화 상수")],
+                ["e^{\\beta A(a)}", t("weight of a logged action", "기록된 행동의 가중치")],
+                ["\\mathbb{E}_{a \\sim \\pi_\\beta}", t("average over logged actions", "기록된 행동에 대한 평균")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        The loss <InlineMath math="L_\pi"/> omits <InlineMath math="1/Z(s)"/>. In each state the minimizer is
+                        unchanged, because <InlineMath math="Z"/> does not depend on the action. The relative importance of the
+                        states does change, which matters when the network cannot fit all of them.
+                    </p>
+                    <p>
+                        In the example with the values 0, 1, 2 and <InlineMath math="V = 1.222"/>, the advantages are −1.222,
+                        −0.222 and 0.778. For <InlineMath math="\beta = 3"/> the weights are 0.026, 0.513 and 10.3. Multiplied
+                        by the probabilities 0.5, 0.4, 0.1 and normalized, they give the policy 0.010, 0.164, 0.825 with mean
+                        value 1.82, against 0.6 for the behaviour policy. For <InlineMath math="\beta = 1"/> the policy is
+                        0.215, 0.467, 0.318 with mean 1.10.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        손실 <InlineMath math="L_\pi"/>에는 <InlineMath math="1/Z(s)"/>가 빠져 있다. <InlineMath math="Z"/>는 행동과 무관하므로
+                        상태마다 구한 최적해는 같다. 다만 상태들 사이의 상대적인 비중은 달라지고, 신경망이 모든 상태에 맞출 수 없을 때는 이 차이가 결과에 영향을 준다.
+                    </p>
+                    <p>
+                        값이 0, 1, 2이고 <InlineMath math="V = 1.222"/>인 예제에서 advantage는 −1.222, −0.222, 0.778이다.{" "}
+                        <InlineMath math="\beta = 3"/>이면 가중치는 0.026, 0.513, 10.3이다. 확률 0.5, 0.4, 0.1을 곱해 정규화하면 정책은 0.010, 0.164,
+                        0.825가 되고 value의 평균은 1.82다. Behaviour policy의 평균은 0.6이다. <InlineMath math="\beta = 1"/>이면 정책은 0.215,
+                        0.467, 0.318이고 평균은 1.10이다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
@@ -202,6 +453,47 @@ const IqlPage = () => {
                     <li><strong>비용</strong>은 스텝마다 작은 회귀 세 번이다. 정책은 value에 영향을 주지 않으므로 나중에 따로 학습해도
                         된다.</li>
                 </ul>}
+            />
+            <h3>{t("Choosing τ and β", "τ와 β의 선택")}</h3>
+            <T
+                en={<>
+                    <p>
+                        Both parameters trade improvement against reliability. The expectile <InlineMath math="\tau"/> decides
+                        how far the values move away from those of <InlineMath math="\pi_\beta"/>, and{" "}
+                        <InlineMath math="\beta"/> how strongly the policy follows them. Kostrikov et al. use{" "}
+                        <InlineMath math="\tau = 0.7"/>, <InlineMath math="\beta = 3"/> for the locomotion data sets of D4RL and{" "}
+                        <InlineMath math="\tau = 0.9"/>, <InlineMath math="\beta = 10"/> for the AntMaze tasks, where success
+                        requires stitching. Near-optimal data need little improvement, and a moderate <InlineMath math="\tau"/>{" "}
+                        is then enough.
+                    </p>
+                    <p>
+                        The scale of the rewards belongs to the choice of <InlineMath math="\beta"/>, since only the product{" "}
+                        <InlineMath math="\beta A"/> matters. The cap of 100 becomes active when{" "}
+                        <InlineMath math="A > \ln(100)/\beta"/>, that is 1.54 for <InlineMath math="\beta = 3"/> and 0.46 for{" "}
+                        <InlineMath math="\beta = 10"/>. If many samples reach the cap, their weights are equal and the policy
+                        no longer distinguishes good from very good actions. The authors divide the locomotion rewards by the
+                        difference between the best and the worst return in the data set. The values of an offline run should be
+                        compared with the best return that the data can contain. A larger value of the start state, as in the
+                        demo at <InlineMath math="\tau = 0.99"/>, is a sign of extrapolation by the network.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        두 파라미터 모두 개선의 폭과 안정성 사이의 선택이다. <InlineMath math="\tau"/>는 value가 <InlineMath math="\pi_\beta"/>의 value에서
+                        얼마나 멀어질지를 정하고, <InlineMath math="\beta"/>는 정책이 그 value를 얼마나 강하게 따를지를 정한다. Kostrikov et al.은 D4RL의
+                        locomotion 데이터에 <InlineMath math="\tau = 0.7"/>, <InlineMath math="\beta = 3"/>을 쓰고, stitching을 해야 성공하는
+                        AntMaze에는 <InlineMath math="\tau = 0.9"/>, <InlineMath math="\beta = 10"/>을 쓴다. 최적에 가까운 데이터는 개선할 여지가
+                        적으므로 <InlineMath math="\tau"/>가 크지 않아도 된다.
+                    </p>
+                    <p>
+                        결과에 영향을 주는 것은 곱 <InlineMath math="\beta A"/>이므로 <InlineMath math="\beta"/>를 고를 때는 보상의 크기도 함께 봐야 한다. 상한
+                        100은 <InlineMath math="A > \ln(100)/\beta"/>일 때, 즉 <InlineMath math="\beta = 3"/>이면 1.54,{" "}
+                        <InlineMath math="\beta = 10"/>이면 0.46을 넘을 때 작동한다. 많은 sample이 상한에 걸리면 가중치가 모두 같아져서 정책이 좋은 행동과 아주 좋은 행동을
+                        구별하지 못한다. 저자들은 locomotion의 보상을 데이터 안의 최고 return과 최저 return의 차이로 나눈다. Offline으로 배운 value는 데이터로 얻을 수 있는 최대
+                        return과 비교해 봐야 한다. 데모에서 <InlineMath math="\tau = 0.99"/>일 때처럼 출발 상태의 value가 그보다 크면 신경망이 extrapolation을
+                        하고 있다는 표시다.
+                    </p>
+                </>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
@@ -304,6 +596,87 @@ const IqlPage = () => {
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
+                />
+            </Proof>
+
+            <Proof title={t("Limit of the values for τ → 1", "τ → 1에서 value의 극한")}>
+                <T
+                    en={<>
+                        <p>
+                            Consider finitely many states and actions, exact expectations and <InlineMath math="\gamma < 1"/>.
+                            Let <InlineMath math="\bar p"/> be the smallest nonzero probability of a logged action and{" "}
+                            <InlineMath math="\rho"/> a bound on the range of the action values within a state.
+                        </p>
+                        <p>
+                            <strong>Step 1.</strong> Define <InlineMath math="(\mathcal{T}_\tau V)(s)"/> as the{" "}
+                            <InlineMath math="\tau"/>-expectile, over <InlineMath math="a \sim \pi_\beta(\cdot \mid s)"/>, of{" "}
+                            <InlineMath math="\mathbb{E}[r + \gamma V(s')]"/>. An expectile does not decrease when all values
+                            increase, and it increases by <InlineMath math="c"/> when <InlineMath math="c"/> is added to all of
+                            them. Hence changing the values by at most <InlineMath math="\Delta"/> changes the expectile by at
+                            most <InlineMath math="\Delta"/>, and <InlineMath math="\mathcal{T}_\tau"/> is a contraction with
+                            factor <InlineMath math="\gamma"/>. It has a unique fixed point <InlineMath math="V_\tau"/>, the
+                            solution of the two losses of IQL.
+                        </p>
+                        <p>
+                            <strong>Step 2.</strong> Let <InlineMath math="\mathcal{T}_1"/> take the maximum over logged actions
+                            instead. Its fixed point is{" "}
+                            <InlineMath math="V^*_D(s) = \max_{a : \pi_\beta(a \mid s) > 0} Q^*_D(s, a)"/>. By the bound on the
+                            distance to the maximum,{" "}
+                            <InlineMath math="\lVert \mathcal{T}_\tau V^*_D - \mathcal{T}_1 V^*_D \rVert_\infty \le \tfrac{1-\tau}{\tau} \cdot \tfrac{\rho}{\bar p}"/>.
+                        </p>
+                        <p>
+                            <strong>Step 3.</strong> Insert <InlineMath math="\mathcal{T}_\tau V^*_D"/> between the two fixed
+                            points:
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            상태와 행동이 유한하고 기댓값이 정확하며 <InlineMath math="\gamma < 1"/>이라고 하자. <InlineMath math="\bar p"/>는 기록된 행동의
+                            확률 가운데 가장 작은 값이고, <InlineMath math="\rho"/>는 한 상태 안에서 action value가 퍼진 범위의 상한이다.
+                        </p>
+                        <p>
+                            <strong>1단계.</strong> <InlineMath math="a \sim \pi_\beta(\cdot \mid s)"/>에 대한{" "}
+                            <InlineMath math="\mathbb{E}[r + \gamma V(s')]"/>의 <InlineMath math="\tau"/>-expectile을{" "}
+                            <InlineMath math="(\mathcal{T}_\tau V)(s)"/>라고 정의한다. 모든 값이 커지면 expectile은 줄지 않고, 모든 값에{" "}
+                            <InlineMath math="c"/>를 더하면 expectile도 <InlineMath math="c"/>만큼 커진다. 따라서 값들이{" "}
+                            <InlineMath math="\Delta"/> 이하로 변하면 expectile의 변화도 <InlineMath math="\Delta"/> 이하이고,{" "}
+                            <InlineMath math="\mathcal{T}_\tau"/>는 비율이 <InlineMath math="\gamma"/>인 contraction이다. 하나뿐인 fixed
+                            point <InlineMath math="V_\tau"/>가 IQL의 두 손실을 푼 해다.
+                        </p>
+                        <p>
+                            <strong>2단계.</strong> 기록된 행동에 대한 최댓값을 쓰는 operator를 <InlineMath math="\mathcal{T}_1"/>이라고 하자. 그 fixed
+                            point는 <InlineMath math="V^*_D(s) = \max_{a : \pi_\beta(a \mid s) > 0} Q^*_D(s, a)"/>다. 최댓값까지의 거리에
+                            대한 상한에 따라{" "}
+                            <InlineMath math="\lVert \mathcal{T}_\tau V^*_D - \mathcal{T}_1 V^*_D \rVert_\infty \le \tfrac{1-\tau}{\tau} \cdot \tfrac{\rho}{\bar p}"/>다.
+                        </p>
+                        <p>
+                            <strong>3단계.</strong> 두 fixed point 사이에 <InlineMath math="\mathcal{T}_\tau V^*_D"/>를 넣는다.
+                        </p>
+                    </>}
+                />
+                <BlockMath math="\begin{gathered} \lVert V_\tau - V^*_D \rVert_\infty \le \lVert \mathcal{T}_\tau V_\tau - \mathcal{T}_\tau V^*_D \rVert_\infty + \lVert \mathcal{T}_\tau V^*_D - \mathcal{T}_1 V^*_D \rVert_\infty \\[4pt] \le \gamma \lVert V_\tau - V^*_D \rVert_\infty + \frac{1-\tau}{\tau} \cdot \frac{\rho}{\bar p} \end{gathered}"/>
+                <Terms items={[
+                    ["V_\\tau", t("fixed point for the level τ", "τ에 대한 fixed point")],
+                    ["V^*_D", t("optimal value with logged actions", "기록된 행동만 쓸 때의 optimal value")],
+                    ["\\mathcal{T}_\\tau, \\mathcal{T}_1", t("operators with the expectile and with the maximum", "expectile을 쓰는 operator와 최댓값을 쓰는 operator")],
+                    ["\\rho", t("largest range of the action values in one state", "한 상태 안에서 action value가 퍼진 최대 범위")],
+                    ["\\bar p", t("smallest nonzero probability of an action", "0이 아닌 행동 확률의 최솟값")],
+                    ["\\gamma", "discount factor"],
+                ]}/>
+                <T
+                    en={<p>
+                        Solving for the norm gives{" "}
+                        <InlineMath math="\lVert V_\tau - V^*_D \rVert_\infty \le \frac{1 - \tau}{\tau} \cdot \frac{\rho}{\bar p\,(1 - \gamma)}"/>,
+                        which tends to 0 as <InlineMath math="\tau \to 1"/>. The limit itself is Theorem 3 of Kostrikov et
+                        al. The argument uses exact expectations. With function approximation the contraction in Step 1 is
+                        lost, and the statement no longer follows. <InlineMath math="\blacksquare"/>
+                    </p>}
+                    ko={<p>
+                        Norm에 대해 풀면{" "}
+                        <InlineMath math="\lVert V_\tau - V^*_D \rVert_\infty \le \frac{1 - \tau}{\tau} \cdot \frac{\rho}{\bar p\,(1 - \gamma)}"/>이고,{" "}
+                        <InlineMath math="\tau \to 1"/>이면 0으로 간다. 극한에 대한 결과는 Kostrikov et al.의 정리 3이다. 이 논증에는 정확한 기댓값이 필요하다.
+                        Function approximation을 쓰면 1단계의 contraction이 깨지므로 같은 결론을 내릴 수 없다. <InlineMath math="\blacksquare"/>
+                    </p>}
                 />
             </Proof>
 

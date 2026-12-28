@@ -152,6 +152,57 @@ const Td3Page = () => {
                     </>}
                 />
             </Proof>
+            <h3>{t("An example with one action dimension", "행동이 한 차원인 예제")}</h3>
+            <T
+                en={<p>
+                    The size of the bias can be computed. In a state let the true value be{" "}
+                    <InlineMath math="Q^\pi(a) = -a^2"/>, with the best action 0. The critic has a random error in its
+                    slope, <InlineMath math="Q_w(a) = -a^2 + g\,a"/> with{" "}
+                    <InlineMath math="g \sim \mathcal{N}(0, \sigma_g^2)"/>. For every fixed action the critic is unbiased.
+                    The actor maximizes the critic. Setting <InlineMath math="-2a + g = 0"/> gives{" "}
+                    <InlineMath math="a = g/2"/>, and at this action
+                </p>}
+                ko={<p>
+                    편향의 크기는 계산할 수 있다. 어떤 상태에서 참값이 <InlineMath math="Q^\pi(a) = -a^2"/>이고 가장 좋은 행동이 0이라고 하자. Critic은 기울기에 무작위
+                    오차가 있어서 <InlineMath math="Q_w(a) = -a^2 + g\,a"/>이고{" "}
+                    <InlineMath math="g \sim \mathcal{N}(0, \sigma_g^2)"/>다. 행동을 하나 고정하면 critic은 unbiased다. Actor는 critic을
+                    최대로 만든다. <InlineMath math="-2a + g = 0"/>에서 <InlineMath math="a = g/2"/>이고, 이 행동에서 다음이 성립한다.
+                </p>}
+            />
+            <BlockMath math="\mathbb{E}\big[Q_w(\tfrac g2)\big] = \mathbb{E}\Big[{-\frac{g^2}{4}} + \frac{g^2}{2}\Big] = \frac{\sigma_g^2}{4}, \qquad \mathbb{E}\big[Q^\pi(\tfrac g2)\big] = -\frac{\sigma_g^2}{4}"/>
+            <Terms items={[
+                ["Q_w", t("learned critic", "학습한 critic")],
+                ["Q^\\pi", t("true value", "참값")],
+                ["g/2", t("action that the actor chooses for this critic", "이 critic에서 actor가 고르는 행동")],
+                ["\\sigma_g^2", t("variance of the error in the slope", "기울기 오차의 분산")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        The critic promises <InlineMath math="+\sigma_g^2/4"/>, the action really yields{" "}
+                        <InlineMath math="-\sigma_g^2/4"/>, and the best possible value is 0. The bias is{" "}
+                        <InlineMath math="\sigma_g^2/2"/>. An unbiased critic became a biased one through the choice of the
+                        action alone.
+                    </p>
+                    <p>
+                        Bootstrapping multiplies the effect. If every backup adds a bias <InlineMath math="b_0"/> and passes on
+                        what it receives with the factor <InlineMath math="\gamma"/>, the total tends to{" "}
+                        <InlineMath math="b_0 / (1 - \gamma)"/>, which is <InlineMath math="50\, b_0"/> for the discount factor
+                        0.98 of the demo and <InlineMath math="100\, b_0"/> for 0.99.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        Critic은 <InlineMath math="+\sigma_g^2/4"/>를 예측하지만 실제로 얻는 값은 <InlineMath math="-\sigma_g^2/4"/>이고, 얻을 수
+                        있는 최대는 0이다. 편향은 <InlineMath math="\sigma_g^2/2"/>다. 행동을 고르는 과정만으로 unbiased critic에 편향이 생겼다.
+                    </p>
+                    <p>
+                        Bootstrap은 이 효과를 키운다. Backup마다 편향 <InlineMath math="b_0"/>가 더해지고 앞에서 받은 편향이{" "}
+                        <InlineMath math="\gamma"/>배로 전달되면 합은 <InlineMath math="b_0 / (1 - \gamma)"/>에 가까워진다. 데모의 discount
+                        factor 0.98에서는 <InlineMath math="50\, b_0"/>이고 0.99에서는 <InlineMath math="100\, b_0"/>다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Clipped Double Q-Learning", "Clipped double Q-learning")}</h2>
             <T
@@ -245,6 +296,63 @@ const Td3Page = () => {
                     </>}
                 />
             </Proof>
+            <T
+                en={<p>
+                    <strong>The example with two critics.</strong> Give the second critic an independent slope error{" "}
+                    <InlineMath math="g_2"/> and keep the actor on the first, <InlineMath math="a = g_1/2"/>. The target
+                    uses <InlineMath math="-\tfrac{g_1^2}{4} + \tfrac12 \min(g_1^2,\, g_1 g_2)"/>. Its mean follows from the
+                    same identity for the minimum, with{" "}
+                    <InlineMath math="\mathbb{E}\big[|g_1|\,|g_1 - g_2|\big] = \sigma_g^2 \big(\tfrac{2}{\pi} + \tfrac12\big)"/>:
+                </p>}
+                ko={<p>
+                    <strong>Critic이 두 개일 때의 예제.</strong> 두 번째 critic의 기울기 오차 <InlineMath math="g_2"/>는 독립이고, actor는 첫 번째
+                    critic을 따라 <InlineMath math="a = g_1/2"/>를 고른다고 하자. Target에 쓰이는 값은{" "}
+                    <InlineMath math="-\tfrac{g_1^2}{4} + \tfrac12 \min(g_1^2,\, g_1 g_2)"/>다. 앞의 min 항등식과{" "}
+                    <InlineMath math="\mathbb{E}\big[|g_1|\,|g_1 - g_2|\big] = \sigma_g^2 \big(\tfrac{2}{\pi} + \tfrac12\big)"/>를
+                    쓰면 평균이 나온다.
+                </p>}
+            />
+            <BlockMath math="\mathbb{E}\Big[{-\frac{g_1^2}{4}} + \tfrac12 \min(g_1^2,\, g_1 g_2)\Big] = -\frac{\sigma_g^2}{4} + \frac{\sigma_g^2}{2}\Big(\frac14 - \frac1\pi\Big) \approx -0.284\, \sigma_g^2"/>
+            <Terms items={[
+                ["g_1, g_2", t("independent slope errors of the two critics", "두 critic의 독립인 기울기 오차")],
+                ["\\sigma_g^2", t("their variance", "기울기 오차의 분산")],
+                ["\\min(g_1^2, g_1 g_2)", t("comes from the smaller of the two critics at the chosen action", "고른 행동에서 두 critic 중 작은 값에 나오는 항")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        The true value of the chosen action is <InlineMath math="-0.25\, \sigma_g^2"/>. The bias has changed
+                        from <InlineMath math="+0.5\, \sigma_g^2"/> to <InlineMath math="-0.034\, \sigma_g^2"/>. A simulation
+                        with four million draws gives <InlineMath math="-0.284"/>.
+                    </p>
+                    <p>
+                        The construction of Double DQN does not suffice here. It selects with the trained network and evaluates
+                        with the target network. In an actor-critic method the policy changes slowly, and Fujimoto et al.
+                        observe that the two networks are then too similar to give independent estimates. Two critics that are
+                        trained separately differ more, although they share the replay buffer and the target.
+                    </p>
+                    <p>
+                        A remaining underestimation is less harmful than an overestimation of the same size. The actor seeks
+                        actions with high values, so an action that is rated too high is chosen and its error is passed on. An
+                        action that is rated too low is avoided.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        고른 행동의 참값은 <InlineMath math="-0.25\, \sigma_g^2"/>다. 편향이 <InlineMath math="+0.5\, \sigma_g^2"/>에서{" "}
+                        <InlineMath math="-0.034\, \sigma_g^2"/>로 바뀌었다. 난수 400만 쌍으로 시뮬레이션해도 <InlineMath math="-0.284"/>가 나온다.
+                    </p>
+                    <p>
+                        Double DQN의 방법으로는 충분하지 않다. Double DQN은 학습하는 신경망으로 행동을 고르고 target network로 평가한다. Actor-critic에서는 정책이 천천히
+                        바뀌므로 두 신경망이 너무 비슷해서 독립적인 추정값을 주지 못한다고 Fujimoto et al.은 보고한다. 따로 학습하는 두 critic은 replay buffer와 target을 함께
+                        쓰지만 서로 더 다르다.
+                    </p>
+                    <p>
+                        값을 조금 낮게 추정하는 것은 같은 크기로 높게 추정하는 것보다 덜 해롭다. Actor는 값이 높은 행동을 찾아간다. 그래서 지나치게 높게 평가된 행동은 선택되고 그 오차가 전달되지만,
+                        낮게 평가된 행동은 선택되지 않는다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Delayed Updates and Target Smoothing", "Delayed update와 target smoothing")}</h2>
             <T
@@ -292,6 +400,140 @@ const Td3Page = () => {
                     <p>
                         그러면 critic은 이웃한 행동들의 평균을 배우고, noise의 폭보다 좁은 peak는 낮아진다. 이 noise는 target에만 들어간다.
                         행동할 때 더하는 exploration noise와는 다른 것이다.
+                    </p>
+                </>}
+            />
+            <h3>{t("Why errors accumulate, and what the delay changes", "오차가 쌓이는 이유와 delay의 효과")}</h3>
+            <T
+                en={<p>
+                    With function approximation the Bellman equation is never satisfied exactly. Let{" "}
+                    <InlineMath math="\delta(s, a)"/> be the remaining error,{" "}
+                    <InlineMath math="Q_w(s, a) = r + \gamma\, \mathbb{E}[Q_w(s', a')] - \delta(s, a)"/>. Substituting the
+                    equation into itself gives
+                </p>}
+                ko={<p>
+                    Function approximation을 쓰면 Bellman equation이 정확히 성립하지 않는다. 남은 오차를 <InlineMath math="\delta(s, a)"/>라 하고{" "}
+                    <InlineMath math="Q_w(s, a) = r + \gamma\, \mathbb{E}[Q_w(s', a')] - \delta(s, a)"/>로 쓰자. 이 식을 자기 자신에
+                    되풀이해 넣으면 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="Q_w(s_t, a_t) = \mathbb{E}\Big[ \sum_{i=t}^{\infty} \gamma^{\,i-t} \big( r_i - \delta(s_i, a_i) \big) \Big]"/>
+            <Terms items={[
+                ["Q_w", t("learned critic", "학습한 critic")],
+                ["r_i", t("reward at time i", "시각 i의 보상")],
+                ["\\delta(s_i, a_i)", t("TD error that the regression leaves at time i", "회귀를 하고도 시각 i에 남는 TD error")],
+                ["\\gamma", "discount factor"],
+                ["\\mathbb{E}", t("average over the environment and the policy", "환경과 정책에 대한 평균")],
+            ]}/>
+            <T
+                en={<p>
+                    The critic estimates the return minus all future TD errors. If these are independent with variance{" "}
+                    <InlineMath math="\sigma_\delta^2"/>, their sum along a trajectory has variance{" "}
+                    <InlineMath math="\sigma_\delta^2 / (1 - \gamma^2)"/>, which is 25 times{" "}
+                    <InlineMath math="\sigma_\delta^2"/> for <InlineMath math="\gamma = 0.98"/> and 50 times for 0.99. A
+                    small residual error per update is therefore essential. The residual falls when the critic is trained
+                    for several steps on a target that does not move. This is what the delay provides: between two updates
+                    of the actor and the targets, the critic takes <InlineMath math="d_\pi"/> steps toward the same
+                    function.
+                </p>}
+                ko={<p>
+                    Critic은 return에서 앞으로 생길 TD error를 모두 뺀 값을 추정한다. 이 오차들이 독립이고 분산이 <InlineMath math="\sigma_\delta^2"/>이면
+                    trajectory를 따라 더한 합의 분산은 <InlineMath math="\sigma_\delta^2 / (1 - \gamma^2)"/>다.{" "}
+                    <InlineMath math="\gamma = 0.98"/>이면 <InlineMath math="\sigma_\delta^2"/>의 25배, 0.99이면 50배다. 그래서 갱신할 때마다
+                    남는 오차를 작게 하는 것이 중요하다. 움직이지 않는 target에 대해 critic을 여러 스텝 학습하면 이 오차가 줄어든다. Delay가 바로 그런 시간을 준다. Actor와
+                    target이 한 번 바뀌고 다음에 바뀔 때까지 critic은 같은 함수를 향해 <InlineMath math="d_\pi"/>스텝을 간다.
+                </p>}
+            />
+            <h3>{t("What smoothing does to the critic", "Smoothing이 critic에 하는 일")}</h3>
+            <T
+                en={<>
+                    <p>
+                        Averaged over the noise, the target evaluates a smoothed critic,{" "}
+                        <InlineMath math="\mathbb{E}_\epsilon[Q(s', \mu(s') + \epsilon)]"/>. Two cases show the effect. - Let
+                        the critic have a false peak <InlineMath math="h\, e^{-(a - a_0)^2 / (2 w^2)}"/> and let the actor sit
+                        on it. Averaging over normal noise with standard deviation <InlineMath math="\tilde\sigma"/> reduces the
+                        height to <InlineMath math="h\, w / \sqrt{w^2 + \tilde\sigma^2}"/>. For <InlineMath math="h = 1"/>,{" "}
+                        <InlineMath math="w = 0.05"/>, <InlineMath math="\tilde\sigma = 0.2"/> this is 0.24. A narrow peak
+                        contributes a quarter of its height to the target. - Where the value is smooth, a Taylor expansion gives{" "}
+                        <InlineMath math="\mathbb{E}[Q(a + \epsilon)] \approx Q(a) + \tfrac12 \operatorname{Var}(\epsilon)\, Q''(a)"/>.
+                        For <InlineMath math="Q = -a^2"/> and the clipped noise of the paper, with variance 0.039, the loss is
+                        0.039.
+                    </p>
+                    <p>
+                        The method assumes that similar actions have similar values. In a task where a small change of the
+                        action decides between success and failure, a true narrow peak is flattened as well, and{" "}
+                        <InlineMath math="\tilde\sigma"/> should be smaller. The noise is measured in units of the action range{" "}
+                        <InlineMath math="[-1, 1]"/>, so actions must be scaled.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        Noise에 대해 평균하면 target은 매끄럽게 만든 critic{" "}
+                        <InlineMath math="\mathbb{E}_\epsilon[Q(s', \mu(s') + \epsilon)]"/>를 계산하는 셈이다. 두 가지 경우로 효과를 볼 수 있다. -
+                        Critic에 가짜 peak <InlineMath math="h\, e^{-(a - a_0)^2 / (2 w^2)}"/>가 있고 actor가 그 꼭대기에 있다고 하자. 표준편차가{" "}
+                        <InlineMath math="\tilde\sigma"/>인 정규 noise로 평균하면 높이가{" "}
+                        <InlineMath math="h\, w / \sqrt{w^2 + \tilde\sigma^2}"/>로 줄어든다. <InlineMath math="h = 1"/>,{" "}
+                        <InlineMath math="w = 0.05"/>, <InlineMath math="\tilde\sigma = 0.2"/>이면 0.24다. 좁은 peak은 높이의 4분의 1만
+                        target에 반영된다. - Value가 완만한 곳에서는 Taylor 전개로{" "}
+                        <InlineMath math="\mathbb{E}[Q(a + \epsilon)] \approx Q(a) + \tfrac12 \operatorname{Var}(\epsilon)\, Q''(a)"/>이다.{" "}
+                        <InlineMath math="Q = -a^2"/>이고 논문처럼 자른 noise를 쓰면 분산이 0.039이므로 0.039만큼 낮아진다.
+                    </p>
+                    <p>
+                        이 방법은 비슷한 행동의 value가 비슷하다고 가정한다. 행동이 조금만 달라져도 성공과 실패가 갈리는 과제에서는 진짜로 좁은 peak도 깎이므로{" "}
+                        <InlineMath math="\tilde\sigma"/>를 줄여야 한다. Noise의 크기는 행동의 범위 <InlineMath math="[-1, 1]"/>을 기준으로 정한 것이므로
+                        행동의 크기도 맞춰 두어야 한다.
+                    </p>
+                </>}
+            />
+            <h3>{t("One target computed by hand", "손으로 계산한 target 하나")}</h3>
+            <T
+                en={<>
+                    <p>
+                        Let <InlineMath math="r = -0.5"/>, <InlineMath math="\gamma = 0.98"/>,{" "}
+                        <InlineMath math="\mu_{\theta'}(s') = 0.9"/>, and let the drawn noise be 0.62.
+                    </p>
+                    <ol>
+                        <li>
+                            Clip the noise to <InlineMath math="[-0.5, 0.5]"/>: <InlineMath math="\epsilon = 0.5"/>.
+                        </li>
+                        <li>
+                            Add it and clip to the action range: <InlineMath math="a' = \operatorname{clip}(1.4, -1, 1) = 1"/>.
+                        </li>
+                        <li>
+                            Evaluate both target critics at <InlineMath math="a'"/>, say −10.2 and −11.0. The minimum is −11.0.
+                        </li>
+                        <li>
+                            The target is <InlineMath math="y = -0.5 + 0.98 \cdot (-11.0) = -11.28"/>. DDPG would evaluate its
+                            single critic at 0.9 without noise.
+                        </li>
+                    </ol>
+                    <p>
+                        If the episode terminated at <InlineMath math="s'"/>, the target is −0.5. If it was only cut off by the
+                        time limit, it remains −11.28.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <InlineMath math="r = -0.5"/>, <InlineMath math="\gamma = 0.98"/>,{" "}
+                        <InlineMath math="\mu_{\theta'}(s') = 0.9"/>이고 뽑은 noise가 0.62라고 하자.
+                    </p>
+                    <ol>
+                        <li>
+                            Noise를 <InlineMath math="[-0.5, 0.5]"/>로 자른다. <InlineMath math="\epsilon = 0.5"/>다.
+                        </li>
+                        <li>
+                            더한 뒤 행동의 범위로 자른다. <InlineMath math="a' = \operatorname{clip}(1.4, -1, 1) = 1"/>이다.
+                        </li>
+                        <li>
+                            두 target critic을 <InlineMath math="a'"/>에서 계산한다. −10.2와 −11.0이라고 하면 작은 값은 −11.0이다.
+                        </li>
+                        <li>
+                            Target은 <InlineMath math="y = -0.5 + 0.98 \cdot (-11.0) = -11.28"/>이다. DDPG라면 critic 하나를 noise 없이
+                            0.9에서 계산했을 것이다.
+                        </li>
+                    </ol>
+                    <p>
+                        <InlineMath math="s'"/>에서 episode가 정말로 종료됐다면 target은 −0.5다. 시간 제한으로 끊겼을 뿐이라면 −11.28 그대로다.
                     </p>
                 </>}
             />
@@ -442,6 +684,11 @@ const Td3Page = () => {
                     T. P. Lillicrap et al.,{" "}
                     <a href="https://arxiv.org/abs/1509.02971" target="_blank" rel="noopener noreferrer">
                         <em>Continuous control with deep reinforcement learning</em></a>, ICLR 2016.
+                </li>
+                <li>
+                    H. van Hasselt, A. Guez, D. Silver,{" "}
+                    <a href="https://doi.org/10.1609/aaai.v30i1.10295" target="_blank" rel="noopener noreferrer">
+                        <em>Deep Reinforcement Learning with Double Q-Learning</em></a>, AAAI 2016.
                 </li>
             </ul>
         </>

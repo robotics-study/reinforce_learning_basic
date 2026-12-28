@@ -100,6 +100,29 @@ const CqlPage = () => {
                     </p>
                 </>}
             />
+            <T
+                en={<p>
+                    <strong>Size of the error.</strong> Assume that all ten actions in every state are worth 0 and that the
+                    network returns independent errors with standard deviation 0.1. The largest of ten such values has mean
+                    0.154. With <InlineMath math="\gamma = 0.97"/> each backup adds{" "}
+                    <InlineMath math="0.97 \cdot 0.154 = 0.149"/> to the target and passes on the bias it has received,{" "}
+                    <InlineMath math="b_{k+1} = 0.97\, b_k + 0.149"/>, whose limit is{" "}
+                    <InlineMath math="0.149 / 0.03 = 4.98"/>. An error of 0.1 has become a bias of 5. If the errors grow in
+                    proportion to the values, with standard deviation <InlineMath math="\kappa \lvert Q \rvert"/>, each
+                    backup multiplies the values by <InlineMath math="0.97\,(1 + 1.54\,\kappa)"/>. For{" "}
+                    <InlineMath math="\kappa > 0.02"/> the factor exceeds 1 and there is no limit at all. In online learning
+                    the overestimated action is tried and corrected, which interrupts this recursion.
+                </p>}
+                ko={<p>
+                    <strong>오차의 크기.</strong> 모든 상태에서 행동 열 개의 참값이 0이고, 신경망의 출력에는 표준편차 0.1인 독립 오차가 있다고 하자. 이런 값 열 개 가운데 최댓값의
+                    평균은 0.154다. <InlineMath math="\gamma = 0.97"/>이면 backup할 때마다 target에{" "}
+                    <InlineMath math="0.97 \cdot 0.154 = 0.149"/>가 더해지고, 앞에서 받은 편향도 함께 전달된다. 즉{" "}
+                    <InlineMath math="b_{k+1} = 0.97\, b_k + 0.149"/>이고 극한은 <InlineMath math="0.149 / 0.03 = 4.98"/>이다. 0.1의
+                    오차가 5의 편향이 된 것이다. 오차가 value에 비례해 표준편차 <InlineMath math="\kappa \lvert Q \rvert"/>로 커진다면 backup마다 value에{" "}
+                    <InlineMath math="0.97\,(1 + 1.54\,\kappa)"/>가 곱해진다. <InlineMath math="\kappa > 0.02"/>이면 이 수가 1보다 커서
+                    극한조차 없다. Online 학습에서는 지나치게 높게 평가된 행동을 직접 해 보고 고치므로 이 되풀이가 끊어진다.
+                </p>}
+            />
 
             <h2>{t("The Conservative Objective", "Conservative objective")}</h2>
             <T
@@ -178,13 +201,173 @@ const CqlPage = () => {
                 </>}
             />
 
+            <Proof title={t("Solving the inner maximum", "안쪽 최댓값의 풀이")}>
+                <T
+                    en={<p>
+                        Fix a state and write <InlineMath math="\mu_a"/> and <InlineMath math="Q_a"/>. The function{" "}
+                        <InlineMath math="\sum_a \mu_a Q_a - T \sum_a \mu_a \log \mu_a"/> is concave in{" "}
+                        <InlineMath math="\mu"/>. With the multiplier <InlineMath math="\nu"/> for{" "}
+                        <InlineMath math="\sum_a \mu_a = 1"/>, the derivative with respect to <InlineMath math="\mu_a"/> is
+                        zero when
+                    </p>}
+                    ko={<p>
+                        상태 하나를 고정하고 <InlineMath math="\mu_a"/>, <InlineMath math="Q_a"/>로 쓴다. 함수{" "}
+                        <InlineMath math="\sum_a \mu_a Q_a - T \sum_a \mu_a \log \mu_a"/>는 <InlineMath math="\mu"/>에 대해
+                        concave다. <InlineMath math="\sum_a \mu_a = 1"/>에 multiplier <InlineMath math="\nu"/>를 주면{" "}
+                        <InlineMath math="\mu_a"/>에 대한 미분이 0이 되는 조건은 다음과 같다.
+                    </p>}
+                />
+                <BlockMath math="Q_a - T (\log \mu_a + 1) - \nu = 0 \quad \Longrightarrow \quad \mu_a = \frac{e^{Q_a / T}}{\sum_b e^{Q_b / T}}"/>
+                <Terms items={[
+                    ["\\mu_a", t("probability sought for action a", "구하려는 행동 a의 확률")],
+                    ["Q_a", t("Q-value of action a in this state", "이 상태에서 행동 a의 Q-value")],
+                    ["T", "temperature"],
+                    ["\\nu", t("multiplier of the constraint that the probabilities sum to 1; the normalization determines it", "확률의 합이 1이라는 제약의 multiplier. 정규화로 정해진다")],
+                ]}/>
+                <T
+                    en={<p>
+                        Hence <InlineMath math="\log \mu_a = Q_a / T - \log \sum_b e^{Q_b/T}"/>. Insert this into the
+                        objective. The terms <InlineMath math="\sum_a \mu_a Q_a"/> cancel, and{" "}
+                        <InlineMath math="T \log \sum_b e^{Q_b/T}"/> remains. <InlineMath math="\blacksquare"/>
+                    </p>}
+                    ko={<p>
+                        따라서 <InlineMath math="\log \mu_a = Q_a / T - \log \sum_b e^{Q_b/T}"/>다. 이것을 원래 식에 넣으면{" "}
+                        <InlineMath math="\sum_a \mu_a Q_a"/>가 지워지고 <InlineMath math="T \log \sum_b e^{Q_b/T}"/>만 남는다.{" "}
+                        <InlineMath math="\blacksquare"/>
+                    </p>}
+                />
+            </Proof>
+
+            <T
+                en={<p>
+                    The log-sum-exp lies between <InlineMath math="\max_a Q_a"/> and{" "}
+                    <InlineMath math="\max_a Q_a + T \ln |\mathcal{A}|"/>. Its derivative with respect to{" "}
+                    <InlineMath math="Q_a"/> is <InlineMath math="\mu_a"/>, so the regularizer has the gradient
+                </p>}
+                ko={<p>
+                    Log-sum-exp는 <InlineMath math="\max_a Q_a"/>와 <InlineMath math="\max_a Q_a + T \ln |\mathcal{A}|"/> 사이에
+                    있다. <InlineMath math="Q_a"/>로 미분하면 <InlineMath math="\mu_a"/>이므로 regularizer의 기울기는 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="\frac{\partial}{\partial Q(s, b)} \Big[ T \log \sum_c e^{Q(s,c)/T} - Q(s, a) \Big] = \pi(b \mid s) - \mathbb{1}[b = a]"/>
+            <Terms items={[
+                ["a", t("logged action", "기록된 행동")],
+                ["b, c", t("any action", "임의의 행동")],
+                ["\\pi(b \\mid s)", t("probability of b under softmax(Q/T)", "softmax(Q/T)에서 b의 확률")],
+                ["\\mathbb{1}[b = a]", t("1 for the logged action, otherwise 0", "기록된 행동이면 1, 아니면 0")],
+                ["T", "temperature"],
+            ]}/>
+            <T
+                en={<p>
+                    For <InlineMath math="Q = (1, 2, 0)"/>, <InlineMath math="T = 1"/> and the first action logged, the
+                    policy is <InlineMath math="(0.245, 0.665, 0.090)"/>, the regularizer is{" "}
+                    <InlineMath math="2.408 - 1 = 1.408"/>, and its gradient is <InlineMath math="(-0.755, 0.665, 0.090)"/>.
+                    Gradient descent raises the logged action and lowers the others, most strongly the one with the largest
+                    value. The components sum to 0. The regularizer therefore shifts value between the actions of a state
+                    and does not change their sum.
+                </p>}
+                ko={<p>
+                    <InlineMath math="Q = (1, 2, 0)"/>, <InlineMath math="T = 1"/>이고 첫 번째 행동이 기록돼 있다고 하자. 정책은{" "}
+                    <InlineMath math="(0.245, 0.665, 0.090)"/>, regularizer는 <InlineMath math="2.408 - 1 = 1.408"/>, 기울기는{" "}
+                    <InlineMath math="(-0.755, 0.665, 0.090)"/>이다. Gradient descent는 기록된 행동의 값을 올리고 나머지를 내리며, 값이 가장 큰 행동을 가장
+                    많이 내린다. 기울기의 성분을 모두 더하면 0이다. 곧 regularizer는 한 상태의 행동들 사이에서 값을 옮길 뿐이고 합은 바꾸지 않는다.
+                </p>}
+            />
+
+            <h2>{t("Values in a Single State", "상태 하나에서 본 value")}</h2>
+            <T
+                en={<p>
+                    The effect on the values can be computed exactly for one state with two actions. The logs contain them
+                    with frequencies <InlineMath math="\pi_\beta = (0.8, 0.2)"/>, and the policy to be evaluated prefers the
+                    rare one, <InlineMath math="\pi = (0.2, 0.8)"/>. Both actions end the episode, with mean rewards 0.6 and
+                    0.4. Take <InlineMath math="\mu = \pi"/> and <InlineMath math="\alpha = 0.1"/>. Setting the derivative
+                    of the objective to zero for each action gives
+                </p>}
+                ko={<p>
+                    Value가 어떻게 달라지는지는 행동이 두 개인 상태 하나에서 정확히 계산할 수 있다. 기록에는 두 행동이 <InlineMath math="\pi_\beta = (0.8, 0.2)"/>의
+                    비율로 들어 있고, 평가할 정책은 드문 행동을 더 자주 고르는 <InlineMath math="\pi = (0.2, 0.8)"/>이다. 두 행동 모두 episode를 끝내고 평균 보상은
+                    0.6과 0.4다. <InlineMath math="\mu = \pi"/>, <InlineMath math="\alpha = 0.1"/>로 두자. 행동마다 objective의 미분을
+                    0으로 두면 다음 식이 나온다.
+                </p>}
+            />
+            <BlockMath math="\alpha\,(\pi(a) - \pi_\beta(a)) + \pi_\beta(a)\,(\hat Q(a) - y(a)) = 0 \quad \Longrightarrow \quad \hat Q(a) = y(a) - \alpha \Big( \frac{\pi(a)}{\pi_\beta(a)} - 1 \Big)"/>
+            <Terms items={[
+                ["\\hat Q(a)", t("value learned by CQL", "CQL이 배운 값")],
+                ["y(a)", t("target, here the mean reward", "target. 여기서는 평균 보상이다")],
+                ["\\pi, \\pi_\\beta", t("policy that is evaluated, and behaviour policy", "평가할 정책과 behaviour policy")],
+                ["\\alpha", t("weight of the conservative term", "conservative 항의 비중")],
+            ]}/>
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Quantity", "값")}</th><th>{t("Frequent action", "자주 기록된 행동")}</th><th>{t("Rare action", "드물게 기록된 행동")}</th><th><T en={<>Average under <InlineMath math="\pi"/></>} ko={<><InlineMath math="\pi"/>에 대한 평균</>}/></th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td><InlineMath math="\pi / \pi_\beta - 1"/></td>
+                        <td>−0.75</td>
+                        <td>3</td>
+                        <td><InlineMath math="D = 0.2 \cdot (-0.75) + 0.8 \cdot 3 = 2.25"/></td>
+                    </tr>
+                    <tr>
+                        <td><T en={<>True value <InlineMath math="y"/></>} ko={<>참값 <InlineMath math="y"/></>}/></td>
+                        <td>0.6</td>
+                        <td>0.4</td>
+                        <td>0.44</td>
+                    </tr>
+                    <tr>
+                        <td><T en={<><InlineMath math="\hat Q"/> with both terms</>} ko={<>두 항을 모두 쓴 <InlineMath math="\hat Q"/></>}/></td>
+                        <td>0.675</td>
+                        <td>0.1</td>
+                        <td><InlineMath math="0.215 = 0.44 - 0.1 \cdot 2.25"/></td>
+                    </tr>
+                    <tr>
+                        <td><T en={<><InlineMath math="\hat Q"/> without <InlineMath math="-\hat\pi_\beta Q"/></>} ko={<><InlineMath math="-\hat\pi_\beta Q"/> 없이 구한 <InlineMath math="\hat Q"/></>}/></td>
+                        <td>0.575</td>
+                        <td>0</td>
+                        <td>0.115</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<>
+                    <p>
+                        The value of the policy, 0.215, lies below the true 0.44, although the frequent action is overestimated.
+                        If only the lowering term is used, <InlineMath math="\hat Q = y - \alpha\, \pi / \pi_\beta"/> is below
+                        the truth for every single action, but the value of the policy is lower than necessary. Kumar et al.
+                        prove a bound of each kind and choose the tighter one.
+                    </p>
+                    <p>
+                        The gap between logged and preferred actions widens as well. Averaged over{" "}
+                        <InlineMath math="\pi_\beta"/>, the correction <InlineMath math="\pi/\pi_\beta - 1"/> is 0, and averaged
+                        over <InlineMath math="\pi"/> it is <InlineMath math="D"/>. The difference of the two averages of{" "}
+                        <InlineMath math="\hat Q"/> therefore exceeds the true one by <InlineMath math="\alpha D"/>, here{" "}
+                        <InlineMath math="0.56 - 0.215 = 0.345"/> instead of 0.12. The paper calls this property gap-expanding.
+                        An error of the network must be larger than this margin to make an unlogged action look best.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        자주 기록된 행동은 참값보다 높게 평가되지만, 정책의 value 0.215는 참값 0.44보다 작다. 값을 내리는 항만 쓰면{" "}
+                        <InlineMath math="\hat Q = y - \alpha\, \pi / \pi_\beta"/>이므로 모든 행동이 참값보다 낮아진다. 대신 정책의 value가 필요 이상으로
+                        낮다. Kumar et al.은 두 종류의 bound를 모두 증명하고 더 tight한 쪽을 쓴다.
+                    </p>
+                    <p>
+                        기록된 행동과 정책이 고르는 행동 사이의 차이도 벌어진다. 보정 항 <InlineMath math="\pi/\pi_\beta - 1"/>을{" "}
+                        <InlineMath math="\pi_\beta"/>로 평균하면 0이고 <InlineMath math="\pi"/>로 평균하면 <InlineMath math="D"/>다. 그래서{" "}
+                        <InlineMath math="\hat Q"/>의 두 평균의 차이는 참값의 차이보다 <InlineMath math="\alpha D"/>만큼 크다. 여기서는 0.12가 아니라{" "}
+                        <InlineMath math="0.56 - 0.215 = 0.345"/>다. 논문은 이 성질을 gap-expanding이라고 부른다. 신경망의 오차가 이 여유보다 커야만 기록에 없는
+                        행동이 가장 좋아 보이게 된다.
+                    </p>
+                </>}
+            />
+
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
                     <li><strong>Lower bound on the value of the policy.</strong> For a fixed policy with{" "}
                         <InlineMath math="\mu = \pi"/>, tabular values, and data that covers its actions, the estimate satisfies{" "}
                         <InlineMath math="\hat V(s) \le V^\pi(s)"/>, provided <InlineMath math="\alpha"/> is large enough to
-                        outweigh the sampling error. The proof below does the case without sampling error. The paper extends the
+                        outweigh the sampling error. The two proofs below treat the case without sampling error and the case with it. The paper extends the
                         result to a policy that changes slowly during training. Nothing is proved for a neural network.</li>
                     <li><strong>The bound is about the average over the policy.</strong> The value of a single logged action can end
                         up too high, since the second term pushes it up. This is why the target here averages over{" "}
@@ -199,16 +382,66 @@ const CqlPage = () => {
                 ko={<ul>
                     <li><strong>정책의 value에 대한 lower bound.</strong> 정책이 고정돼 있고 <InlineMath math="\mu = \pi"/>이며, tabular이고
                         그 정책의 행동이 데이터에 들어 있다면 <InlineMath math="\hat V(s) \le V^\pi(s)"/>가 성립한다. 단{" "}
-                        <InlineMath math="\alpha"/>가 sampling error를 상쇄할 만큼 커야 한다. 아래 증명은 sampling error가 없는 경우를 다룬다.
+                        <InlineMath math="\alpha"/>가 sampling error를 상쇄할 만큼 커야 한다. 아래의 두 증명은 sampling error가 없는 경우와 있는 경우를 차례로 다룬다.
                         논문은 학습 중에 정책이 천천히 변하는 경우로도 결과를 넓혔다. 신경망에 대해서는 증명된 것이 없다.</li>
                     <li><strong>이 bound는 정책에 대한 평균에만 적용된다.</strong> 두 번째 항이 기록된 행동의 값을 올리므로, 행동 하나의
                         Q-value는 참값보다 높아질 수 있다. 그래서 여기서는 target에서 <InlineMath math="\pi"/>에 대한 평균을 쓴다. Target에
                         최댓값을 그대로 썼을 때는 예측값이 가능한 최대 return인 1을 넘어 버렸다.</li>
                     <li><strong><InlineMath math="\alpha"/>에 민감하다.</strong> 알맞은 크기는 보상의 크기와 데이터에 따라 다르다. 환경에서
                         시험해 보지 않고는 안전하게 고를 방법이 없다. Offline RL 전반의 어려움이기도 하다.</li>
-                    <li><strong>비용</strong>은 DQN과 같다. 행동이 이산이면 이미 계산한 출력으로 log-sum-exp를 구한다. 연속이면 행동을
-                        표집해 추정해야 한다.</li>
+                    <li><strong>비용</strong>은 DQN과 같다. 행동이 이산이면 이미 계산한 출력으로 log-sum-exp를 구한다. 연속이면 행동을 sample로 뽑아 추정해야 한다.</li>
                 </ul>}
+            />
+            <h3>{t("Choosing α", "α의 선택")}</h3>
+            <T
+                en={<p>
+                    For discrete actions the paper uses a fixed <InlineMath math="\alpha"/>. For continuous control it can
+                    be adjusted automatically. The regularizer gets a threshold <InlineMath math="\zeta"/>, and{" "}
+                    <InlineMath math="\alpha"/> acts as its Lagrange multiplier:
+                </p>}
+                ko={<p>
+                    논문은 이산 행동에는 고정된 <InlineMath math="\alpha"/>를 쓴다. 연속 제어에서는 자동으로 조절할 수 있다. Regularizer에 threshold{" "}
+                    <InlineMath math="\zeta"/>를 정하고 <InlineMath math="\alpha"/>를 그 Lagrange multiplier로 쓴다.
+                </p>}
+            />
+            <BlockMath math="\min_Q\; \max_{\alpha \ge 0}\; \alpha \Big( \mathbb{E}_{(s,a) \sim D}\Big[ \log \sum_b e^{Q(s,b)} - Q(s,a) \Big] - \zeta \Big) + \tfrac12\, \mathbb{E}_{D}\big[(Q(s,a) - y)^2\big]"/>
+            <Terms items={[
+                ["\\zeta", <T en={<><strong>new term</strong>: largest value of the regularizer that is tolerated</>} ko={<><strong>새로 추가된 항</strong>. 허용하는 regularizer의 최댓값</>}/>],
+                ["\\alpha", t("multiplier, updated by gradient ascent", "gradient ascent로 갱신하는 multiplier")],
+                ["Q(s, b)", t("value of any action b", "임의의 행동 b의 값")],
+                ["Q(s, a)", t("value of the logged action", "기록된 행동의 값")],
+                ["y", t("target, a constant here", "target. 여기서는 상수다")],
+                ["D", t("fixed dataset", "고정된 데이터")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        While the regularizer is above <InlineMath math="\zeta"/>, <InlineMath math="\alpha"/> grows. Below it,{" "}
+                        <InlineMath math="\alpha"/> decreases to 0. The threshold replaces one parameter by another, but it is
+                        measured in units of Q-values and is easier to transfer between tasks with similar rewards.
+                    </p>
+                    <p>
+                        Two situations are difficult. If the logs come from one narrow policy,{" "}
+                        <InlineMath math="\pi_\beta(a \mid s)"/> is nearly 0 for all other actions, the penalty dominates, and
+                        CQL behaves like behavior cloning. If the good actions are rare in the logs,{" "}
+                        <InlineMath math="\pi/\pi_\beta"/> is large for exactly these actions, and a large{" "}
+                        <InlineMath math="\alpha"/> hides them together with the errors. A useful check without an environment
+                        is the predicted value of the start states. It should not exceed the largest return that the task
+                        allows, and it should not grow steadily during training.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        Regularizer가 <InlineMath math="\zeta"/>보다 크면 <InlineMath math="\alpha"/>가 커지고, 작으면 0까지 줄어든다. 파라미터 하나를 다른
+                        파라미터로 바꾼 것이지만, <InlineMath math="\zeta"/>는 Q-value와 같은 단위의 값이라 보상의 크기가 비슷한 과제로 옮겨 쓰기가 더 쉽다.
+                    </p>
+                    <p>
+                        어려운 경우가 둘 있다. 기록이 좁은 정책 하나에서 나왔다면 다른 행동의 <InlineMath math="\pi_\beta(a \mid s)"/>가 거의 0이라서 벌점이 지배적이고,
+                        CQL은 behavior cloning처럼 움직인다. 좋은 행동이 기록에 드물게 나온다면 바로 그 행동에서 <InlineMath math="\pi/\pi_\beta"/>가 크다. 그래서{" "}
+                        <InlineMath math="\alpha"/>가 크면 오차와 함께 좋은 행동까지 가려진다. 환경 없이 확인할 수 있는 것은 출발 상태의 예측 value다. 과제에서 얻을 수 있는 최대
+                        return을 넘으면 안 되고, 학습하는 동안 계속 커져서도 안 된다.
+                    </p>
+                </>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
@@ -339,6 +572,97 @@ const CqlPage = () => {
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
+                />
+            </Proof>
+
+            <Proof title={t("The lower bound with sampling error", "Sampling error가 있을 때의 lower bound")}>
+                <T
+                    en={<p>
+                        <strong>Assumption.</strong> The backup <InlineMath math="\hat{\mathcal{B}}^\pi"/> computed from the
+                        data differs from the exact one by little where there are many samples. With probability at least{" "}
+                        <InlineMath math="1 - \delta"/>, for all <InlineMath math="(s, a)"/> in the data and all iterates{" "}
+                        <InlineMath math="Q_k"/>,
+                    </p>}
+                    ko={<p>
+                        <strong>가정.</strong> 데이터로 계산한 backup <InlineMath math="\hat{\mathcal{B}}^\pi"/>는 sample이 많은 곳에서 정확한
+                        backup과 차이가 작다. 확률 <InlineMath math="1 - \delta"/> 이상으로, 데이터에 있는 모든 <InlineMath math="(s, a)"/>와 모든
+                        반복 <InlineMath math="Q_k"/>에 대해 다음이 성립한다고 하자.
+                    </p>}
+                />
+                <BlockMath math="\big| (\hat{\mathcal{B}}^\pi Q_k)(s, a) - (\mathcal{B}^\pi Q_k)(s, a) \big| \le \frac{c}{\sqrt{n(s, a)}}"/>
+                <Terms items={[
+                    ["\\hat{\\mathcal{B}}^\\pi, \\mathcal{B}^\\pi", t("Bellman operator computed from the data, and the exact one", "데이터로 계산한 Bellman operator와 정확한 Bellman operator")],
+                    ["c", <T en={<><strong>new term</strong>: constant that grows with the largest reward, with <InlineMath math="1/(1-\gamma)"/>, and slowly with <InlineMath math="1/\delta"/></>} ko={<><strong>새로 추가된 항</strong>. 최대 보상과 <InlineMath math="1/(1-\gamma)"/>에 비례해 커지고 <InlineMath math="1/\delta"/>에 따라 천천히 커지는 상수</>}/>],
+                    ["n(s, a)", t("number of transitions with this pair", "이 쌍이 나온 transition의 수")],
+                    ["\\delta", t("probability that the bound fails", "이 bound가 틀릴 확률")],
+                ]}/>
+                <T
+                    en={<p>
+                        <strong>Step 1.</strong> Repeat the first two steps of the previous proof with{" "}
+                        <InlineMath math="\hat{\mathcal{B}}^\pi"/>. The penalty is unchanged, and the average over{" "}
+                        <InlineMath math="\pi"/> adds an error of at most{" "}
+                        <InlineMath math="e(s) = \sum_a \pi(a \mid s)\, c / \sqrt{n(s,a)}"/>:
+                    </p>}
+                    ko={<p>
+                        <strong>1단계.</strong> 앞 증명의 처음 두 단계를 <InlineMath math="\hat{\mathcal{B}}^\pi"/>로 되풀이한다. 벌점은 그대로이고,{" "}
+                        <InlineMath math="\pi"/>로 평균하면 크기가{" "}
+                        <InlineMath math="e(s) = \sum_a \pi(a \mid s)\, c / \sqrt{n(s,a)}"/> 이하인 오차가 더해진다.
+                    </p>}
+                />
+                <BlockMath math="V_{k+1}(s) \le (\mathcal{T}^\pi V_k)(s) - \alpha D(s) + e(s)"/>
+                <Terms items={[
+                    ["V_k(s)", t("value of the policy after k iterations", "k번 반복한 뒤 정책의 value")],
+                    ["\\mathcal{T}^\\pi", t("Bellman operator for state values", "state value의 Bellman operator")],
+                    ["D(s)", t("expected penalty; it is ≥ 0", "벌점의 기댓값. 0 이상이다")],
+                    ["e(s)", t("expected sampling error under the policy", "정책에 대한 sampling error의 기댓값")],
+                    ["\\alpha", t("weight of the conservative term", "conservative 항의 비중")],
+                ]}/>
+                <T
+                    en={<>
+                        <p>
+                            <strong>Step 2.</strong> <InlineMath math="\mathcal{T}^\pi"/> preserves inequalities, so iterating
+                            gives <InlineMath math="\hat V \le V^\pi - (I - \gamma P^\pi)^{-1} (\alpha D - e)"/>. The inverse is
+                            the series <InlineMath math="\sum_k (\gamma P^\pi)^k"/>, and all its entries are nonnegative.
+                        </p>
+                        <p>
+                            <strong>Step 3.</strong> The estimate is a lower bound in every state if{" "}
+                            <InlineMath math="\alpha D(s) \ge e(s)"/> for all <InlineMath math="s"/>, that is, if
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            <strong>2단계.</strong> <InlineMath math="\mathcal{T}^\pi"/>는 부등호를 보존하므로 반복하면{" "}
+                            <InlineMath math="\hat V \le V^\pi - (I - \gamma P^\pi)^{-1} (\alpha D - e)"/>가 된다. 역행렬은 급수{" "}
+                            <InlineMath math="\sum_k (\gamma P^\pi)^k"/>이고 모든 원소가 0 이상이다.
+                        </p>
+                        <p>
+                            <strong>3단계.</strong> 모든 <InlineMath math="s"/>에서 <InlineMath math="\alpha D(s) \ge e(s)"/>이면 추정값은
+                            모든 상태에서 lower bound다. 즉 다음 조건이면 된다.
+                        </p>
+                    </>}
+                />
+                <BlockMath math="\alpha \;\ge\; \max_s \frac{e(s)}{D(s)}"/>
+                <Terms items={[
+                    ["\\alpha", t("weight of the conservative term", "conservative 항의 비중")],
+                    ["e(s)", t("expected sampling error", "sampling error의 기댓값")],
+                    ["D(s)", t("expected penalty", "벌점의 기댓값")],
+                ]}/>
+                <T
+                    en={<p>
+                        With 100 samples in the single state above, 80 and 20 per action, and <InlineMath math="c = 1"/>,
+                        the error is <InlineMath math="e = 0.2/\sqrt{80} + 0.8/\sqrt{20} = 0.201"/>, and{" "}
+                        <InlineMath math="\alpha \ge 0.201 / 2.25 = 0.089"/> suffices. The condition cannot be met where{" "}
+                        <InlineMath math="\pi = \pi_\beta"/>, because <InlineMath math="D = 0"/> there and the sampling
+                        error remains. It also says nothing about pairs that are absent from the data, for which{" "}
+                        <InlineMath math="\pi"/> must be 0. <InlineMath math="\blacksquare"/>
+                    </p>}
+                    ko={<p>
+                        위의 상태 하나에 sample이 100개 있고 행동별로 80개와 20개이며 <InlineMath math="c = 1"/>이라면, 오차는{" "}
+                        <InlineMath math="e = 0.2/\sqrt{80} + 0.8/\sqrt{20} = 0.201"/>이고{" "}
+                        <InlineMath math="\alpha \ge 0.201 / 2.25 = 0.089"/>이면 충분하다. <InlineMath math="\pi = \pi_\beta"/>인
+                        상태에서는 이 조건을 만족할 수 없다. <InlineMath math="D = 0"/>인데 sampling error는 남기 때문이다. 데이터에 없는 쌍에 대해서도 아무것도 말해
+                        주지 않는다. 그런 쌍에서는 <InlineMath math="\pi"/>가 0이어야 한다. <InlineMath math="\blacksquare"/>
+                    </p>}
                 />
             </Proof>
 

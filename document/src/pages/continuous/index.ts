@@ -15,6 +15,7 @@ const section: ISection = {
     sections: [
         {en: "Why the Maximum over Actions Fails", ko: "행동에 대한 최댓값을 구하기 어려운 이유"},
         {en: "Differentiating the Critic", ko: "Critic을 행동으로 미분하기"},
+        {en: "Two Ways to Estimate the Slope", ko: "기울기를 추정하는 두 가지 방법"},
         {en: "How the Methods Differ", ko: "방법들의 차이"},
         {en: "Robots and the Cost of Samples", ko: "로봇과 sample의 비용"},
         {en: "Notation and Background", ko: "표기와 배경"},

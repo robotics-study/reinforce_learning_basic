@@ -100,6 +100,72 @@ const OfflineIntro = () => {
                     </p>
                 </>}
             />
+            <h3>{t("What the data must contain", "데이터에 있어야 하는 것")}</h3>
+            <T
+                en={<>
+                    <p>
+                        From logs alone, a policy can be evaluated only if the logs cover it: every state-action pair that the
+                        policy visits with positive probability must occur in <InlineMath math="D"/>. This condition is called
+                        coverage. If it fails in one pair, the reward and the next state of that pair can be anything without
+                        changing the data, and no algorithm can tell the cases apart. The learned policy must therefore be
+                        restricted, or the values of uncovered actions must be assumed to be bad.
+                    </p>
+                    <p>
+                        Reweighting the logged returns by importance sampling needs coverage as well, and shows how fast the
+                        data runs out. Let the behaviour policy choose between two actions uniformly for 20 steps, and let a
+                        deterministic policy be evaluated. A logged trajectory agrees with it in all 20 steps with probability{" "}
+                        <InlineMath math="0.5^{20}"/>, about one in a million. The matching one gets the weight{" "}
+                        <InlineMath math="2^{20} = 1{,}048{,}576"/> and all others get 0. This is the reason why the methods
+                        here learn values step by step or imitate, and do not reweight whole trajectories.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        기록만으로 정책을 평가하려면 기록이 그 정책을 덮고 있어야 한다. 정책이 0보다 큰 확률로 방문하는 상태와 행동의 쌍이 모두 <InlineMath math="D"/>에 있어야 한다는
+                        뜻이다. 이 조건을 coverage라고 한다. 한 쌍에서라도 어긋나면 그 쌍의 보상과 다음 상태가 무엇이든 데이터는 똑같다. 어떤 알고리즘도 이 경우들을 구별할 수 없다. 그래서 학습하는
+                        정책을 제한하거나, 데이터에 없는 행동의 value는 나쁘다고 가정해야 한다.
+                    </p>
+                    <p>
+                        기록된 return에 importance sampling으로 가중치를 주는 방법에도 coverage가 필요하다. 이 방법을 보면 쓸 수 있는 데이터가 얼마나 빨리 줄어드는지 알 수 있다.
+                        Behaviour policy가 20스텝 동안 두 행동 가운데 하나를 같은 확률로 고르고, 평가할 정책은 deterministic하다고 하자. 기록된 trajectory가 20스텝 모두
+                        이 정책과 일치할 확률은 <InlineMath math="0.5^{20}"/>, 약 백만분의 일이다. 일치하는 하나는 가중치{" "}
+                        <InlineMath math="2^{20} = 1{,}048{,}576"/>을 받고 나머지는 모두 0을 받는다. 그래서 여기서 다루는 방법들은 trajectory 전체에 가중치를 주지
+                        않고, 스텝마다 value를 배우거나 데이터를 따라 한다.
+                    </p>
+                </>}
+            />
+            <h3>{t("Why Q-learning on logs fails", "기록에 Q-learning을 그대로 쓰면 안 되는 이유")}</h3>
+            <T
+                en={<p>
+                    Suppose that ten actions are possible in every state, that all of them have the true value 0, and that
+                    each backup adds independent errors from a standard normal distribution to the estimates. The maximum of
+                    ten such errors is 1.54 on average. The target contains this maximum, so every backup adds{" "}
+                    <InlineMath math="1.54\,\gamma"/> to a bias that is itself multiplied by <InlineMath math="\gamma"/>.
+                    The bias <InlineMath math="b"/> settles where <InlineMath math="b = \gamma (b + 1.54)"/>:
+                </p>}
+                ko={<p>
+                    상태마다 행동이 열 가지이고 참값은 모두 0이며, backup마다 추정값에 표준정규분포를 따르는 독립 오차가 더해진다고 하자. 이런 오차 열 개의 최댓값은 평균 1.54다.
+                    Target에는 이 최댓값이 들어간다. 그래서 편향에는 backup마다 <InlineMath math="\gamma"/>가 곱해지고{" "}
+                    <InlineMath math="1.54\,\gamma"/>가 더해진다. 편향 <InlineMath math="b"/>는{" "}
+                    <InlineMath math="b = \gamma (b + 1.54)"/>가 되는 곳에서 멈춘다.
+                </p>}
+            />
+            <BlockMath math="b = \frac{1.54\, \gamma}{1 - \gamma} \approx 152 \qquad (\gamma = 0.99)"/>
+            <Terms items={[
+                ["b", t("bias of the estimated values after many backups", "backup을 많이 한 뒤 추정한 value의 편향")],
+                ["\\gamma", "discount factor"],
+            ]}/>
+            <T
+                en={<p>
+                    With online data the greedy policy would try the overrated action, receive 0, and the next fit would
+                    correct the estimate. In a fixed dataset an action that never occurs is never corrected. CQL and IQL are
+                    two ways to keep such actions out of the target.
+                </p>}
+                ko={<p>
+                    Online이라면 greedy policy가 지나치게 높게 평가한 행동을 직접 해 보고 0을 받는다. 그러면 다음 회귀에서 추정값이 고쳐진다. 고정된 데이터에서는 한 번도 나오지 않은
+                    행동의 추정값이 고쳐지지 않는다. CQL과 IQL은 이런 행동이 target에 영향을 주지 못하게 하는 두 가지 방법이다.
+                </p>}
+            />
 
             <h2>{t("Stitching Trajectories", "Trajectory stitching")}</h2>
             <T
@@ -155,6 +221,71 @@ const OfflineIntro = () => {
                         offline RL을 쓸 만하다. 표에서 학습 도중에 데이터를 새로 모으는 방법은 DAgger뿐이다.
                     </p>
                 </>}
+            />
+            <h3>{t("What each method assumes", "방법마다 필요한 가정")}</h3>
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Method", "방법")}</th><th>{t("Assumption about the data", "데이터에 대한 가정")}</th><th>{t("Fails when", "실패하는 경우")}</th><th>{t("Main parameter", "주로 조절하는 값")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>Behavior cloning</td>
+                        <td>{t("actions of a good demonstrator, and the states the learner will meet", "잘하는 사람의 행동과, 학습한 정책이 만날 상태")}</td>
+                        <td>{t("small errors lead to states outside the data", "작은 오차가 쌓여 데이터에 없는 상태로 나간다")}</td>
+                        <td>{t("amount of data, DAgger rounds", "데이터의 양, DAgger 반복 횟수")}</td>
+                    </tr>
+                    <tr>
+                        <td>CQL</td>
+                        <td>{t("rewards and complete transitions; coverage of good actions", "보상과 온전한 transition. 좋은 행동이 데이터에 있을 것")}</td>
+                        <td>{t("the penalty is too small (overestimation) or too large (it only imitates)", "Penalty가 너무 작으면 overestimation이 남고, 너무 크면 따라 하기만 한다")}</td>
+                        <td>{t("penalty weight α", "Penalty의 가중치 α")}</td>
+                    </tr>
+                    <tr>
+                        <td>IQL</td>
+                        <td>{t("as CQL", "CQL과 같다")}</td>
+                        <td>{t("transitions are strongly random, so that a lucky outcome looks like a good action", "Transition의 무작위성이 커서 운이 좋았던 결과가 좋은 행동처럼 보인다")}</td>
+                        <td>{t("expectile τ, temperature β", "Expectile τ, temperature β")}</td>
+                    </tr>
+                    <tr>
+                        <td>Decision Transformer</td>
+                        <td>{t("returns of whole trajectories; nearly deterministic environment", "Trajectory 전체의 return. 거의 deterministic한 환경")}</td>
+                        <td>{t("a high return came from luck, or was never reached in one trajectory", "높은 return이 운으로 나왔거나, 한 trajectory에서 나온 적이 없다")}</td>
+                        <td>{t("requested return, context length", "요청하는 return, context 길이")}</td>
+                    </tr>
+                    <tr>
+                        <td>Diffusion Policy</td>
+                        <td>{t("good demonstrations, possibly with several solutions", "좋은 demonstration. 해가 여럿이어도 된다")}</td>
+                        <td>{t("as behavior cloning, and sampling is too slow for the control rate", "Behavior cloning과 같다. Sampling이 제어 주기보다 느려도 실패한다")}</td>
+                        <td>{t("action horizon, number of denoising steps", "Action horizon, denoising 스텝 수")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    A practical problem is common to all of them. Parameters cannot be tuned by trying the policy, since
+                    trying is what the setting forbids. The loss on held-out data tells how well a method imitates, not how
+                    well the policy acts. A short evaluation on the real system or in a simulator therefore remains
+                    necessary, and results that were tuned with many such evaluations are not purely offline.
+                </p>}
+                ko={<p>
+                    모든 방법에 공통된 실무 문제가 하나 있다. 정책을 실행해 보면서 파라미터를 고를 수 없다. 실행해 볼 수 없다는 것이 이 문제의 전제이기 때문이다. 따로 떼어 둔 데이터의 손실은 얼마나
+                    잘 따라 하는지 알려 줄 뿐, 정책이 얼마나 잘 행동하는지는 알려 주지 않는다. 그래서 실제 시스템이나 시뮬레이터에서 짧게라도 평가해야 한다. 그런 평가를 여러 번 하며 고른 결과는
+                    순수한 offline 결과가 아니다.
+                </p>}
+            />
+            <h3>{t("Reading order", "읽는 순서")}</h3>
+            <T
+                en={<p>
+                    Behavior cloning comes first, because every other method contains an imitation step and because its
+                    error bound explains distribution shift. Diffusion Policy follows it directly for readers interested in
+                    robot manipulation. For offline RL, read CQL, then IQL, and then the Decision Transformer, whose limits
+                    are easiest to see in comparison with the other two.
+                </p>}
+                ko={<p>
+                    Behavior cloning을 먼저 읽는다. 다른 방법에도 모두 따라 하는 단계가 들어 있고, 이 페이지의 오차 한계가 distribution shift를 설명해 준다. 로봇
+                    manipulation에 관심이 있으면 바로 Diffusion Policy로 넘어가도 된다. Offline RL은 CQL, IQL, Decision Transformer 순서로 읽는다.
+                    Decision Transformer의 한계는 앞의 두 방법과 비교할 때 잘 보인다.
+                </p>}
             />
 
             <h2>{t("Notation and Prerequisites", "표기와 배경지식")}</h2>

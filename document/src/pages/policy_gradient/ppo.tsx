@@ -46,6 +46,52 @@ const PpoPage = () => {
                 </p>}
             />
 
+            <h2>{t("The Surrogate Objective and Its Range", "Surrogate objective와 그 유효 범위")}</h2>
+            <T
+                en={<p>
+                    A policy gradient step uses one batch and then discards it, because the gradient is an expectation under
+                    the current policy. Given a batch from <InlineMath math="\pi_{\mathrm{old}}"/>, the question is how far
+                    the policy can be improved with it. The performance difference lemma of the TRPO page writes the gain of
+                    a new policy as the advantage of the old one, averaged over the states and actions of the{" "}
+                    <strong>new</strong> policy. The actions can be corrected by importance sampling, the states cannot.
+                    Replacing the new state distribution by the old one gives the surrogate, and Schulman et al. (2015)
+                    bound the resulting error:
+                </p>}
+                ko={<p>
+                    Policy gradient는 batch 하나로 한 번 갱신하고 그 batch를 버린다. 기울기가 현재 정책에 대한 기댓값이기 때문이다. 풀려는 문제는{" "}
+                    <InlineMath math="\pi_{\mathrm{old}}"/>로 모은 batch 하나로 정책을 얼마나 더 개선할 수 있느냐다. TRPO 페이지의 performance
+                    difference lemma는 새 정책의 이득을 예전 정책의 advantage로 나타낸다. 이때 평균은 <strong>새</strong> 정책이 들르는 상태와 행동에 대한 것이다.
+                    행동의 차이는 importance sampling으로 보정할 수 있지만 상태의 차이는 보정할 수 없다. 새 정책의 상태 분포를 예전 정책의 것으로 바꾸면 surrogate가 되고, 이때
+                    생기는 오차의 상한은 Schulman et al.(2015)이 증명했다.
+                </p>}
+            />
+            <BlockMath math="\begin{gathered} L(\theta) = J(\pi_{\mathrm{old}}) + \frac{1}{1 - \gamma}\, \mathbb{E}_{s \sim d^{\pi_{\mathrm{old}}},\, a \sim \pi_{\mathrm{old}}}\Big[ \frac{\pi_\theta(a \mid s)}{\pi_{\mathrm{old}}(a \mid s)}\, A^{\pi_{\mathrm{old}}}(s, a) \Big] \\[4pt] J(\pi_\theta) \;\ge\; L(\theta) - \frac{4 \epsilon \gamma}{(1 - \gamma)^2}\, \max_s D_{\mathrm{KL}}\big(\pi_{\mathrm{old}}(\cdot \mid s) \,\|\, \pi_\theta(\cdot \mid s)\big) \end{gathered}"/>
+            <Terms items={[
+                ["J(\\pi)", t("expected discounted return", "discounted return의 기댓값")],
+                ["L(\\theta)", t("surrogate; it equals J and has the same gradient at the old weights", "surrogate. 예전 가중치에서 J와 값도 기울기도 같다")],
+                ["d^{\\pi_{\\mathrm{old}}}", t("discounted state distribution of the old policy", "예전 정책의 discounted 상태 분포")],
+                ["A^{\\pi_{\\mathrm{old}}}", t("advantage under the old policy", "예전 정책의 advantage")],
+                ["\\epsilon", t("largest absolute advantage", "advantage의 최대 절댓값")],
+                ["D_{\\mathrm{KL}}", t("KL divergence between the action distributions in a state", "한 상태에서 두 행동 분포의 KL divergence")],
+                ["\\gamma", "discount factor"],
+            ]}/>
+            <T
+                en={<p>
+                    If the right side of the second line rises, the return rises. The guarantee is too cautious to be used
+                    directly. With <InlineMath math="\gamma = 0.99"/> and <InlineMath math="\epsilon = 1"/> the coefficient
+                    is <InlineMath math="4 \cdot 0.99 / 0.0001 = 39{,}600"/>. A step whose surrogate gain is 0.1 would be
+                    safe only up to a divergence of <InlineMath math="2.5 \cdot 10^{-6}"/>. TRPO therefore replaces the
+                    penalty by a constraint with a radius of about 0.01, and PPO keeps only the principle: use the
+                    surrogate, and stay near the old policy.
+                </p>}
+                ko={<p>
+                    둘째 줄의 우변이 커지면 return도 커진다. 하지만 이 보장은 그대로 쓰기에는 지나치게 조심스럽다. <InlineMath math="\gamma = 0.99"/>,{" "}
+                    <InlineMath math="\epsilon = 1"/>이면 계수가 <InlineMath math="4 \cdot 0.99 / 0.0001 = 39{,}600"/>이다.
+                    Surrogate의 이득이 0.1인 step은 divergence가 <InlineMath math="2.5 \cdot 10^{-6}"/> 이하일 때만 안전하다고 말할 수 있다. 그래서
+                    TRPO는 penalty를 반지름이 0.01 정도인 제약으로 바꾼다. PPO는 surrogate를 쓰되 예전 정책 근처에 머문다는 원칙만 남긴다.
+                </p>}
+            />
+
             <h2>{t("The Clipped Objective", "Clipping을 쓴 objective")}</h2>
             <T
                 en={<>
@@ -106,6 +152,71 @@ const PpoPage = () => {
                     </p>
                 </>}
             />
+            <h3>{t("The gradient of the clipped objective by case", "경우별로 본 기울기")}</h3>
+            <T
+                en={<p>
+                    The derivative of one term with respect to <InlineMath math="\theta"/> is{" "}
+                    <InlineMath math="\hat A\, \nabla r = \hat A\, r\, \nabla \log \pi_\theta(a \mid s)"/> where the
+                    unclipped value is the smaller one, and 0 where the clipped value is smaller. With{" "}
+                    <InlineMath math="\varepsilon = 0.2"/>:
+                </p>}
+                ko={<p>
+                    항 하나를 <InlineMath math="\theta"/>로 미분하면, clipping하지 않은 값이 더 작은 곳에서는{" "}
+                    <InlineMath math="\hat A\, \nabla r = \hat A\, r\, \nabla \log \pi_\theta(a \mid s)"/>이고 clipping한 값이 더
+                    작은 곳에서는 0이다. <InlineMath math="\varepsilon = 0.2"/>일 때 경우별로 보면 다음과 같다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th><InlineMath math="\hat A"/></th><th><InlineMath math="r"/></th><th><InlineMath math="r \hat A"/></th><th><InlineMath math="\mathrm{clip}(r)\, \hat A"/></th><th>{t("Minimum", "최솟값")}</th><th><T en={<>Gradient with respect to <InlineMath math="r"/></>} ko={<><InlineMath math="r"/>에 대한 기울기</>}/></th></tr></thead>
+                    <tbody>
+                    <tr><td>2</td><td>1.1</td><td>2.2</td><td>2.2</td><td>2.2</td><td>{t("2, inside the range", "2. 범위 안")}</td></tr>
+                    <tr><td>2</td><td>1.5</td><td>3.0</td><td>2.4</td><td>2.4</td><td>{t("0, already raised enough", "0. 이미 충분히 올렸다")}</td></tr>
+                    <tr><td>2</td><td>0.6</td><td>1.2</td><td>1.6</td><td>1.2</td><td>{t("2, moved the wrong way", "2. 잘못된 방향으로 갔다")}</td></tr>
+                    <tr><td>−1</td><td>1.5</td><td>−1.5</td><td>−1.2</td><td>−1.5</td><td>{t("−1, moved the wrong way", "−1. 잘못된 방향으로 갔다")}</td></tr>
+                    <tr><td>−1</td><td>0.6</td><td>−0.6</td><td>−0.8</td><td>−0.8</td><td>{t("0, already lowered enough", "0. 이미 충분히 내렸다")}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<>
+                    <p>
+                        A sample loses its gradient only when its ratio has moved beyond the range in the direction that the
+                        advantage asks for. In the third and fourth rows the probability moved against the advantage, for
+                        instance as a side effect of other samples that share the weights, and the gradient remains to correct
+                        this. If the clipped term were used alone, without the minimum, these samples would be stuck.
+                    </p>
+                    <p>
+                        <strong>The clip does not bound the policy.</strong> Take one state with two actions and{" "}
+                        <InlineMath math="\pi_\theta(a) = 1/(1 + e^{-\theta})"/>, and start at <InlineMath math="\theta = 0"/>,
+                        where both probabilities are 0.5. Let <InlineMath math="\hat A = 1"/> for the first action. The gradient
+                        vanishes when <InlineMath math="r = 1.2"/>, that is at a probability of 0.6 and{" "}
+                        <InlineMath math="\theta = \ln 1.5 = 0.41"/>. A single step of size 2 leads to a probability of 0.881
+                        and <InlineMath math="r = 1.76"/>. Beyond the range the gradient is 0, so nothing pulls the policy back.
+                        The divergence is then 0.43, against 0.020 at the edge of the range. In the first step of every update
+                        all ratios are 1, and the clipped and the unclipped objective have the same gradient. Engstrom et al.
+                        (2020) find accordingly that the ratios in trained agents regularly leave the range. What keeps the
+                        policy close in practice is the clip together with small steps, few epochs, and a limited gradient norm.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        어떤 sample의 기울기가 사라지는 것은 advantage가 요구하는 방향으로 비율이 범위를 넘어섰을 때뿐이다. 셋째 줄과 넷째 줄에서는 확률이 advantage와 반대로 움직였다.
+                        가중치를 공유하는 다른 sample의 영향으로 이런 일이 생길 수 있고, 이때는 기울기가 남아 있어서 바로잡는다. 최솟값을 취하지 않고 clipping한 항만 쓰면 이런 sample은
+                        그대로 멈춘다.
+                    </p>
+                    <p>
+                        <strong>Clipping이 정책의 변화를 제한하지는 않는다.</strong> 행동이 두 개인 상태 하나에서{" "}
+                        <InlineMath math="\pi_\theta(a) = 1/(1 + e^{-\theta})"/>라 하고, 두 확률이 모두 0.5인{" "}
+                        <InlineMath math="\theta = 0"/>에서 시작하자. 첫 번째 행동의 advantage는 <InlineMath math="\hat A = 1"/>이다. 기울기는{" "}
+                        <InlineMath math="r = 1.2"/>, 즉 확률이 0.6이고 <InlineMath math="\theta = \ln 1.5 = 0.41"/>인 곳에서 사라진다. 그런데
+                        크기가 2인 step을 한 번 가면 확률은 0.881, <InlineMath math="r = 1.76"/>이 된다. 범위 밖에서는 기울기가 0이므로 정책을 되돌리는 힘이 없다. 이때
+                        divergence는 0.43이고, 범위의 끝에서는 0.020이다. 갱신마다 첫 step에서는 모든 비율이 1이라서 clipping이 있든 없든 기울기가 같다. Engstrom et
+                        al.(2020)도 학습 중에 비율이 범위를 자주 벗어난다는 것을 확인했다. 실제로 정책이 가까이 머무는 것은 clipping에 더해 step이 작고, epoch이 적고, 기울기의
+                        norm을 제한하기 때문이다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("The KL Penalty Variant", "KL penalty를 쓰는 변형")}</h2>
             <T
@@ -146,6 +257,134 @@ const PpoPage = () => {
                         PPO라고 하면 clipping을 쓰는 쪽을 가리킨다.
                     </p>
                 </>}
+            />
+            <T
+                en={<>
+                    <p>
+                        With <InlineMath math="d_{\mathrm{targ}} = 0.01"/>, a measured divergence of 0.016 doubles{" "}
+                        <InlineMath math="\beta"/>, 0.005 halves it, and values between 0.0067 and 0.015 leave it unchanged. The
+                        coefficient replaces the constant 39,600 of the bound by one that fits the observed divergence.
+                    </p>
+                    <p>
+                        <strong>Measuring the divergence.</strong> Implementations often estimate it from the stored
+                        log-probabilities. By definition{" "}
+                        <InlineMath math="D_{\mathrm{KL}}(\pi_{\mathrm{old}} \,\|\, \pi_\theta) = \mathbb{E}_{\mathrm{old}}[-\log r]"/>.
+                        Since <InlineMath math="\mathbb{E}_{\mathrm{old}}[r] = \sum_a \pi_\theta(a) = 1"/>, the quantity{" "}
+                        <InlineMath math="(r - 1) - \log r"/> has the same mean. It is never negative, and its variance is lower
+                        near <InlineMath math="r = 1"/>. In the example above the two actions have{" "}
+                        <InlineMath math="r = 1.762"/> and <InlineMath math="r = 0.238"/>. The first estimator averages −0.566
+                        and 1.434, the second 0.195 and 0.672, and both means are 0.434.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <InlineMath math="d_{\mathrm{targ}} = 0.01"/>이면 측정한 divergence가 0.016일 때 <InlineMath math="\beta"/>를 두
+                        배로 하고, 0.005일 때 반으로 줄이며, 0.0067과 0.015 사이이면 그대로 둔다. 상한에 나온 상수 39,600 대신 관측한 divergence에 맞는 계수를 쓰는 것이다.
+                    </p>
+                    <p>
+                        <strong>Divergence의 측정.</strong> 구현에서는 저장해 둔 log-probability로 divergence를 추정하는 경우가 많다. 정의에 따라{" "}
+                        <InlineMath math="D_{\mathrm{KL}}(\pi_{\mathrm{old}} \,\|\, \pi_\theta) = \mathbb{E}_{\mathrm{old}}[-\log r]"/>이다.{" "}
+                        <InlineMath math="\mathbb{E}_{\mathrm{old}}[r] = \sum_a \pi_\theta(a) = 1"/>이므로{" "}
+                        <InlineMath math="(r - 1) - \log r"/>의 평균도 같다. 이 값은 음수가 되지 않고 <InlineMath math="r = 1"/> 근처에서 분산이 더 작다.
+                        위의 예에서 두 행동의 비율은 <InlineMath math="r = 1.762"/>와 <InlineMath math="r = 0.238"/>이다. 첫 번째 추정량은 −0.566과
+                        1.434를, 두 번째는 0.195와 0.672를 평균하고, 평균은 둘 다 0.434다.
+                    </p>
+                </>}
+            />
+
+            <h2>{t("Advantages and Value Targets", "Advantage와 value target")}</h2>
+            <T
+                en={<p>
+                    The surrogate needs <InlineMath math="\hat A"/> for every sample. PPO uses the generalized advantage
+                    estimate. Let <InlineMath math="\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)"/>. The advantage estimated
+                    with <InlineMath math="n"/> observed rewards is a sum of such errors, since the intermediate values
+                    cancel:
+                </p>}
+                ko={<p>
+                    Surrogate를 계산하려면 sample마다 <InlineMath math="\hat A"/>가 필요하다. PPO는 generalized advantage estimation을 쓴다.{" "}
+                    <InlineMath math="\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)"/>라고 하자. 관측한 보상 <InlineMath math="n"/>개로
+                    추정한 advantage는 중간의 value가 지워져 이 오차들의 합이 된다.
+                </p>}
+            />
+            <BlockMath math="\begin{gathered} \hat A_t^{(n)} = \sum_{k=0}^{n-1} \gamma^k r_{t+k} + \gamma^n V(s_{t+n}) - V(s_t) = \sum_{k=0}^{n-1} \gamma^k \delta_{t+k} \\[4pt] \hat A_t = (1 - \lambda) \sum_{n=1}^{\infty} \lambda^{n-1} \hat A_t^{(n)} = \sum_{k=0}^{\infty} (\gamma \lambda)^k\, \delta_{t+k} \end{gathered}"/>
+            <Terms items={[
+                ["\\hat A_t^{(n)}", t("estimate with n observed rewards", "관측한 보상 n개를 쓴 추정값")],
+                ["\\hat A_t", "generalized advantage estimate"],
+                ["\\delta_{t+k}", t("TD error of the critic k steps later", "k스텝 뒤 critic의 TD error")],
+                ["V", t("critic, an estimate of the state value", "critic. State value의 추정값")],
+                ["\\lambda", t("weight parameter in [0, 1]", "0과 1 사이의 가중치 파라미터")],
+                ["\\gamma", "discount factor"],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        In the second line the error <InlineMath math="\delta_{t+k}"/> occurs in every estimate with{" "}
+                        <InlineMath math="n > k"/>. These have the total weight{" "}
+                        <InlineMath math="(1 - \lambda) \sum_{n > k} \lambda^{n-1} = \lambda^k"/>, which gives the last sum. It
+                        is computed backwards by <InlineMath math="\hat A_t = \delta_t + \gamma \lambda \hat A_{t+1}"/>. The
+                        critic is trained on <InlineMath math="\hat A_t + V(s_t)"/>.
+                    </p>
+                    <p>
+                        Three steps with reward 1 each, <InlineMath math="\gamma = 0.9"/>, <InlineMath math="\lambda = 0.8"/>{" "}
+                        and critic values 5, 5, 4 show the calculation. The state after the third step has the value 3. The
+                        episode ends there, once by the time limit and once by a real termination:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        둘째 줄에서 오차 <InlineMath math="\delta_{t+k}"/>는 <InlineMath math="n > k"/>인 모든 추정값에 들어 있다. 이 추정값들의 가중치를 더하면{" "}
+                        <InlineMath math="(1 - \lambda) \sum_{n > k} \lambda^{n-1} = \lambda^k"/>이고, 여기서 마지막 합이 나온다. 계산은{" "}
+                        <InlineMath math="\hat A_t = \delta_t + \gamma \lambda \hat A_{t+1}"/>로 뒤에서부터 한다. Critic은{" "}
+                        <InlineMath math="\hat A_t + V(s_t)"/>를 target으로 배운다.
+                    </p>
+                    <p>
+                        세 스텝의 보상이 모두 1이고 <InlineMath math="\gamma = 0.9"/>, <InlineMath math="\lambda = 0.8"/>이며 critic의 값이 5,
+                        5, 4인 경우를 계산해 보자. 셋째 스텝 다음 상태의 value는 3이다. 여기서 episode가 끝나는데, 시간 제한으로 끊긴 경우와 정말로 종료된 경우를 비교한다.
+                    </p>
+                </>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th><InlineMath math="t"/></th><th><T en={<><InlineMath math="\delta_t"/>, time limit</>} ko={<><InlineMath math="\delta_t"/>, 시간 제한</>}/></th><th><InlineMath math="\hat A_t"/></th><th>Target</th><th><T en={<><InlineMath math="\delta_t"/>, termination</>} ko={<><InlineMath math="\delta_t"/>, 진짜 종료</>}/></th><th><InlineMath math="\hat A_t"/></th><th>Target</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>3</td>
+                        <td><InlineMath math="1 + 0.9 \cdot 3 - 4 = -0.3"/></td>
+                        <td>−0.3</td>
+                        <td>3.7</td>
+                        <td><InlineMath math="1 + 0 - 4 = -3"/></td>
+                        <td>−3</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><InlineMath math="1 + 0.9 \cdot 4 - 5 = -0.4"/></td>
+                        <td><InlineMath math="-0.4 + 0.72 \cdot (-0.3) = -0.616"/></td>
+                        <td>4.384</td>
+                        <td>−0.4</td>
+                        <td><InlineMath math="-0.4 + 0.72 \cdot (-3) = -2.56"/></td>
+                        <td>2.44</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td><InlineMath math="1 + 0.9 \cdot 5 - 5 = 0.5"/></td>
+                        <td><InlineMath math="0.5 + 0.72 \cdot (-0.616) = 0.056"/></td>
+                        <td>5.056</td>
+                        <td>0.5</td>
+                        <td><InlineMath math="0.5 + 0.72 \cdot (-2.56) = -1.343"/></td>
+                        <td>3.657</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    The treatment of the last step changes the sign of the first advantage. If the time limit is mistaken
+                    for a failure, actions that had nothing wrong are made less likely.
+                </p>}
+                ko={<p>
+                    마지막 스텝을 어떻게 처리하느냐에 따라 첫 번째 advantage의 부호가 바뀐다. 시간 제한을 실패로 잘못 처리하면 아무 문제가 없던 행동의 확률을 낮추게 된다.
+                </p>}
             />
 
             <h2>{t("Details That Affect the Result", "결과를 좌우하는 구현 세부")}</h2>
@@ -189,6 +428,74 @@ const PpoPage = () => {
                             이때 log 확률은 제한하기 <em>전</em>의 sample로 계산해야 한다.</li>
                     </ul>
                 </>}
+            />
+            <h3>{t("Evidence from published studies", "발표된 연구의 근거")}</h3>
+            <T
+                en={<p>
+                    Implementations contain many choices, and the studies do not agree on all of them. The table lists
+                    findings that help to decide where to look first when a run fails. Andrychowicz et al. (2020) trained a
+                    very large number of agents on continuous control tasks and varied the choices at random.
+                </p>}
+                ko={<p>
+                    구현에는 선택할 것이 많고, 연구마다 결론이 같지도 않다. 표에는 학습이 실패했을 때 무엇부터 봐야 하는지 정하는 데 도움이 되는 결과를 모았다. Andrychowicz et
+                    al.(2020)은 연속 제어 과제에서 이런 선택을 무작위로 바꿔 가며 아주 많은 agent를 학습시켰다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Choice", "선택")}</th><th>{t("Finding", "결과")}</th><th>{t("Source", "출처")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>{t("Observation normalization", "관측의 정규화")}</td>
+                        <td>{t("Recommended in every case", "항상 쓰도록 권한다")}</td>
+                        <td>Andrychowicz et al.</td>
+                    </tr>
+                    <tr>
+                        <td>{t("Last policy layer 100 times smaller", "정책의 마지막 layer를 100배 작게")}</td>
+                        <td>{t("Recommended; Huang et al. list it as well", "권한다. Huang et al.의 목록에도 있다")}</td>
+                        <td>Andrychowicz et al.</td>
+                    </tr>
+                    <tr>
+                        <td><T en={<>Clip range <InlineMath math="\varepsilon"/></>} ko={<>Clipping 범위 <InlineMath math="\varepsilon"/></>}/></td>
+                        <td>{t("Start with 0.25 and tune", "0.25에서 시작해 조정한다")}</td>
+                        <td>Andrychowicz et al.</td>
+                    </tr>
+                    <tr>
+                        <td>{t("Advantage normalization per minibatch", "Minibatch별 advantage 정규화")}</td>
+                        <td>{t("Little effect in the large study; part of the common implementations", "대규모 연구에서는 효과가 작았다. 널리 쓰는 구현에는 들어 있다")}</td>
+                        <td>Andrychowicz et al., Huang et al.</td>
+                    </tr>
+                    <tr>
+                        <td>{t("Clipping the value loss", "Value loss의 clipping")}</td>
+                        <td>{t("Not recommended; one of the undocumented optimizations of the original code", "권하지 않는다. 원래 코드에 있던 문서화되지 않은 최적화 가운데 하나다")}</td>
+                        <td>Andrychowicz et al., Engstrom et al.</td>
+                    </tr>
+                    <tr>
+                        <td>{t("Reward scaling, Adam annealing, orthogonal initialization", "보상의 크기 조절, Adam annealing, orthogonal initialization")}</td>
+                        <td>{t("Together they matter more than the choice between PPO and TRPO", "이들을 합한 영향이 PPO와 TRPO 중 무엇을 고르느냐보다 크다")}</td>
+                        <td>Engstrom et al.</td>
+                    </tr>
+                    <tr>
+                        <td>{t("Recomputing advantages in every epoch", "Epoch마다 advantage 다시 계산하기")}</td>
+                        <td>{t("Recommended", "권한다")}</td>
+                        <td>Andrychowicz et al.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    Our code computes the advantages once per batch, as the original does. Three quantities show the state
+                    of a run: the divergence per update, the fraction of ratios outside the range, and the entropy. A
+                    divergence far above 0.01 or 0.02 calls for a smaller step size or fewer epochs. A clip fraction near 0
+                    means that the batch could be used more. An entropy that falls quickly to a low value means that
+                    exploration has stopped, and a small entropy bonus or a larger initial standard deviation can help.
+                </p>}
+                ko={<p>
+                    이 저장소의 코드는 원 논문처럼 batch마다 advantage를 한 번만 계산한다. 학습 상태는 세 값으로 알 수 있다. 갱신마다의 divergence, 범위를 벗어난 비율의 비중,
+                    entropy다. Divergence가 0.01이나 0.02보다 훨씬 크면 step size나 epoch 수를 줄인다. 범위를 벗어난 비율이 거의 없으면 batch를 더 쓸 여지가 있다.
+                    Entropy가 빠르게 떨어져 낮은 값에 머물면 exploration이 멈춘 것이므로, 작은 entropy bonus를 주거나 처음 표준편차를 키우는 것이 도움이 될 수 있다.
+                </p>}
             />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
@@ -461,6 +768,21 @@ const PpoPage = () => {
                     F. Pardo, A. Tavakoli, V. Levdik, P. Kormushev,{" "}
                     <a href="https://arxiv.org/abs/1712.00378" target="_blank" rel="noopener noreferrer">
                         <em>Time Limits in Reinforcement Learning</em></a>, ICML 2018.
+                </li>
+                <li>
+                    J. Schulman, S. Levine, P. Moritz, M. Jordan, P. Abbeel,{" "}
+                    <a href="https://arxiv.org/abs/1502.05477" target="_blank" rel="noopener noreferrer">
+                        <em>Trust Region Policy Optimization</em></a>, ICML 2015.
+                </li>
+                <li>
+                    J. Schulman, P. Moritz, S. Levine, M. Jordan, P. Abbeel,{" "}
+                    <a href="https://arxiv.org/abs/1506.02438" target="_blank" rel="noopener noreferrer">
+                        <em>High-Dimensional Continuous Control Using Generalized Advantage Estimation</em></a>, ICLR 2016.
+                </li>
+                <li>
+                    M. Andrychowicz et al.,{" "}
+                    <a href="https://arxiv.org/abs/2006.05990" target="_blank" rel="noopener noreferrer">
+                        <em>What Matters In On-Policy Reinforcement Learning? A Large-Scale Empirical Study</em></a>, 2020. Published at ICLR 2021 under a different title.
                 </li>
             </ul>
         </>

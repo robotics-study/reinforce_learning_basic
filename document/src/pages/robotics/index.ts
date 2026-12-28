@@ -12,6 +12,7 @@ const section: ISection = {
     },
     contents: lazy(() => import("./intro")),
     sections: [
+        {en: "The Control Problem", ko: "제어 문제"},
         {en: "Why Walking Is Difficult", ko: "보행이 어려운 이유"},
         {en: "The Simulator", ko: "시뮬레이터"},
         {en: "Methods Used for Legged Robots", ko: "다리 로봇에 쓰는 방법"},

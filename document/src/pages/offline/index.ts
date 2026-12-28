@@ -30,6 +30,8 @@ const section: ISection = {
             sections: [
                 {en: "Imitation as Maximum Likelihood", ko: "Maximum likelihood로 보는 imitation"},
                 {en: "Compounding Error and DAgger", ko: "Compounding error와 DAgger"},
+                {en: "A Problem That Attains Quadratic Growth", ko: "이차로 커지는 예제"},
+                {en: "The Guarantee of DAgger", ko: "DAgger의 보장"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},
@@ -49,6 +51,7 @@ const section: ISection = {
             sections: [
                 {en: "Extrapolation Error on Unseen Actions", ko: "데이터에 없는 행동의 extrapolation error"},
                 {en: "The Conservative Objective", ko: "Conservative objective"},
+                {en: "Values in a Single State", ko: "상태 하나에서 본 value"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},
@@ -66,6 +69,7 @@ const section: ISection = {
             },
             contents: lazy(() => import("./iql")),
             sections: [
+                {en: "Learning Without Querying Unseen Actions", ko: "데이터에 없는 행동을 묻지 않는 학습"},
                 {en: "Expectile Regression", ko: "Expectile regression"},
                 {en: "In-Sample Q-Learning and Policy Extraction", ko: "In-sample Q-learning과 policy extraction"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
@@ -87,6 +91,8 @@ const section: ISection = {
             sections: [
                 {en: "Trajectories Conditioned on the Return-to-Go", ko: "Return-to-go를 조건으로 준 trajectory"},
                 {en: "Causal Self-Attention", ko: "Causal self-attention"},
+                {en: "Combining Parts of Different Trajectories", ko: "서로 다른 trajectory의 연결"},
+                {en: "Stochastic Outcomes", ko: "Stochastic한 결과"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},
@@ -106,6 +112,9 @@ const section: ISection = {
             sections: [
                 {en: "Several Valid Actions in One State", ko: "한 상태에 옳은 행동이 여럿일 때"},
                 {en: "Denoising an Action Sequence", ko: "Action sequence의 denoising"},
+                {en: "One Reverse Step with Numbers", ko: "숫자로 계산한 reverse step"},
+                {en: "Sampling with Fewer Steps", ko: "더 적은 단계로 sampling하기"},
+                {en: "Receding Horizon Control", ko: "Receding horizon control"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},
                 {en: "Demo", ko: "Demo"},

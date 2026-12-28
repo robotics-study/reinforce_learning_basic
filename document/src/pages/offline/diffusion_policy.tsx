@@ -177,6 +177,307 @@ const DiffusionPolicyPage = () => {
                 </>}
             />
 
+            <Proof title={t("The jump to level k and the posterior", "k단계로 건너뛰는 식과 posterior")}>
+                <T
+                    en={<p>
+                        <strong>The jump.</strong> The claim{" "}
+                        <InlineMath math="x^k = \sqrt{\bar\alpha_k}\, x^0 + \sqrt{1 - \bar\alpha_k}\, \varepsilon"/> with{" "}
+                        <InlineMath math="\bar\alpha_k = \alpha_1 \cdots \alpha_k"/> holds for <InlineMath math="k = 1"/> by
+                        definition. Assume it for <InlineMath math="k - 1"/> and take one more step with new noise{" "}
+                        <InlineMath math="\varepsilon'"/>:
+                    </p>}
+                    ko={<p>
+                        <strong>건너뛰는 식.</strong> <InlineMath math="\bar\alpha_k = \alpha_1 \cdots \alpha_k"/>일 때{" "}
+                        <InlineMath math="x^k = \sqrt{\bar\alpha_k}\, x^0 + \sqrt{1 - \bar\alpha_k}\, \varepsilon"/>임을 보인다.{" "}
+                        <InlineMath math="k = 1"/>이면 정의 그대로다. <InlineMath math="k - 1"/>에서 성립한다고 가정하고 새 noise{" "}
+                        <InlineMath math="\varepsilon'"/>으로 한 단계를 더 간다.
+                    </p>}
+                />
+                <BlockMath math="x^k = \sqrt{\alpha_k}\, x^{k-1} + \sqrt{1 - \alpha_k}\, \varepsilon' = \sqrt{\alpha_k \bar\alpha_{k-1}}\, x^0 + \underbrace{\sqrt{\alpha_k (1 - \bar\alpha_{k-1})}\, \varepsilon + \sqrt{1 - \alpha_k}\, \varepsilon'}_{\text{variance } \alpha_k - \bar\alpha_k + 1 - \alpha_k \,=\, 1 - \bar\alpha_k}"/>
+                <Terms items={[
+                    ["x^k, x^0", t("noisy and clean action sequence", "noise가 섞인 action sequence와 원래의 action sequence")],
+                    ["\\alpha_k", t("share of the variance kept in step k", "k번째 단계에서 남기는 분산의 비율")],
+                    ["\\bar\\alpha_k", <T en={<>product of <InlineMath math="\alpha_1, \ldots, \alpha_k"/></>} ko={<><InlineMath math="\alpha_1, \ldots, \alpha_k"/>의 곱</>}/>],
+                    ["\\varepsilon, \\varepsilon'", t("independent standard Gaussian vectors", "서로 독립인 표준 Gaussian 벡터")],
+                ]}/>
+                <T
+                    en={<>
+                        <p>
+                            Two independent Gaussian vectors with mean 0 add to a Gaussian vector whose variance is the sum,
+                            which proves the claim.
+                        </p>
+                        <p>
+                            <strong>The posterior.</strong> By Bayes' rule and the Markov property,{" "}
+                            <InlineMath math="q(x^{k-1} \mid x^k, x^0) \propto q(x^k \mid x^{k-1})\, q(x^{k-1} \mid x^0)"/>.
+                            Both factors are Gaussian. Twice the negative logarithm, as a function of{" "}
+                            <InlineMath math="x = x^{k-1}"/>, is
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            평균이 0인 독립 Gaussian 벡터 둘을 더하면 분산이 합과 같은 Gaussian 벡터가 되므로 증명이 끝난다.
+                        </p>
+                        <p>
+                            <strong>Posterior.</strong> Bayes 정리와 Markov 성질에 따라{" "}
+                            <InlineMath math="q(x^{k-1} \mid x^k, x^0) \propto q(x^k \mid x^{k-1})\, q(x^{k-1} \mid x^0)"/>이다. 두
+                            인수 모두 Gaussian이다. 로그에 <InlineMath math="-2"/>를 곱해 <InlineMath math="x = x^{k-1}"/>의 함수로 쓰면 다음과 같다.
+                        </p>
+                    </>}
+                />
+                <BlockMath math="\begin{gathered} \frac{\lVert x^k - \sqrt{\alpha_k}\, x \rVert^2}{1 - \alpha_k} + \frac{\lVert x - \sqrt{\bar\alpha_{k-1}}\, x^0 \rVert^2}{1 - \bar\alpha_{k-1}} \\[6pt] = \Big( \underbrace{\frac{\alpha_k}{1 - \alpha_k} + \frac{1}{1 - \bar\alpha_{k-1}}}_{1/\sigma_k^2} \Big) \lVert x \rVert^2 - 2 \Big( \frac{\sqrt{\alpha_k}\, x^k}{1 - \alpha_k} + \frac{\sqrt{\bar\alpha_{k-1}}\, x^0}{1 - \bar\alpha_{k-1}} \Big) \cdot x + \text{const} \end{gathered}"/>
+                <Terms items={[
+                    ["x", t("the unknown sequence at level k − 1", "구하려는 k − 1단계의 sequence")],
+                    ["x^k, x^0", t("the two sequences that are given", "주어진 두 sequence")],
+                    ["\\alpha_k, \\bar\\alpha_{k-1}", "noise schedule"],
+                    ["1/\\sigma_k^2", t("precision of the posterior", "posterior의 precision(분산의 역수)")],
+                ]}/>
+                <T
+                    en={<p>
+                        The coefficient of <InlineMath math="\lVert x \rVert^2"/> is the inverse variance. Its two fractions
+                        have the numerator{" "}
+                        <InlineMath math="\alpha_k (1 - \bar\alpha_{k-1}) + 1 - \alpha_k = 1 - \bar\alpha_k"/> over the
+                        common denominator, so{" "}
+                        <InlineMath math="\sigma_k^2 = \frac{(1 - \alpha_k)(1 - \bar\alpha_{k-1})}{1 - \bar\alpha_k}"/>. The
+                        mean is <InlineMath math="\sigma_k^2"/> times the second bracket. Multiplying out gives the two
+                        coefficients in the reverse step above. <InlineMath math="\blacksquare"/>
+                    </p>}
+                    ko={<p>
+                        <InlineMath math="\lVert x \rVert^2"/>의 계수가 분산의 역수다. 두 분수를 통분하면 분자가{" "}
+                        <InlineMath math="\alpha_k (1 - \bar\alpha_{k-1}) + 1 - \alpha_k = 1 - \bar\alpha_k"/>이므로{" "}
+                        <InlineMath math="\sigma_k^2 = \frac{(1 - \alpha_k)(1 - \bar\alpha_{k-1})}{1 - \bar\alpha_k}"/>이다.
+                        평균은 두 번째 괄호에 <InlineMath math="\sigma_k^2"/>을 곱한 값이고, 정리하면 위의 reverse step에 나온 두 계수가 된다.{" "}
+                        <InlineMath math="\blacksquare"/>
+                    </p>}
+                />
+            </Proof>
+
+            <h2>{t("One Reverse Step with Numbers", "숫자로 계산한 reverse step")}</h2>
+            <T
+                en={<p>
+                    Let the action be a single number that is <InlineMath math="-1"/> or <InlineMath math="+1"/> with equal
+                    probability, passing left or right. For this distribution the best noise prediction is known exactly.
+                    Given <InlineMath math="x^k"/>, the two cases have likelihoods proportional to{" "}
+                    <InlineMath math="\exp\big(-\tfrac{(x^k \mp \sqrt{\bar\alpha_k})^2}{2(1 - \bar\alpha_k)}\big)"/>, and
+                    the conditional mean of the clean action is
+                </p>}
+                ko={<p>
+                    행동이 숫자 하나이고 1/2의 확률로 <InlineMath math="-1"/>이나 <InlineMath math="+1"/>, 즉 왼쪽이나 오른쪽이라고 하자. 이 분포에서는 가장 좋은
+                    noise 예측을 정확히 알 수 있다. <InlineMath math="x^k"/>가 주어졌을 때 두 경우의 likelihood는{" "}
+                    <InlineMath math="\exp\big(-\tfrac{(x^k \mp \sqrt{\bar\alpha_k})^2}{2(1 - \bar\alpha_k)}\big)"/>에 비례하고,
+                    원래 행동의 조건부 평균은 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="\hat x^0(x^k) = \mathbb{E}[x^0 \mid x^k] = \tanh\Big( \frac{\sqrt{\bar\alpha_k}\; x^k}{1 - \bar\alpha_k} \Big), \qquad \hat\varepsilon = \frac{x^k - \sqrt{\bar\alpha_k}\, \hat x^0}{\sqrt{1 - \bar\alpha_k}}"/>
+            <Terms items={[
+                ["\\hat x^0", t("estimate of the clean action", "원래 행동의 추정값")],
+                ["\\hat\\varepsilon", t("noise prediction of a perfectly trained network", "완벽하게 학습한 신경망의 noise 예측")],
+                ["x^k", t("noisy action at level k", "k단계의 noise가 섞인 행동")],
+                ["\\bar\\alpha_k", t("share of the variance that comes from the data", "데이터에서 온 분산의 비율")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        Take <InlineMath math="\bar\alpha_k = 0.36"/>, <InlineMath math="\bar\alpha_{k-1} = 0.64"/> and{" "}
+                        <InlineMath math="x^k = 0.5"/>. Then <InlineMath math="\alpha_k = 0.36/0.64 = 0.5625"/>.
+                    </p>
+                    <ol>
+                        <li>
+                            The estimate is <InlineMath math="\hat x^0 = \tanh(0.6 \cdot 0.5 / 0.64) = \tanh(0.469) = 0.437"/>.
+                            The sample leans toward the right, but at this noise level the left is still likely.
+                        </li>
+                        <li>
+                            The noise is <InlineMath math="\hat\varepsilon = (0.5 - 0.6 \cdot 0.437)/0.8 = 0.297"/>.
+                        </li>
+                        <li>
+                            The coefficients are <InlineMath math="0.8 \cdot 0.4375 / 0.64 = 0.547"/> for{" "}
+                            <InlineMath math="\hat x^0"/> and <InlineMath math="0.75 \cdot 0.36 / 0.64 = 0.422"/> for{" "}
+                            <InlineMath math="x^k"/>. The mean is{" "}
+                            <InlineMath math="0.547 \cdot 0.437 + 0.422 \cdot 0.5 = 0.450"/>.
+                        </li>
+                        <li>
+                            The variance is <InlineMath math="\sigma_k^2 = \tfrac{0.36}{0.64} \cdot 0.4375 = 0.246"/>, so{" "}
+                            <InlineMath math="x^{k-1} = 0.450 + 0.496\, z"/>.
+                        </li>
+                    </ol>
+                    <p>
+                        At the next level the argument of the hyperbolic tangent is larger for the same position, since{" "}
+                        <InlineMath math="\sqrt{\bar\alpha}/(1 - \bar\alpha)"/> rises from 0.94 to 2.22. The estimate moves
+                        toward <InlineMath math="\pm 1"/>, and the sample commits to one side. A squared-error policy
+                        corresponds to the estimate at <InlineMath math="k = K"/>. There{" "}
+                        <InlineMath math="\bar\alpha \approx 0"/> and <InlineMath math="\hat x^0 \approx 0"/>, the mean of both
+                        sides.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <InlineMath math="\bar\alpha_k = 0.36"/>, <InlineMath math="\bar\alpha_{k-1} = 0.64"/>,{" "}
+                        <InlineMath math="x^k = 0.5"/>라고 하자. 그러면 <InlineMath math="\alpha_k = 0.36/0.64 = 0.5625"/>다.
+                    </p>
+                    <ol>
+                        <li>
+                            추정값은 <InlineMath math="\hat x^0 = \tanh(0.6 \cdot 0.5 / 0.64) = \tanh(0.469) = 0.437"/>이다. 오른쪽으로
+                            기울었지만 noise가 이만큼 남아 있으면 왼쪽일 가능성도 크다.
+                        </li>
+                        <li>
+                            Noise는 <InlineMath math="\hat\varepsilon = (0.5 - 0.6 \cdot 0.437)/0.8 = 0.297"/>이다.
+                        </li>
+                        <li>
+                            계수는 <InlineMath math="\hat x^0"/>에 <InlineMath math="0.8 \cdot 0.4375 / 0.64 = 0.547"/>,{" "}
+                            <InlineMath math="x^k"/>에 <InlineMath math="0.75 \cdot 0.36 / 0.64 = 0.422"/>다. 평균은{" "}
+                            <InlineMath math="0.547 \cdot 0.437 + 0.422 \cdot 0.5 = 0.450"/>이다.
+                        </li>
+                        <li>
+                            분산은 <InlineMath math="\sigma_k^2 = \tfrac{0.36}{0.64} \cdot 0.4375 = 0.246"/>이므로{" "}
+                            <InlineMath math="x^{k-1} = 0.450 + 0.496\, z"/>다.
+                        </li>
+                    </ol>
+                    <p>
+                        다음 단계에서는 <InlineMath math="\sqrt{\bar\alpha}/(1 - \bar\alpha)"/>가 0.94에서 2.22로 커지므로 같은 위치라도 tanh에 들어가는
+                        값이 커진다. 추정값은 <InlineMath math="\pm 1"/>에 가까워지고 sample은 한쪽으로 정해진다. 제곱 오차로 학습한 정책은{" "}
+                        <InlineMath math="k = K"/>에서의 추정값에 해당한다. 이때는 <InlineMath math="\bar\alpha \approx 0"/>이므로{" "}
+                        <InlineMath math="\hat x^0 \approx 0"/>, 곧 두 방향의 평균이 나온다.
+                    </p>
+                </>}
+            />
+
+            <h2>{t("Sampling with Fewer Steps", "더 적은 단계로 sampling하기")}</h2>
+            <T
+                en={<p>
+                    The loss uses only the marginal distribution of <InlineMath math="x^k"/> given <InlineMath math="x^0"/>{" "}
+                    and never the step from one level to the next. Song et al. (2021) exploit this freedom in denoising
+                    diffusion implicit models (DDIM). For any two levels <InlineMath math="j < k"/> and any{" "}
+                    <InlineMath math="\sigma"/> with <InlineMath math="0 \le \sigma^2 \le 1 - \bar\alpha_j"/>, define
+                </p>}
+                ko={<p>
+                    손실에는 <InlineMath math="x^0"/>가 주어졌을 때 <InlineMath math="x^k"/>의 분포만 쓰이고, 한 단계에서 다음 단계로 가는 과정은 쓰이지 않는다.
+                    Song et al.(2021)의 denoising diffusion implicit models(DDIM)는 이 자유를 이용한다. 두 단계{" "}
+                    <InlineMath math="j < k"/>와 <InlineMath math="0 \le \sigma^2 \le 1 - \bar\alpha_j"/>인{" "}
+                    <InlineMath math="\sigma"/>에 대해 다음과 같이 정의한다.
+                </p>}
+            />
+            <BlockMath math="x^{j} = \sqrt{\bar\alpha_j}\; \hat x^0 + \sqrt{1 - \bar\alpha_j - \sigma^2}\; \varepsilon_\theta(x^k, o, k) + \sigma z"/>
+            <Terms items={[
+                ["x^j", t("sequence at the lower level j, which need not be k − 1", "더 낮은 단계 j의 sequence. j가 k − 1일 필요는 없다")],
+                ["\\hat x^0", <T en={<>estimate of the clean sequence, computed from <InlineMath math="x^k"/></>} ko={<><InlineMath math="x^k"/>로 구한 원래 sequence의 추정값</>}/>],
+                ["\\varepsilon_\\theta(x^k, o, k)", t("predicted noise", "예측한 noise")],
+                ["\\sigma", <T en={<><strong>new term</strong>: free choice of the new noise; 0 gives a deterministic sampler</>} ko={<><strong>새로 추가된 항</strong>. 자유롭게 정하는 새 noise의 크기. 0이면 deterministic sampler가 된다</>}/>],
+                ["z", t("standard Gaussian noise", "표준 Gaussian noise")],
+                ["\\bar\\alpha_j", t("noise schedule at level j", "j단계의 noise schedule")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        With the true <InlineMath math="x^0"/> and <InlineMath math="\varepsilon"/> in place of the estimates,{" "}
+                        <InlineMath math="x^j"/> has mean <InlineMath math="\sqrt{\bar\alpha_j}\, x^0"/> and variance{" "}
+                        <InlineMath math="(1 - \bar\alpha_j - \sigma^2) + \sigma^2 = 1 - \bar\alpha_j"/>. This is the marginal
+                        that the network was trained on, for every <InlineMath math="\sigma"/> and every <InlineMath math="j"/>.
+                        For <InlineMath math="j = k - 1"/> and <InlineMath math="\sigma = \sigma_k"/> the square root becomes{" "}
+                        <InlineMath math="\sqrt{\alpha_k}\,(1 - \bar\alpha_{k-1})/\sqrt{1 - \bar\alpha_k}"/>, and the formula is
+                        the reverse step of DDPM. In the example above the mean is again 0.450. With{" "}
+                        <InlineMath math="\sigma = 0"/> the result is{" "}
+                        <InlineMath math="0.8 \cdot 0.437 + 0.6 \cdot 0.297 = 0.528"/> without any noise.
+                    </p>
+                    <p>
+                        A trained network can thus be sampled on a subset of the levels. The price is an error, since{" "}
+                        <InlineMath math="\hat x^0"/> is held constant over a longer jump. For the two-point distribution, with
+                        the exact estimate and the schedule of this page (<InlineMath math="K = 20"/>), 200,000 samples gave:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        추정값 대신 참값 <InlineMath math="x^0"/>와 <InlineMath math="\varepsilon"/>을 넣으면 <InlineMath math="x^j"/>의 평균은{" "}
+                        <InlineMath math="\sqrt{\bar\alpha_j}\, x^0"/>이고 분산은{" "}
+                        <InlineMath math="(1 - \bar\alpha_j - \sigma^2) + \sigma^2 = 1 - \bar\alpha_j"/>다. 어떤{" "}
+                        <InlineMath math="\sigma"/>와 <InlineMath math="j"/>를 쓰더라도 신경망이 학습한 분포와 같다.{" "}
+                        <InlineMath math="j = k - 1"/>이고 <InlineMath math="\sigma = \sigma_k"/>이면 제곱근이{" "}
+                        <InlineMath math="\sqrt{\alpha_k}\,(1 - \bar\alpha_{k-1})/\sqrt{1 - \bar\alpha_k}"/>가 되어 DDPM의 reverse
+                        step과 같아진다. 위의 예에서도 평균이 똑같이 0.450이다. <InlineMath math="\sigma = 0"/>이면 noise 없이{" "}
+                        <InlineMath math="0.8 \cdot 0.437 + 0.6 \cdot 0.297 = 0.528"/>이 된다.
+                    </p>
+                    <p>
+                        따라서 학습한 신경망으로 일부 단계만 골라 sampling할 수 있다. 대신 더 멀리 건너뛰는 동안 <InlineMath math="\hat x^0"/>를 고정하므로 오차가 생긴다.
+                        행동이 <InlineMath math="\pm 1"/>인 분포에서 정확한 추정값과 이 페이지의 schedule(<InlineMath math="K = 20"/>)로 sample
+                        200,000개를 뽑은 결과는 다음과 같다.
+                    </p>
+                </>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>Sampler</th><th>{t("Network evaluations", "신경망 계산 횟수")}</th><th>{t("Share within 0.1 of ±1", "±1에서 0.1 이내인 비율")}</th><th><T en={<>Mean of <InlineMath math="\lvert x \rvert"/></>} ko={<><InlineMath math="\lvert x \rvert"/>의 평균</>}/></th></tr></thead>
+                    <tbody>
+                    <tr><td>DDPM</td><td>20</td><td>100%</td><td>1.00</td></tr>
+                    <tr><td>DDIM</td><td>20</td><td>100%</td><td>1.00</td></tr>
+                    <tr><td>DDIM</td><td>5</td><td>92%</td><td>0.96</td></tr>
+                    <tr><td>DDIM</td><td>2</td><td>14%</td><td>0.55</td></tr>
+                    <tr><td>DDIM</td><td>1</td><td>0%</td><td>0.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    One step returns the average of the two sides, the failure of the squared-error policy. Chi et al. train
+                    with 100 levels and sample with 10 DDIM steps in their real-time experiments, which takes 0.1 s on their
+                    hardware.
+                </p>}
+                ko={<p>
+                    한 단계만 쓰면 두 방향의 평균이 나온다. 제곱 오차로 학습한 정책의 실패와 같다. Chi et al.은 실시간 실험에서 100단계로 학습하고 DDIM 10단계로 sampling하며,
+                    이들의 하드웨어에서 0.1초가 걸린다.
+                </p>}
+            />
+
+            <h2>{t("Receding Horizon Control", "Receding horizon control")}</h2>
+            <T
+                en={<>
+                    <p>
+                        The paper separates three lengths. The observation horizon <InlineMath math="T_o"/> is the number of
+                        recent observations given to the network, the prediction horizon <InlineMath math="T_p"/> the number of
+                        predicted actions, and the action horizon <InlineMath math="T_a \le T_p"/> the number that is executed
+                        before the next prediction. On this page <InlineMath math="T_o = 1"/>, <InlineMath math="T_p = H = 8"/>{" "}
+                        and <InlineMath math="T_a = E = 4"/>.
+                    </p>
+                    <p>
+                        Predicting a sequence makes the actions consistent. If each time step were sampled alone, one step could
+                        choose the left and the next the right. A sequence is drawn as one vector, so its actions belong to the
+                        same demonstration mode. With <InlineMath math="T_a = 1"/> this advantage is lost between predictions.
+                        With <InlineMath math="T_a = T_p"/> the robot acts without feedback for the whole sequence. The authors
+                        find that <InlineMath math="T_a = 8"/> works best for most of their tasks.
+                    </p>
+                    <p>
+                        The action horizon also hides the computation time. Suppose that sampling takes 0.1 s and the robot
+                        executes 10 actions per second. During one prediction the robot performs one action of the old sequence,
+                        so the first action of the new sequence is already in the past. For <InlineMath math="T_a = 1"/> the
+                        robot would have to wait before every action. With <InlineMath math="T_a = 8"/>, one prediction per 0.8
+                        s suffices.
+                    </p>
+                    <p>
+                        The authors also find that position commands work better than velocity commands with this method. Two
+                        reasons they give are that multimodality is more pronounced in positions and that errors in velocities
+                        accumulate.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        논문은 세 가지 길이를 구별한다. Observation horizon <InlineMath math="T_o"/>는 신경망에 넣는 최근 관측의 수, prediction horizon{" "}
+                        <InlineMath math="T_p"/>는 예측하는 행동의 수, action horizon <InlineMath math="T_a \le T_p"/>는 다시 예측하기 전까지 실행하는
+                        행동의 수다. 이 페이지에서는 <InlineMath math="T_o = 1"/>, <InlineMath math="T_p = H = 8"/>,{" "}
+                        <InlineMath math="T_a = E = 4"/>다.
+                    </p>
+                    <p>
+                        행동을 여러 개 묶어서 예측하면 서로 일관성이 생긴다. 시각마다 따로 뽑으면 한 번은 왼쪽을, 다음에는 오른쪽을 고를 수 있다. Sequence 하나를 벡터로 뽑으면 그 안의 행동은 같은
+                        mode에 속한다. <InlineMath math="T_a = 1"/>이면 예측과 예측 사이에서 이 장점이 사라지고, <InlineMath math="T_a = T_p"/>이면
+                        sequence가 끝날 때까지 feedback 없이 움직인다. 저자들은 대부분의 과제에서 <InlineMath math="T_a = 8"/>이 가장 좋았다고 보고한다.
+                    </p>
+                    <p>
+                        Action horizon은 계산 시간도 감춰 준다. Sampling에 0.1초가 걸리고 로봇이 1초에 행동 10개를 실행한다고 하자. 예측하는 동안 로봇은 예전 sequence의 행동
+                        하나를 하므로, 새 sequence의 첫 행동은 이미 지난 시각의 것이다. <InlineMath math="T_a = 1"/>이면 행동할 때마다 기다려야 한다.{" "}
+                        <InlineMath math="T_a = 8"/>이면 0.8초에 한 번만 예측하면 된다.
+                    </p>
+                    <p>
+                        저자들은 이 방법에서 속도 명령보다 위치 명령이 더 잘 된다는 것도 발견했다. 위치에서 multimodality가 더 뚜렷하고, 속도의 오차는 누적된다는 두 가지 이유를 든다.
+                    </p>
+                </>}
+            />
+
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
@@ -236,6 +537,61 @@ const DiffusionPolicyPage = () => {
                 </ol>}
             />
 
+            <Proof title={t("The bound on the log-likelihood as a sum over the levels", "단계별 합으로 쓴 log-likelihood의 상한")}>
+                <T
+                    en={<p>
+                        Write <InlineMath math="x^{1:K}"/> for all noisy levels. Insert{" "}
+                        <InlineMath math="q(x^{1:K} \mid x^0)"/> into the marginal likelihood and apply the inequality of
+                        Jensen to the convex function <InlineMath math="-\log"/>:
+                    </p>}
+                    ko={<p>
+                        Noise가 섞인 모든 단계를 <InlineMath math="x^{1:K}"/>로 쓴다. Marginal likelihood에{" "}
+                        <InlineMath math="q(x^{1:K} \mid x^0)"/>를 넣고 convex 함수인 <InlineMath math="-\log"/>에 Jensen 부등식을
+                        적용한다.
+                    </p>}
+                />
+                <BlockMath math="-\log p_\theta(x^0) = -\log \mathbb{E}_q\Big[ \frac{p_\theta(x^{0:K})}{q(x^{1:K} \mid x^0)} \Big] \le \mathbb{E}_q\Big[ -\log p(x^K) - \sum_{k=1}^{K} \log \frac{p_\theta(x^{k-1} \mid x^k)}{q(x^k \mid x^{k-1})} \Big]"/>
+                <Terms items={[
+                    ["p_\\theta(x^{0:K})", <T en={<>joint density of the reverse process, <InlineMath math="p(x^K) \prod_k p_\theta(x^{k-1} \mid x^k)"/></>} ko={<>reverse process의 결합 확률밀도 <InlineMath math="p(x^K) \prod_k p_\theta(x^{k-1} \mid x^k)"/></>}/>],
+                    ["q(x^{1:K} \\mid x^0)", t("forward process; it has no parameters", "forward process. 학습할 파라미터가 없다")],
+                    ["p(x^K)", t("standard Gaussian from which sampling starts", "sampling을 시작하는 표준 Gaussian")],
+                    ["\\mathbb{E}_q", t("expectation over the forward process", "forward process에 대한 기댓값")],
+                ]}/>
+                <T
+                    en={<p>
+                        For <InlineMath math="k \ge 2"/>, Bayes' rule reverses the forward step,{" "}
+                        <InlineMath math="q(x^k \mid x^{k-1}) = q(x^{k-1} \mid x^k, x^0)\, q(x^k \mid x^0) / q(x^{k-1} \mid x^0)"/>.
+                        In the sum of logarithms the ratios <InlineMath math="q(x^k \mid x^0)/q(x^{k-1} \mid x^0)"/>{" "}
+                        telescope to <InlineMath math="q(x^K \mid x^0)/q(x^1 \mid x^0)"/>. The factor{" "}
+                        <InlineMath math="q(x^1 \mid x^0)"/> cancels against the term <InlineMath math="k = 1"/>. What
+                        remains is
+                    </p>}
+                    ko={<p>
+                        <InlineMath math="k \ge 2"/>에서는 Bayes 정리로 forward step의 방향을 바꾼다.{" "}
+                        <InlineMath math="q(x^k \mid x^{k-1}) = q(x^{k-1} \mid x^k, x^0)\, q(x^k \mid x^0) / q(x^{k-1} \mid x^0)"/>이다.
+                        로그의 합에서 비 <InlineMath math="q(x^k \mid x^0)/q(x^{k-1} \mid x^0)"/>는 차례로 지워져{" "}
+                        <InlineMath math="q(x^K \mid x^0)/q(x^1 \mid x^0)"/>만 남는다. <InlineMath math="q(x^1 \mid x^0)"/>는{" "}
+                        <InlineMath math="k = 1"/>인 항과 지워진다. 남는 것은 다음과 같다.
+                    </p>}
+                />
+                <BlockMath math="\begin{gathered} \underbrace{D_{\mathrm{KL}}\big(q(x^K \mid x^0) \,\|\, p(x^K)\big)}_{\text{constant } C} + \sum_{k=2}^{K} \mathbb{E}_q\Big[ D_{\mathrm{KL}}\big(q(x^{k-1} \mid x^k, x^0) \,\|\, p_\theta(x^{k-1} \mid x^k)\big) \Big] \\[4pt] +\; \underbrace{\mathbb{E}_q\big[-\log p_\theta(x^0 \mid x^1)\big]}_{L_1} \end{gathered}"/>
+                <Terms items={[
+                    ["C", t("does not depend on θ; it is small when the last level is almost pure noise", "θ와 무관하다. 마지막 단계가 거의 noise뿐이면 작다")],
+                    ["L_1", t("last denoising step", "마지막 denoising step")],
+                    ["q(x^{k-1} \\mid x^k, x^0)", t("posterior computed above", "위에서 구한 posterior")],
+                    ["p_\\theta(x^{k-1} \\mid x^k)", t("learned reverse step", "학습하는 reverse step")],
+                    ["D_{\\mathrm{KL}}", "KL divergence"],
+                ]}/>
+                <T
+                    en={<p>
+                        This is the first inequality of the next proof. <InlineMath math="\blacksquare"/>
+                    </p>}
+                    ko={<p>
+                        이것이 다음 증명의 첫 부등식이다. <InlineMath math="\blacksquare"/>
+                    </p>}
+                />
+            </Proof>
+
             <Proof title={t("Why predicting the noise is maximum likelihood, up to weights", "Noise 예측이 가중치를 빼면 maximum likelihood인 이유")}>
                 <T
                     en={<>
@@ -244,7 +600,7 @@ const DiffusionPolicyPage = () => {
                             <InlineMath math="p_\theta(x^{k-1} \mid x^k) = \mathcal{N}(\mu_\theta, \sigma_k^2 I)"/> with{" "}
                             <InlineMath math="\sigma_k"/> fixed. The observation conditions every term and is left out.
                         </p>
-                        <p><strong>Step 1.</strong> The inequality of Jensen bounds the negative log-likelihood by a sum over the
+                        <p><strong>Step 1.</strong> Jensen's inequality bounds the negative log-likelihood by a sum over the
                             levels:</p>
                         <BlockMath math={String.raw`-\log p_\theta(x^0) \le \sum_{k=2}^{K} \mathbb{E}_q\Big[D_{\mathrm{KL}}\big(q(x^{k-1} \mid x^k, x^0) \,\|\, p_\theta(x^{k-1} \mid x^k)\big)\Big] + L_1 + C`}/>
                         <Terms items={[
@@ -254,7 +610,7 @@ const DiffusionPolicyPage = () => {
                             ["C", "term of level K, independent of θ"],
                         ]}/>
                         <p>
-                            <strong>Step 2.</strong> By the rule of Bayes, <InlineMath math="q(x^{k-1} \mid x^k, x^0)"/> is a product of
+                            <strong>Step 2.</strong> By Bayes' rule, <InlineMath math="q(x^{k-1} \mid x^k, x^0)"/> is a product of
                             Gaussians and hence Gaussian. Completing the square gives the variance{" "}
                             <InlineMath math="\sigma_k^2"/> from the sampling formula and the mean
                         </p>
@@ -394,6 +750,11 @@ const DiffusionPolicyPage = () => {
                     A. Nichol, P. Dhariwal,{" "}
                     <a href="https://arxiv.org/abs/2102.09672" target="_blank" rel="noopener noreferrer">
                         <em>Improved Denoising Diffusion Probabilistic Models</em></a>, ICML 2021.
+                </li>
+                <li>
+                    J. Song, C. Meng, S. Ermon,{" "}
+                    <a href="https://arxiv.org/abs/2010.02502" target="_blank" rel="noopener noreferrer">
+                        <em>Denoising Diffusion Implicit Models</em></a>, ICLR 2021.
                 </li>
             </ul>
         </>
