@@ -14,6 +14,7 @@ const section: ISection = {
     contents: lazy(() => import("./intro")),
     sections: [
         {en: "Optimizing the Policy Directly", ko: "정책을 직접 최적화하기"},
+        {en: "The Common Problem and the Score Function", ko: "공통 문제와 score function"},
         {en: "How the Methods Differ", ko: "방법들의 차이"},
         {en: "Notation and Background", ko: "표기와 배경"},
     ],
@@ -95,8 +96,10 @@ const section: ISection = {
             },
             contents: lazy(() => import("./ppo")),
             sections: [
+                {en: "The Surrogate Objective and Its Range", ko: "Surrogate objective와 그 유효 범위"},
                 {en: "The Clipped Objective", ko: "Clipping을 쓴 objective"},
                 {en: "The KL Penalty Variant", ko: "KL penalty를 쓰는 변형"},
+                {en: "Advantages and Value Targets", ko: "Advantage와 value target"},
                 {en: "Details That Affect the Result", ko: "결과를 좌우하는 구현 세부"},
                 {en: "Properties and Complexity", ko: "성질과 복잡도"},
                 {en: "The Algorithm", ko: "알고리즘"},

@@ -94,6 +94,59 @@ const DecisionTransformerPage = () => {
                     </p>
                 </>}
             />
+            <T
+                en={<>
+                    <p>
+                        <strong>One logged walk.</strong> Suppose a walk takes three moves at a cost of 1 each, and the third
+                        move also ends in the dead end, which costs another 30. The rewards are −1, −1, −31. Adding from the
+                        back gives <InlineMath math="\hat R_3 = -31"/>, <InlineMath math="\hat R_2 = -32"/>,{" "}
+                        <InlineMath math="\hat R_1 = -33"/>, and the sequence is{" "}
+                        <InlineMath math="(-33, s_1, a_1, -32, s_2, a_2, -31, s_3, a_3)"/>. It contributes three classification
+                        examples, one per action. The same state also occurs in other walks with other labels, for example in a
+                        successful one with <InlineMath math="-9"/>. The network therefore sees which action followed for each
+                        pair of a state and a return.
+                    </p>
+                    <p>
+                        <strong>At test time</strong> the return is an input chosen by the user. If −13 is requested at the
+                        start and the first move costs 1, the second input is −12. After eleven further moves it is −1, and one
+                        move remains. The request counts down like the labels in the data, so the model stays in the region it
+                        was trained on as long as the environment follows the request. If the first move costs 5 instead of 1,
+                        the next request is −8, which is more than can still be reached, and the model must act on a combination
+                        that may be absent from the data.
+                    </p>
+                    <p>
+                        The conditional distribution above differs from imitation of the best walks. Chen et al. compare it with
+                        behavior cloning on the top X% of the trajectories by return. That method discards most of the data.
+                        Decision Transformer trains on all of it, and the label tells the model how good each walk was.
+                    </p>
+                    <p>
+                        For continuous actions the output is a vector and the loss is the mean squared error, which corresponds
+                        to a Gaussian policy with fixed variance.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>기록 하나의 예.</strong> 어떤 걸음이 세 번 움직이고 한 번에 1씩 잃었는데, 세 번째에 막다른 곳에 들어가 30을 더 잃었다고 하자. 보상은 −1, −1,
+                        −31이다. 뒤에서부터 더하면 <InlineMath math="\hat R_3 = -31"/>, <InlineMath math="\hat R_2 = -32"/>,{" "}
+                        <InlineMath math="\hat R_1 = -33"/>이고 시퀀스는{" "}
+                        <InlineMath math="(-33, s_1, a_1, -32, s_2, a_2, -31, s_3, a_3)"/>이다. 행동마다 하나씩 분류 문제 세 개가 생긴다. 같은 상태가 다른
+                        걸음에서는 다른 return과 함께 나온다. 예를 들어 성공한 걸음에서는 <InlineMath math="-9"/>와 함께 나온다. 그래서 신경망은 상태와 return의 쌍마다 어떤
+                        행동이 이어졌는지를 보게 된다.
+                    </p>
+                    <p>
+                        <strong>실행할 때</strong> return은 사용자가 정하는 입력이다. 출발점에서 −13을 요청하고 첫 이동에 1을 잃으면 두 번째 입력은 −12다. 열한 번 더 움직이면
+                        −1이 되고 한 번이 남는다. 요청이 데이터의 return처럼 줄어들므로, 환경이 요청대로 움직이는 동안에는 입력이 학습한 범위 안에 머문다. 첫 이동에서 1이 아니라 5를 잃으면 다음
+                        요청은 −8이 된다. 앞으로 얻을 수 있는 값보다 큰 요청이고, 모델은 데이터에 없을 수도 있는 조합에서 행동해야 한다.
+                    </p>
+                    <p>
+                        위의 조건부 확률분포를 배우는 것은 좋은 걸음만 골라 흉내 내는 것과 다르다. Chen et al.은 return이 상위 X%인 trajectory만 쓰는 behavior cloning과
+                        비교한다. 이 방법은 데이터를 대부분 버린다. Decision Transformer는 모든 데이터로 학습하고, 각 걸음이 얼마나 좋았는지는 return으로 알려 준다.
+                    </p>
+                    <p>
+                        연속 행동이면 출력은 벡터이고 손실은 평균 제곱 오차다. 분산이 고정된 Gaussian 정책에 해당한다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Causal Self-Attention", "Causal self-attention")}</h2>
             <T
@@ -138,6 +191,164 @@ const DecisionTransformerPage = () => {
                     </p>
                 </>}
             />
+            <T
+                en={<>
+                    <p>
+                        <strong>The mask and the scale with numbers.</strong> Let the scores of one query with three tokens be
+                        2, 1 and 0. Without a mask the weights are <InlineMath math="e^2, e^1, e^0"/> divided by their sum, that
+                        is 0.665, 0.245 and 0.090. If the query belongs to the second token, the third score becomes{" "}
+                        <InlineMath math="-\infty"/> and the weights are 0.731, 0.269 and 0. The third token has no influence on
+                        this output, and changing it changes no earlier prediction. A single pass over a window can therefore
+                        train all of its actions at once.
+                    </p>
+                    <p>
+                        The factor <InlineMath math="1/\sqrt d"/> keeps the scores in a useful range. If the{" "}
+                        <InlineMath math="d"/> components of a query and a key are independent with mean 0 and variance 1, their
+                        inner product has variance <InlineMath math="d"/>. For <InlineMath math="d = 32"/> its standard
+                        deviation is 5.7, and a difference of that size gives one token a weight of 0.997 against the other. The
+                        softmax would then have almost no gradient. Dividing by <InlineMath math="\sqrt d"/> restores variance
+                        1.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>Mask와 크기 조절의 예.</strong> Query 하나가 token 세 개에 준 점수가 2, 1, 0이라고 하자. Mask가 없으면 가중치는{" "}
+                        <InlineMath math="e^2, e^1, e^0"/>을 합으로 나눈 0.665, 0.245, 0.090이다. 이 query가 두 번째 token의 것이라면 세 번째 점수가{" "}
+                        <InlineMath math="-\infty"/>가 되어 가중치는 0.731, 0.269, 0이다. 세 번째 token은 이 출력에 영향을 주지 못하고, 그 token을 바꿔도 앞의
+                        예측은 달라지지 않는다. 그래서 window를 한 번 통과시키면 그 안의 모든 행동을 한꺼번에 학습할 수 있다.
+                    </p>
+                    <p>
+                        <InlineMath math="1/\sqrt d"/>는 점수를 알맞은 범위에 두기 위한 것이다. Query와 key의 성분 <InlineMath math="d"/>개가 독립이고 평균
+                        0, 분산 1이면 내적의 분산은 <InlineMath math="d"/>다. <InlineMath math="d = 32"/>이면 표준편차가 5.7이고, 점수 차이가 이 정도이면 두
+                        token 가운데 한쪽의 가중치가 0.997이 된다. 그러면 softmax의 기울기가 거의 0이다. <InlineMath math="\sqrt d"/>로 나누면 분산이 다시 1이 된다.
+                    </p>
+                </>}
+            />
+
+            <h2>{t("Combining Parts of Different Trajectories", "서로 다른 trajectory의 연결")}</h2>
+            <T
+                en={<p>
+                    The bootstrap of a value function joins trajectories. A return label does not. Take two logs that share
+                    the state <InlineMath math="m"/>:
+                </p>}
+                ko={<p>
+                    Value function의 bootstrap은 서로 다른 trajectory를 이어 준다. Return을 적어 두는 것으로는 그렇게 되지 않는다. 상태{" "}
+                    <InlineMath math="m"/>을 함께 지나는 기록 두 개를 보자.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Log", "기록")}</th><th>{t("Path", "경로")}</th><th>{t("Reward", "보상")}</th><th>{t("Label at the first state", "첫 상태의 return")}</th><th><T en={<>Label at <InlineMath math="m"/></>} ko={<><InlineMath math="m"/>의 return</>}/></th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td><T en={<><InlineMath math="s \to m \to"/> dead end</>} ko={<><InlineMath math="s \to m \to"/> 막다른 곳</>}/></td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>{t("0 (right)", "0 (오른쪽)")}</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><T en={<><InlineMath math="x \to m \to"/> goal</>} ko={<><InlineMath math="x \to m \to"/> 목표</>}/></td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>{t("1 (up)", "1 (위)")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<>
+                    <p>
+                        The best path from <InlineMath math="s"/> goes through <InlineMath math="m"/> to the goal. Q-learning
+                        finds it from these logs: <InlineMath math="Q(m, \text{up}) = 1"/> gives{" "}
+                        <InlineMath math="Q(s, \text{to } m) = \gamma"/>. In the labels the state <InlineMath math="s"/> occurs
+                        only with the return 0. A request of 1 at <InlineMath math="s"/> is an input the model has never seen,
+                        and nothing in the training defines its answer.
+                    </p>
+                    <p>
+                        If the network happens to move to <InlineMath math="m"/> anyway, the context decides what follows. A
+                        model that sees only the current step receives <InlineMath math="(1, m)"/>, which is in the data, and
+                        goes up. A model with a longer context receives <InlineMath math="(1, s, a, 1, m)"/>, a sequence that no
+                        log contains. A successful combination thus depends on how the network generalizes and is not produced
+                        by the objective. Chen et al. do report such cases in a shortest-path problem on a graph. For the demo
+                        of this page we removed the logs of the short way and trained with a context of 1 and of 6, with five
+                        seeds each. In all ten runs the model that was asked for −13 walked the long way and obtained −19.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <InlineMath math="s"/>에서 가장 좋은 길은 <InlineMath math="m"/>을 지나 목표로 가는 것이다. Q-learning은 이 기록에서 그 길을 찾는다.{" "}
+                        <InlineMath math="Q(m, \text{up}) = 1"/>이므로 <InlineMath math="Q(s, \text{to } m) = \gamma"/>가 된다.
+                        Return을 적어 둔 데이터에서 상태 <InlineMath math="s"/>는 return 0과만 함께 나온다. <InlineMath math="s"/>에서 1을 요청하면 모델이 본
+                        적 없는 입력이 되고, 어떻게 답해야 하는지는 학습에서 정해지지 않는다.
+                    </p>
+                    <p>
+                        신경망이 그래도 <InlineMath math="m"/>으로 움직였다면 그다음은 context에 달려 있다. 현재 스텝만 보는 모델은 데이터에 있는 입력{" "}
+                        <InlineMath math="(1, m)"/>을 받으므로 위로 간다. Context가 더 긴 모델은 <InlineMath math="(1, s, a, 1, m)"/>을 받는데, 이런
+                        시퀀스는 어느 기록에도 없다. 따라서 연결에 성공하느냐는 신경망의 generalization에 달려 있고, objective가 만들어 내는 결과가 아니다. Chen et al.은 그래프의
+                        최단 경로 문제에서 이런 연결이 나타났다고 보고한다. 이 페이지의 데모에서는 짧은 길의 기록을 빼고 context를 1과 6으로 두어 seed 다섯 개씩 학습해 보았다. 열 번 모두
+                        −13을 요청받은 모델이 먼 길로 가서 −19를 얻었다.
+                    </p>
+                </>}
+            />
+
+            <h2>{t("Stochastic Outcomes", "Stochastic한 결과")}</h2>
+            <T
+                en={<p>
+                    The label is the return that happened, not the expected one. Let a single decision offer two actions,
+                    each taken in half of the logs. Action A pays 10 or 0 with probability <InlineMath math="\tfrac12"/>{" "}
+                    each, action B always pays 6. For each request Bayes' rule gives the policy, and the policy gives
+                    the mean return that is obtained:
+                </p>}
+                ko={<p>
+                    적어 둔 return은 실제로 나온 값이고 기댓값이 아니다. 한 번의 결정에서 두 행동 가운데 하나를 고르고, 기록에는 두 행동이 절반씩 들어 있다고 하자. 행동 A는 각각 1/2의
+                    확률로 10이나 0을 주고, 행동 B는 언제나 6을 준다. 요청한 return마다 Bayes 정리로 정책을 구하고, 그 정책으로 실제로 얻는 평균 return을 계산할 수 있다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Requested return", "요청한 return")}</th><th><InlineMath math="P(A \mid R)"/></th><th>{t("Mean return obtained", "실제로 얻는 평균 return")}</th></tr></thead>
+                    <tbody>
+                    <tr><td>10</td><td><InlineMath math="\frac{0.5 \cdot 0.5}{0.5 \cdot 0.5 + 0.5 \cdot 0} = 1"/></td><td>5</td></tr>
+                    <tr><td>6</td><td><InlineMath math="\frac{0.5 \cdot 0}{0.5 \cdot 0 + 0.5 \cdot 1} = 0"/></td><td>6</td></tr>
+                    <tr><td>0</td><td><InlineMath math="\frac{0.5 \cdot 0.5}{0.5 \cdot 0.5 + 0.5 \cdot 0} = 1"/></td><td>5</td></tr>
+                    <tr>
+                        <td>8</td>
+                        <td><T en={<><InlineMath math="0/0"/>, not defined</>} ko={<><InlineMath math="0/0"/>. 정의되지 않음</>}/></td>
+                        <td>{t("Depends on the network", "신경망에 따라 다름")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<>
+                    <p>
+                        Asking for more gives less. A request of 10 is a statement about luck, and the model answers with the
+                        action that was lucky. The requests 10 and 0 even produce the same policy. More data do not help,
+                        because the conditional distribution is already exact here. Expected values, as learned by Q-learning,
+                        order the actions correctly.
+                    </p>
+                    <p>
+                        The method is therefore suited to environments that are close to deterministic, and to data in which
+                        good returns occur together with the start states of interest. Brandfonbrener et al. (2022) prove
+                        guarantees under assumptions of this kind and show that they are stronger than those of dynamic
+                        programming. Paster et al. (2022) replace the observed return by a statistic that does not depend on the
+                        randomness of the environment.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        더 많이 요청했는데 더 적게 얻는다. 10이라는 요청에는 운이 좋았다는 조건이 들어 있고, 모델은 운이 좋았던 행동으로 답한다. 10과 0을 요청하면 정책까지 똑같다. 여기서는 조건부
+                        확률분포가 이미 정확하므로 데이터를 늘려도 달라지지 않는다. Q-learning처럼 기댓값을 배우면 행동의 순서를 올바르게 매긴다.
+                    </p>
+                    <p>
+                        따라서 이 방법은 deterministic에 가까운 환경에, 그리고 관심 있는 출발 상태에서 좋은 return이 실제로 나온 데이터에 알맞다. Brandfonbrener et
+                        al.(2022)은 이런 가정에서 성립하는 보장을 증명하고, 그 가정이 dynamic programming에 필요한 가정보다 강하다는 것을 보였다. Paster et al.(2022)은
+                        관측한 return 대신 환경의 무작위성에 의존하지 않는 통계량을 쓴다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
@@ -168,6 +379,39 @@ const DecisionTransformerPage = () => {
                     <li><strong>비용</strong>: attention은 층과 window마다 <InlineMath math="O(K^2 d)"/>, 행렬 곱은{" "}
                         <InlineMath math="O(K d^2)"/>이 든다.</li>
                 </ul>}
+            />
+            <h3>{t("Choosing the request and the context", "요청할 return과 context의 선택")}</h3>
+            <T
+                en={<>
+                    <p>
+                        The request should be a return that occurs in the data for similar start states, or slightly more. Chen
+                        et al. use one or five times the largest return of the data set for the Atari games and values derived
+                        from expert returns for the continuous tasks. They observe that the obtained return follows the request
+                        over a wide range, and that a request above the largest logged return sometimes leads to a better
+                        result. This is extrapolation of the network, and it has to be tested in the environment. Several
+                        requests can be evaluated with one trained model, which is an advantage over methods that need a new
+                        training run for every setting.
+                    </p>
+                    <p>
+                        The context length <InlineMath math="K"/> matters when a single state does not identify the situation.
+                        The paper uses 30 steps for most Atari games and 20 for most of the continuous tasks. In a fully
+                        observed Markov problem one step contains all information about the future. A longer context can still
+                        help, because the past shows which kind of behaviour the logged walk belongs to.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        요청할 return은 비슷한 출발 상태에서 데이터에 실제로 나온 값이거나 그보다 조금 큰 값이어야 한다. Chen et al.은 Atari 게임에는 데이터 최대 return의 1배나
+                        5배를, 연속 제어 과제에는 expert의 return을 기준으로 정한 값을 쓴다. 이들은 넓은 범위에서 실제 return이 요청을 따라가며, 데이터의 최대 return보다 큰 값을
+                        요청했을 때 결과가 더 좋아지는 경우도 있다고 보고한다. 이것은 신경망의 extrapolation이므로 환경에서 확인해야 한다. 학습한 모델 하나로 여러 요청을 시험할 수 있다는 점은,
+                        설정마다 다시 학습해야 하는 방법에 비해 편리하다.
+                    </p>
+                    <p>
+                        Context 길이 <InlineMath math="K"/>는 상태 하나로 상황을 구별할 수 없을 때 영향을 준다. 논문은 대부분의 Atari 게임에 30스텝, 대부분의 연속 제어 과제에
+                        20스텝을 쓴다. 완전히 관측되는 Markov 문제에서는 한 스텝에 앞날에 대한 정보가 모두 들어 있다. 그래도 긴 context가 도움이 될 수 있다. 지나온 기록을 보면 지금의 걸음이
+                        어떤 종류의 행동 방식에서 나왔는지 알 수 있기 때문이다.
+                    </p>
+                </>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
@@ -295,7 +539,7 @@ const DecisionTransformerPage = () => {
                         By the end the model delivers what was requested, including the bad result. Turn <code>condition</code> off
                         and all three requests give the same walk. Turn <code>shortcut</code> off to remove the
                         logs of the short way. All of its cells are still covered by other walks, and IQL finds it from such data.
-                        Decision Transformer does not produce it when asked for −13.
+                        Decision Transformer does not produce it when asked for −13, and takes the long way instead.
                     </p>
                 </>}
                 ko={<>
@@ -308,7 +552,7 @@ const DecisionTransformerPage = () => {
                     <p>
                         학습이 끝나면 모델은 나쁜 결과까지 포함해 요청받은 대로 움직인다. <code>condition</code>을 끄면 무엇을 요청하든 같은 길로
                         간다. <code>shortcut</code>을 끄면 짧은 길을 간 기록이 빠진다. 그 길의 칸들은 여전히 다른 걸음들이 지나가고, IQL은 그런
-                        데이터에서 짧은 길을 찾아낸다. Decision Transformer는 −13을 요청해도 그 길로 가지 못한다.
+                        데이터에서 짧은 길을 찾아낸다. Decision Transformer는 −13을 요청해도 먼 길로 간다.
                     </p>
                 </>}
             />

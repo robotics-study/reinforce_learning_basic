@@ -101,6 +101,57 @@ const QLearningPage = () => {
                 </>}
             />
 
+            <h2>{t("Updates Computed by Hand", "손으로 계산한 갱신")}</h2>
+            <T
+                en={<p>
+                    Two states A and B suffice to see what off-policy learning means. In A, "stay" keeps the agent in A and
+                    "go" leads to B. In B, "back" leads to A and "exit" ends the episode with reward 1. All other rewards
+                    are 0, <InlineMath math="\gamma = 0.9"/> and <InlineMath math="\alpha = 0.5"/>. The agent repeats a
+                    wasteful episode: go, back, go, exit. It never evaluates this behaviour. The table lists the first two
+                    episodes, starting from zeros.
+                </p>}
+                ko={<p>
+                    Off-policy 학습이 무엇을 뜻하는지는 상태 A와 B 두 개로도 볼 수 있다. A에서 stay를 하면 A에 머물고 go를 하면 B로 간다. B에서 back을 하면 A로 돌아가고
+                    exit를 하면 보상 1을 받고 episode가 끝난다. 다른 보상은 모두 0이고 <InlineMath math="\gamma = 0.9"/>,{" "}
+                    <InlineMath math="\alpha = 0.5"/>다. Agent는 go, back, go, exit로 이어지는 낭비가 많은 episode를 되풀이한다. 갱신은 이 행동 방식을
+                    평가하지 않는다. 표는 0에서 시작한 처음 두 episode다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>Episode</th><th>{t("Pair", "쌍")}</th><th><InlineMath math="\max_{a'} Q(s', a')"/></th><th>Target</th><th>{t("New entry", "새 값")}</th></tr></thead>
+                    <tbody>
+                    <tr><td>1</td><td>A, go</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>B, back</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>A, go</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>B, exit</td><td>0 (terminal)</td><td>1</td><td><InlineMath math="0 + 0.5\,(1 - 0) = 0.5"/></td></tr>
+                    <tr><td>2</td><td>A, go</td><td>0.5</td><td>0.45</td><td><InlineMath math="0 + 0.5\,(0.45 - 0) = 0.225"/></td></tr>
+                    <tr><td>2</td><td>B, back</td><td>0.225</td><td>0.2025</td><td><InlineMath math="0 + 0.5\,(0.2025 - 0) = 0.10125"/></td></tr>
+                    <tr><td>2</td><td>A, go</td><td>0.5</td><td>0.45</td><td><InlineMath math="0.225 + 0.5\,(0.45 - 0.225) = 0.3375"/></td></tr>
+                    <tr><td>2</td><td>B, exit</td><td>0 (terminal)</td><td>1</td><td><InlineMath math="0.5 + 0.5\,(1 - 0.5) = 0.75"/></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    After "go" the agent took "back" once and "exit" once. The target of (A, go) uses the value of "exit"
+                    both times. The limit follows from the optimality equation:{" "}
+                    <InlineMath math="q_*(B, \text{exit}) = 1"/>,{" "}
+                    <InlineMath math="q_*(A, \text{go}) = 0.9 \cdot 1 = 0.9"/>, and both{" "}
+                    <InlineMath math="q_*(A, \text{stay})"/> and <InlineMath math="q_*(B, \text{back})"/> equal{" "}
+                    <InlineMath math="0.9 \cdot 0.9 = 0.81"/>. The entry of (A, stay) remains 0, however, because this
+                    behaviour never tries it. Off-policy learning is free in how it explores, but it must explore every
+                    pair.
+                </p>}
+                ko={<p>
+                    Go 다음에 agent는 back을 한 번, exit를 한 번 했다. 그런데 (A, go)의 target은 두 번 모두 exit의 값을 쓴다. 극한은 optimality
+                    equation에서 나온다. <InlineMath math="q_*(B, \text{exit}) = 1"/>이고{" "}
+                    <InlineMath math="q_*(A, \text{go}) = 0.9 \cdot 1 = 0.9"/>이며, <InlineMath math="q_*(A, \text{stay})"/>와{" "}
+                    <InlineMath math="q_*(B, \text{back})"/>은 모두 <InlineMath math="0.9 \cdot 0.9 = 0.81"/>이다. 다만 (A, stay)의
+                    값은 계속 0에 머문다. 이 행동 방식으로는 한 번도 해 보지 않기 때문이다. Off-policy 학습에서 exploration 방법은 자유롭게 정할 수 있지만 모든 쌍을 시도해야 한다.
+                </p>}
+            />
+
             <h2>{t("Cliff Walking Example", "Cliff Walking 예제")}</h2>
             <T
                 en={<p>
@@ -121,6 +172,301 @@ const QLearningPage = () => {
                     최적이 아니었을 뿐이다.
                 </p>}
             />
+
+            <h2>{t("Convergence to the Optimal Value", "Optimal value로의 수렴")}</h2>
+            <T
+                en={<p>
+                    Assume a finite MDP and <InlineMath math="\gamma < 1"/>. Write the right-hand side of the optimality
+                    equation as an operator on tables:
+                </p>}
+                ko={<p>
+                    유한한 MDP이고 <InlineMath math="\gamma < 1"/>이라고 가정한다. Optimality equation의 우변을 표에 작용하는 operator로 쓴다.
+                </p>}
+            />
+            <BlockMath math="(\mathcal{T} Q)(s, a) = \mathbb{E}\big[R + \gamma \max_{a'} Q(S', a') \,\big|\, s, a\big]"/>
+            <Terms items={[
+                ["\\mathcal{T}", <T en={<><strong>new term</strong>: Bellman optimality operator, which maps a table to a new table</>} ko={<><strong>새로 추가된 항</strong>. 표를 새 표로 바꾸는 Bellman optimality operator</>}/>],
+                ["Q", t("any table of action values", "임의의 action value 표")],
+                ["R, S'", t("random reward and next state after (s, a)", "(s, a) 다음에 나오는 보상과 다음 상태(확률변수)")],
+                ["\\gamma", t("discount factor, here below 1", "discount factor. 여기서는 1보다 작다")],
+            ]}/>
+            <T
+                en={<p>
+                    The operator brings any two tables closer together. The first step is an inequality for maxima. For
+                    numbers <InlineMath math="x_a, y_a"/>, let <InlineMath math="a^*"/> attain{" "}
+                    <InlineMath math="\max_a x_a"/>. Then{" "}
+                    <InlineMath math="\max_a x_a - \max_a y_a \le x_{a^*} - y_{a^*} \le \max_a |x_a - y_a|"/>, and
+                    exchanging <InlineMath math="x"/> and <InlineMath math="y"/> gives the same bound for the negative. In
+                    the difference of two applications of <InlineMath math="\mathcal{T}"/> the rewards cancel, and the
+                    expectation of a quantity is at most its largest value:
+                </p>}
+                ko={<p>
+                    이 operator는 임의의 두 표 사이의 거리를 줄인다. 먼저 최댓값에 대한 부등식이 필요하다. 수 <InlineMath math="x_a, y_a"/>에서{" "}
+                    <InlineMath math="\max_a x_a"/>를 주는 행동을 <InlineMath math="a^*"/>라 하면{" "}
+                    <InlineMath math="\max_a x_a - \max_a y_a \le x_{a^*} - y_{a^*} \le \max_a |x_a - y_a|"/>이다.{" "}
+                    <InlineMath math="x"/>와 <InlineMath math="y"/>를 바꾸면 부호가 반대인 경우도 같은 값을 넘지 않는다.{" "}
+                    <InlineMath math="\mathcal{T}"/>를 적용한 두 결과의 차이에서는 보상이 지워지고, 기댓값은 가장 큰 값을 넘지 않는다.
+                </p>}
+            />
+            <BlockMath math="\begin{gathered} |(\mathcal{T}Q_1)(s,a) - (\mathcal{T}Q_2)(s,a)| = \gamma\, \Big|\mathbb{E}\big[\max_{a'} Q_1(S',a') - \max_{a'} Q_2(S',a')\big]\Big| \\[4pt] \le \gamma\, \mathbb{E}\big[\max_{a'} |Q_1(S',a') - Q_2(S',a')|\big] \le \gamma\, \lVert Q_1 - Q_2 \rVert_\infty \end{gathered}"/>
+            <Terms items={[
+                ["Q_1, Q_2", t("two arbitrary tables", "임의의 두 표")],
+                ["\\lVert \\cdot \\rVert_\\infty", t("sup norm: largest absolute entry", "sup norm. 절댓값이 가장 큰 원소")],
+                ["S'", t("next state after (s, a)", "(s, a) 다음 상태")],
+                ["\\gamma", t("discount factor; it is the contraction factor", "discount factor. 거리가 줄어드는 비율이다")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        <InlineMath math="\mathcal{T}"/> is therefore a contraction in the sup norm. By the Banach fixed-point
+                        theorem it has exactly one fixed point, which the optimality equation identifies as{" "}
+                        <InlineMath math="q_*"/>, and repeated application converges to it from any table with{" "}
+                        <InlineMath math="\lVert \mathcal{T}^k Q_0 - q_* \rVert_\infty \le \gamma^k \lVert Q_0 - q_* \rVert_\infty"/>.
+                        In the example with A and B the errors of this iteration, starting from zeros, are 1, 0.9, 0.81 and 0.
+                        No ratio exceeds <InlineMath math="\gamma = 0.9"/>.
+                    </p>
+                    <p>
+                        Q-learning cannot apply <InlineMath math="\mathcal{T}"/>. It moves one entry at a time toward a random
+                        sample whose mean is <InlineMath math="(\mathcal{T}Q)(s, a)"/>. The classical theorem (Watkins &amp;
+                        Dayan, 1992; Jaakkola et al., 1994; Tsitsiklis, 1994) states when this is enough. In a finite MDP with
+                        bounded rewards and <InlineMath math="\gamma < 1"/>, the table converges to <InlineMath math="q_*"/>{" "}
+                        with probability 1 if every pair is updated infinitely often and the step sizes used for every pair
+                        satisfy the Robbins-Monro conditions
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        따라서 <InlineMath math="\mathcal{T}"/>는 sup norm에서 contraction이다. Banach fixed-point theorem에 따라 fixed
+                        point는 하나뿐이고, optimality equation에 따라 그 점은 <InlineMath math="q_*"/>이다. 어떤 표에서 시작하든 반복해서 적용하면{" "}
+                        <InlineMath math="\lVert \mathcal{T}^k Q_0 - q_* \rVert_\infty \le \gamma^k \lVert Q_0 - q_* \rVert_\infty"/>를
+                        만족하며 수렴한다. A와 B의 예제에서 0에서 시작하면 이 반복의 오차는 1, 0.9, 0.81, 0이다. 어느 단계의 비율도{" "}
+                        <InlineMath math="\gamma = 0.9"/>를 넘지 않는다.
+                    </p>
+                    <p>
+                        Q-learning은 <InlineMath math="\mathcal{T}"/>를 직접 적용하지 못한다. 한 번에 값 하나를, 평균이{" "}
+                        <InlineMath math="(\mathcal{T}Q)(s, a)"/>인 무작위 sample 쪽으로 옮길 뿐이다. 이것으로 충분한 조건은 고전적인 정리에 나온다(Watkins
+                        &amp; Dayan, 1992, Jaakkola et al., 1994, Tsitsiklis, 1994). 보상이 유계인 유한한 MDP에서{" "}
+                        <InlineMath math="\gamma < 1"/>이고, 모든 쌍을 무한히 자주 갱신하며, 쌍마다 step size가 다음 Robbins-Monro 조건을 만족하면 표는 확률 1로{" "}
+                        <InlineMath math="q_*"/>에 수렴한다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\sum_{n=1}^{\infty} \alpha_n(s, a) = \infty, \qquad \sum_{n=1}^{\infty} \alpha_n(s, a)^2 < \infty"/>
+            <Terms items={[
+                ["\\alpha_n(s, a)", t("step size of the n-th update of the pair (s, a), in [0, 1]", "쌍 (s, a)를 n번째 갱신할 때의 step size. 0과 1 사이의 값이다")],
+                ["n", t("number of the update of this pair, not the time step", "전체 시간 스텝이 아니라 그 쌍을 갱신한 횟수")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        The first condition lets the estimate travel any distance, so that the start does not matter. The second
+                        makes the accumulated noise finite. For <InlineMath math="\alpha_n = n^{-\omega}"/> both hold when{" "}
+                        <InlineMath math="\tfrac12 < \omega \le 1"/>.
+                    </p>
+                    <p>
+                        The conditions say nothing about speed. Take a single state with one action that returns to itself with
+                        reward 0, and start at <InlineMath math="Q = 1"/>. The true value is 0, and each update multiplies the
+                        entry by <InlineMath math="1 - \alpha_n (1 - \gamma)"/>. With <InlineMath math="\gamma = 0.99"/> and{" "}
+                        <InlineMath math="\alpha_n = 1/n"/>, the entry is still 0.866 after a million updates, because the
+                        product decreases like <InlineMath math="n^{-(1-\gamma)}"/>. With{" "}
+                        <InlineMath math="\alpha_n = n^{-0.6}"/> it is 0.0019. Even-Dar and Mansour (2003) prove that a linear
+                        step size can need a time that is exponential in <InlineMath math="1/(1-\gamma)"/> and a polynomial one
+                        does not. The plain average, natural for a fixed target, is a poor choice when the target itself has to
+                        move.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        첫째 조건 덕분에 추정값은 얼마든지 멀리 이동할 수 있고, 시작값은 결과에 영향을 주지 않는다. 둘째 조건은 누적되는 noise를 유한하게 만든다.{" "}
+                        <InlineMath math="\alpha_n = n^{-\omega}"/>이면 <InlineMath math="\tfrac12 < \omega \le 1"/>일 때 두 조건이 모두
+                        성립한다.
+                    </p>
+                    <p>
+                        이 조건은 수렴 속도에 대해서는 아무것도 말해 주지 않는다. 보상 0을 받고 자기 자신으로 돌아오는 행동 하나만 있는 상태를 생각하고 <InlineMath math="Q = 1"/>에서
+                        시작하자. 참값은 0이고, 갱신할 때마다 값에 <InlineMath math="1 - \alpha_n (1 - \gamma)"/>가 곱해진다.{" "}
+                        <InlineMath math="\gamma = 0.99"/>이고 <InlineMath math="\alpha_n = 1/n"/>이면 백만 번 갱신한 뒤에도 값이 0.866이다. 이 곱이{" "}
+                        <InlineMath math="n^{-(1-\gamma)}"/>처럼 느리게 줄기 때문이다. <InlineMath math="\alpha_n = n^{-0.6}"/>이면 0.0019가
+                        된다. Even-Dar와 Mansour(2003)는 <InlineMath math="1/n"/> step size에서는 필요한 시간이{" "}
+                        <InlineMath math="1/(1-\gamma)"/>에 대해 지수적으로 커질 수 있고 <InlineMath math="n^{-\omega}"/>에서는 그렇지 않음을 증명했다. 단순
+                        평균은 고정된 target에는 자연스럽지만 target이 움직여야 하는 문제에는 맞지 않는다.
+                    </p>
+                </>}
+            />
+
+            <Proof title={t("Sketch of the convergence theorem", "수렴 정리의 증명 개요")}>
+                <T
+                    en={<>
+                        <p>
+                            This is a sketch in the style of Tsitsiklis (1994). The two probabilistic facts it uses are named
+                            and not proved.
+                        </p>
+                        <p>
+                            <strong>Step 1.</strong> Let <InlineMath math="\Delta = Q - q_*"/> be the error table. Subtracting{" "}
+                            <InlineMath math="q_*(s, a)"/> from both sides of the update gives, for the updated pair,
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            Tsitsiklis(1994)의 방식을 따른 개요다. 여기에 쓰이는 확률론의 두 사실은 증명하지 않고 어떤 것인지만 밝힌다.
+                        </p>
+                        <p>
+                            <strong>1단계.</strong> 오차를 <InlineMath math="\Delta = Q - q_*"/>로 쓴다. 갱신식의 양변에서{" "}
+                            <InlineMath math="q_*(s, a)"/>를 빼면, 갱신한 쌍에서 다음이 성립한다.
+                        </p>
+                    </>}
+                />
+                <BlockMath math="\begin{gathered} \Delta(s, a) \leftarrow (1 - \alpha)\, \Delta(s, a) + \alpha\,\big[h(s, a) + w\big] \\[4pt] h(s, a) = (\mathcal{T}Q)(s, a) - q_*(s, a), \qquad w = r + \gamma \max_{a'} Q(s', a') - (\mathcal{T}Q)(s, a) \end{gathered}"/>
+                <Terms items={[
+                    ["\\Delta", t("error of the table", "표의 오차")],
+                    ["h(s, a)", <T en={<>mean part of the target; since <InlineMath math="q_*"/> is the fixed point, <InlineMath math="|h| \le \gamma \lVert \Delta \rVert_\infty"/></>} ko={<>target의 평균 부분. <InlineMath math="q_*"/>가 fixed point이므로 <InlineMath math="|h| \le \gamma \lVert \Delta \rVert_\infty"/>이다</>}/>],
+                    ["w", <T en={<>noise: mean 0 given the past, and a variance of at most a constant plus a multiple of <InlineMath math="\lVert Q \rVert_\infty^2"/></>} ko={<>noise. 과거가 주어지면 평균이 0이고, 분산은 상수와 <InlineMath math="\lVert Q \rVert_\infty^2"/>의 상수배를 더한 값을 넘지 않는다</>}/>],
+                    ["\\alpha", t("step size of this update", "이번 갱신의 step size")],
+                ]}/>
+                <T
+                    en={<>
+                        <p>
+                            <strong>Step 2.</strong> The table stays bounded. With rewards in{" "}
+                            <InlineMath math="[-R_{\max}, R_{\max}]"/> and <InlineMath math="\alpha \le 1"/>, a table inside{" "}
+                            <InlineMath math="\pm B"/> with <InlineMath math="B \ge R_{\max}/(1-\gamma)"/> remains inside, since
+                            every target is at most <InlineMath math="R_{\max} + \gamma B \le B"/> in size. The noise therefore
+                            has bounded variance.
+                        </p>
+                        <p>
+                            <strong>Step 3.</strong> Split <InlineMath math="\Delta = U + W"/>, where{" "}
+                            <InlineMath math="W \leftarrow (1-\alpha) W + \alpha w"/> collects the noise and{" "}
+                            <InlineMath math="U \leftarrow (1-\alpha) U + \alpha h"/> the rest. Under the Robbins-Monro
+                            conditions, a weighted average of zero-mean noise with bounded variance tends to 0 with probability
+                            1. This is the first fact, a result on martingales. Hence <InlineMath math="W \to 0"/>.
+                        </p>
+                        <p>
+                            <strong>Step 4.</strong> Suppose that from some time on{" "}
+                            <InlineMath math="\lVert \Delta \rVert_\infty \le D"/>. Then <InlineMath math="|h| \le \gamma D"/>.
+                            The recursion for <InlineMath math="U"/> averages quantities of size at most{" "}
+                            <InlineMath math="\gamma D"/>, and because <InlineMath math="\sum \alpha = \infty"/> the weight of
+                            its old value tends to 0. So <InlineMath math="U"/> eventually lies within{" "}
+                            <InlineMath math="\gamma D + \eta"/> for any <InlineMath math="\eta > 0"/>, and with{" "}
+                            <InlineMath math="W \to 0"/> so does <InlineMath math="\Delta"/> within{" "}
+                            <InlineMath math="\gamma D + 2\eta"/>. Choose <InlineMath math="\eta"/> so small that{" "}
+                            <InlineMath math="\gamma D + 2\eta \le \tfrac{1+\gamma}{2} D"/>.
+                        </p>
+                        <p>
+                            <strong>Step 5.</strong> The bound <InlineMath math="D"/> can thus be replaced by{" "}
+                            <InlineMath math="\tfrac{1+\gamma}{2} D"/> after a finite time, and again after that. Repetition
+                            gives <InlineMath math="\Delta \to 0"/>. The second fact is that these random times can be handled
+                            one after the other with probability 1. <InlineMath math="\blacksquare"/>
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            <strong>2단계.</strong> 표는 유계다. 보상이 <InlineMath math="[-R_{\max}, R_{\max}]"/> 안에 있고{" "}
+                            <InlineMath math="\alpha \le 1"/>이라고 하자. <InlineMath math="B \ge R_{\max}/(1-\gamma)"/>이고 표의 값이 모두{" "}
+                            <InlineMath math="\pm B"/> 안에 있으면, target의 크기가 <InlineMath math="R_{\max} + \gamma B \le B"/>를 넘지
+                            않으므로 갱신한 뒤에도 그 안에 머문다. 따라서 noise의 분산도 유계다.
+                        </p>
+                        <p>
+                            <strong>3단계.</strong> <InlineMath math="\Delta = U + W"/>로 나눈다.{" "}
+                            <InlineMath math="W \leftarrow (1-\alpha) W + \alpha w"/>에는 noise만,{" "}
+                            <InlineMath math="U \leftarrow (1-\alpha) U + \alpha h"/>에는 나머지를 모은다. Robbins-Monro 조건에서, 평균이 0이고
+                            분산이 유계인 noise의 가중 평균은 확률 1로 0에 수렴한다. 이것이 첫째 사실이고 martingale에 대한 결과다. 따라서{" "}
+                            <InlineMath math="W \to 0"/>이다.
+                        </p>
+                        <p>
+                            <strong>4단계.</strong> 어느 시점부터 <InlineMath math="\lVert \Delta \rVert_\infty \le D"/>라고 하자. 그러면{" "}
+                            <InlineMath math="|h| \le \gamma D"/>다. <InlineMath math="U"/>의 점화식은 크기가{" "}
+                            <InlineMath math="\gamma D"/> 이하인 값들을 평균하고, <InlineMath math="\sum \alpha = \infty"/>이므로 예전 값의 비중은
+                            0으로 간다. 그래서 어떤 <InlineMath math="\eta > 0"/>에 대해서도 <InlineMath math="U"/>는 언젠가{" "}
+                            <InlineMath math="\gamma D + \eta"/> 안에 들어온다. <InlineMath math="W \to 0"/>이므로{" "}
+                            <InlineMath math="\Delta"/>도 <InlineMath math="\gamma D + 2\eta"/> 안에 들어온다.{" "}
+                            <InlineMath math="\eta"/>를 <InlineMath math="\gamma D + 2\eta \le \tfrac{1+\gamma}{2} D"/>가 되도록 작게
+                            잡는다.
+                        </p>
+                        <p>
+                            <strong>5단계.</strong> 유한한 시간이 지나면 <InlineMath math="D"/>를{" "}
+                            <InlineMath math="\tfrac{1+\gamma}{2} D"/>로 바꿀 수 있고, 그 뒤에도 같은 일을 되풀이할 수 있다. 따라서{" "}
+                            <InlineMath math="\Delta \to 0"/>이다. 이 무작위 시점들을 확률 1로 차례차례 다룰 수 있다는 것이 둘째 사실이다.{" "}
+                            <InlineMath math="\blacksquare"/>
+                        </p>
+                    </>}
+                />
+            </Proof>
+
+            <T
+                en={<p>
+                    In practice learning stops with some error left. The loss of acting greedily on an inexact table can be
+                    bounded:
+                </p>}
+                ko={<p>
+                    실제로는 오차가 조금 남은 상태에서 학습을 멈춘다. 정확하지 않은 표에 대해 greedy로 행동할 때의 손해에는 상한이 있다.
+                </p>}
+            />
+            <BlockMath math="\lVert Q - q_* \rVert_\infty \le \epsilon \quad \Longrightarrow \quad v_*(s) - v_\pi(s) \le \frac{2\epsilon}{1 - \gamma} \quad \text{for all } s"/>
+            <Terms items={[
+                ["\\epsilon", t("largest error of the table", "표의 최대 오차")],
+                ["\\pi", t("policy that is greedy with respect to Q", "Q에 대한 greedy 정책")],
+                ["v_*, v_\\pi", t("optimal value, and value of this policy", "optimal value와 이 정책의 value")],
+                ["\\gamma", "discount factor"],
+            ]}/>
+            <T
+                en={<p>
+                    If the gap between the best and the second-best action is larger than <InlineMath math="2\epsilon"/> in
+                    every state, the greedy policy is already optimal. A path can therefore be right long before the values
+                    are. For <InlineMath math="\gamma"/> close to 1 the factor <InlineMath math="1/(1-\gamma)"/> is large,
+                    and small errors in <InlineMath math="Q"/> can matter.
+                </p>}
+                ko={<p>
+                    모든 상태에서 가장 좋은 행동과 그다음 행동의 value 차이가 <InlineMath math="2\epsilon"/>보다 크면 greedy 정책은 이미 최적이다. 따라서 value가
+                    정확해지기 훨씬 전에 경로가 먼저 맞을 수 있다. <InlineMath math="\gamma"/>가 1에 가까우면 <InlineMath math="1/(1-\gamma)"/>이 커서{" "}
+                    <InlineMath math="Q"/>의 작은 오차도 문제가 될 수 있다.
+                </p>}
+            />
+
+            <Proof title={t("Loss of the greedy policy", "Greedy 정책의 손해")}>
+                <T
+                    en={<>
+                        <p>
+                            <strong>Step 1.</strong> Let <InlineMath math="a^*"/> be optimal in <InlineMath math="s"/> and{" "}
+                            <InlineMath math="\pi(s)"/> greedy for <InlineMath math="Q"/>. Then{" "}
+                            <InlineMath math="q_*(s, a^*) \le Q(s, a^*) + \epsilon \le Q(s, \pi(s)) + \epsilon \le q_*(s, \pi(s)) + 2\epsilon"/>.
+                            The middle inequality is the definition of greedy.
+                        </p>
+                        <p>
+                            <strong>Step 2.</strong> Subtract <InlineMath math="v_\pi(s) = q_\pi(s, \pi(s))"/> and use that both
+                            action values contain the same expected reward:
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            <strong>1단계.</strong> <InlineMath math="s"/>에서 최적인 행동을 <InlineMath math="a^*"/>,{" "}
+                            <InlineMath math="Q"/>에 대해 greedy한 행동을 <InlineMath math="\pi(s)"/>라 하자. 그러면{" "}
+                            <InlineMath math="q_*(s, a^*) \le Q(s, a^*) + \epsilon \le Q(s, \pi(s)) + \epsilon \le q_*(s, \pi(s)) + 2\epsilon"/>이다.
+                            가운데 부등식은 greedy의 정의다.
+                        </p>
+                        <p>
+                            <strong>2단계.</strong> <InlineMath math="v_\pi(s) = q_\pi(s, \pi(s))"/>를 뺀다. 두 action value에 들어 있는 기대
+                            보상은 같다.
+                        </p>
+                    </>}
+                />
+                <BlockMath math="v_*(s) - v_\pi(s) \le 2\epsilon + q_*(s, \pi(s)) - q_\pi(s, \pi(s)) = 2\epsilon + \gamma\, \mathbb{E}\big[v_*(S') - v_\pi(S')\big]"/>
+                <Terms items={[
+                    ["q_*(s, \\pi(s))", t("value of taking the greedy action once and acting optimally afterwards", "greedy 행동을 한 번 하고 그 뒤로 최적으로 행동할 때의 value")],
+                    ["q_\\pi(s, \\pi(s))", t("value of following the greedy policy throughout", "greedy 정책을 계속 따를 때의 value")],
+                    ["S'", t("next state after the greedy action", "greedy 행동 다음의 상태")],
+                    ["\\epsilon, \\gamma", t("error of the table, discount factor", "표의 오차와 discount factor")],
+                ]}/>
+                <T
+                    en={<p>
+                        <strong>Step 3.</strong> Let <InlineMath math="L"/> be the largest value of the left side over all
+                        states. Then <InlineMath math="L \le 2\epsilon + \gamma L"/>, hence{" "}
+                        <InlineMath math="L \le 2\epsilon / (1 - \gamma)"/>. <InlineMath math="\blacksquare"/>
+                    </p>}
+                    ko={<p>
+                        <strong>3단계.</strong> 모든 상태에 대한 왼쪽 값의 최댓값을 <InlineMath math="L"/>이라 하자.{" "}
+                        <InlineMath math="L \le 2\epsilon + \gamma L"/>이므로{" "}
+                        <InlineMath math="L \le 2\epsilon / (1 - \gamma)"/>이다. <InlineMath math="\blacksquare"/>
+                    </p>}
+                />
+            </Proof>
 
             <h2>{t("Maximization Bias and Double Q-Learning", "Maximization Bias와 Double Q-learning")}</h2>
             <T
@@ -178,6 +524,83 @@ const QLearningPage = () => {
                         그래서 오차가 한쪽으로만 쏠리지 않는다. 오히려 약간 낮게 추정할 수도 있다.
                     </p>
                 </>}
+            />
+            <T
+                en={<>
+                    <p>
+                        <strong>Size of the bias.</strong> If there are two actions of true value 0 and each estimate is{" "}
+                        <InlineMath math="+1"/> or <InlineMath math="-1"/> with probability one half, the maximum is{" "}
+                        <InlineMath math="-1"/> only when both are, so its mean is{" "}
+                        <InlineMath math="\tfrac34 \cdot 1 + \tfrac14 \cdot (-1) = 0.5"/>. For <InlineMath math="K"/>{" "}
+                        independent normal estimates with standard deviation <InlineMath math="\sigma"/>, the mean of the
+                        maximum is <InlineMath math="0.56\,\sigma"/> for <InlineMath math="K = 2"/>,{" "}
+                        <InlineMath math="1.16\,\sigma"/> for <InlineMath math="K = 5"/> and <InlineMath math="1.54\,\sigma"/>{" "}
+                        for <InlineMath math="K = 10"/>. It grows slowly with the number of actions and never exceeds{" "}
+                        <InlineMath math="\sigma\sqrt{2 \ln K}"/>, and it is proportional to the noise.
+                    </p>
+                    <p>
+                        The bias can reverse a decision. Suppose that from the start one action ends the episode with reward 0.
+                        Another leads, with reward 0, to a state with ten actions whose rewards are normal with mean{" "}
+                        <InlineMath math="-0.1"/> and standard deviation 1. The second choice is worse by 0.1. After one sample
+                        of each of the ten rewards, the maximum has mean <InlineMath math="-0.1 + 1.54 = 1.44"/>, and Q-learning
+                        prefers the bad action. The preference disappears only when many samples have reduced the noise. This is
+                        the structure of example 6.7 in Sutton &amp; Barto.
+                    </p>
+                    <p>
+                        <strong>What the second table changes.</strong> Let <InlineMath math="A^* = \arg\max_a Q_A(a)"/>, and
+                        let <InlineMath math="Q_B"/> be independent of <InlineMath math="Q_A"/> and unbiased with means{" "}
+                        <InlineMath math="\mu_a"/>. Conditioned on <InlineMath math="A^*"/>, the second estimate still has its
+                        ordinary mean:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>편향의 크기.</strong> 참값이 0인 행동이 두 개이고 추정값이 각각 1/2의 확률로 <InlineMath math="+1"/> 또는{" "}
+                        <InlineMath math="-1"/>이라고 하자. 최댓값이 <InlineMath math="-1"/>인 것은 둘 다 <InlineMath math="-1"/>일 때뿐이므로 평균은{" "}
+                        <InlineMath math="\tfrac34 \cdot 1 + \tfrac14 \cdot (-1) = 0.5"/>다. 표준편차가 <InlineMath math="\sigma"/>인
+                        독립 정규 추정값 <InlineMath math="K"/>개라면 최댓값의 평균은 <InlineMath math="K = 2"/>에서{" "}
+                        <InlineMath math="0.56\,\sigma"/>, <InlineMath math="K = 5"/>에서 <InlineMath math="1.16\,\sigma"/>,{" "}
+                        <InlineMath math="K = 10"/>에서 <InlineMath math="1.54\,\sigma"/>다. 행동 수에 대해서는 천천히 커져{" "}
+                        <InlineMath math="\sigma\sqrt{2 \ln K}"/>를 넘지 않고, noise의 크기에는 비례한다.
+                    </p>
+                    <p>
+                        이 편향은 선택을 뒤집을 수 있다. 출발점에서 한 행동은 보상 0으로 episode를 끝낸다고 하자. 다른 행동은 보상 0을 받고 행동이 열 개인 상태로 간다. 그 열 행동의 보상은 평균{" "}
+                        <InlineMath math="-0.1"/>, 표준편차 1인 정규분포를 따른다. 두 번째 선택이 0.1만큼 나쁘다. 그런데 열 가지 보상을 한 번씩 관측하면 최댓값의 평균은{" "}
+                        <InlineMath math="-0.1 + 1.54 = 1.44"/>이고, Q-learning은 나쁜 행동을 고른다. Sample이 많이 모여 noise가 줄어야 이 선호가 사라진다.
+                        Sutton &amp; Barto의 예제 6.7이 이런 구조다.
+                    </p>
+                    <p>
+                        <strong>두 번째 표의 효과.</strong> <InlineMath math="A^* = \arg\max_a Q_A(a)"/>라 하고, <InlineMath math="Q_B"/>는{" "}
+                        <InlineMath math="Q_A"/>와 독립이며 평균이 <InlineMath math="\mu_a"/>인 unbiased 추정값이라고 하자.{" "}
+                        <InlineMath math="A^*"/>가 정해져도 두 번째 추정값의 평균은 그대로다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\mathbb{E}\big[Q_B(A^*)\big] = \sum_a \Pr(A^* = a)\, \mathbb{E}[Q_B(a)] = \sum_a \Pr(A^* = a)\, \mu_a \;\le\; \max_a \mu_a"/>
+            <Terms items={[
+                ["A^*", t("action selected with the first table", "첫 번째 표로 고른 행동")],
+                ["\\Pr(A^* = a)", t("probability that the first table selects a", "첫 번째 표가 a를 고를 확률")],
+                ["\\mu_a", <T en={<>true value of action a, the mean of <InlineMath math="Q_B(a)"/></>} ko={<>행동 a의 참값. <InlineMath math="Q_B(a)"/>의 평균이다</>}/>],
+                ["Q_A, Q_B", t("independent estimates", "서로 독립인 추정값")],
+            ]}/>
+            <T
+                en={<p>
+                    The first equality uses the independence. In the example with ten actions all <InlineMath math="\mu_a"/>{" "}
+                    are <InlineMath math="-0.1"/>, and the result is exactly <InlineMath math="-0.1"/>. In general the bias
+                    is now zero or negative. For two actions with true values 0 and 1 and unit noise, the maximum of one
+                    table averages 1.20, and the double estimate averages{" "}
+                    <InlineMath math="\Pr(A^* = 2) = \Phi(1/\sqrt2) = 0.76"/>, where <InlineMath math="\Phi"/> is the normal
+                    distribution function. The true maximum is 1. In Q-learning the two tables also share the environment
+                    and bootstrap from each other, so the independence holds only approximately. Double Q-learning doubles
+                    the memory, and each table receives half of the updates.
+                </p>}
+                ko={<p>
+                    첫 번째 등식에 독립성을 썼다. 행동이 열 개인 예제에서는 모든 <InlineMath math="\mu_a"/>가 <InlineMath math="-0.1"/>이므로 결과도 정확히{" "}
+                    <InlineMath math="-0.1"/>이다. 일반적으로 편향은 0이거나 음수다. 참값이 0과 1인 두 행동에 표준편차 1의 noise가 있으면, 표 하나의 최댓값은 평균
+                    1.20이고 double 추정값은 평균 <InlineMath math="\Pr(A^* = 2) = \Phi(1/\sqrt2) = 0.76"/>이다.{" "}
+                    <InlineMath math="\Phi"/>는 표준정규분포의 분포함수다. 참 최댓값은 1이다. Q-learning에서는 두 표가 같은 환경을 겪고 서로의 값으로 bootstrap하므로
+                    독립성은 근사적으로만 성립한다. Double Q-learning은 메모리를 두 배로 쓰고, 표 하나가 받는 갱신은 절반이다.
+                </p>}
             />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
@@ -239,79 +662,6 @@ const QLearningPage = () => {
                     <li>Target 쪽으로 옮긴다. 대괄호 안이 TD error이고, <InlineMath math="Q = q_*"/>가 되면 평균이 0이다.</li>
                 </ol>}
             />
-
-            <Proof title={t("Why it converges (contraction)", "수렴하는 이유 (contraction)")}>
-                <T
-                    en={<>
-                        <p>
-                            Assume a finite MDP and <InlineMath math="\gamma < 1"/>. Write the right-hand side of the optimality
-                            equation as an operator:
-                        </p>
-                        <BlockMath math="(TQ)(s, a) = \mathbb{E}\big[R + \gamma \max_{a'} Q(S', a') \,\big|\, s, a\big]"/>
-                        <Terms items={[
-                            ["T", "Bellman optimality operator, which maps a table to a new table"],
-                            ["Q", "any table of action values"],
-                            ["R, S'", "random reward and next state after (s, a)"],
-                            ["\\gamma", "discount factor, here below 1"],
-                        ]}/>
-                        <p>
-                            <strong>Step 1.</strong> <InlineMath math="T"/> shrinks distances, because{" "}
-                            <InlineMath math="|\max_a x_a - \max_a y_a| \le \max_a |x_a - y_a|"/>:
-                        </p>
-                        <BlockMath math="\begin{gathered} |(TQ_1)(s,a) - (TQ_2)(s,a)| \le \gamma\, \mathbb{E}\big[\,|\max_{a'} Q_1(S',a') - \max_{a'} Q_2(S',a')|\,\big] \\[4pt] \le \gamma\, \lVert Q_1 - Q_2 \rVert_\infty \end{gathered}"/>
-                        <Terms items={[
-                            ["Q_1, Q_2", "two arbitrary tables"],
-                            ["\\lVert \\cdot \\rVert_\\infty", "largest absolute entry"],
-                            ["S'", "next state after (s, a)"],
-                        ]}/>
-                        <p>
-                            <strong>Step 2.</strong> By the Banach fixed-point theorem <InlineMath math="T"/> has exactly one fixed
-                            point, and the optimality equation says that it is <InlineMath math="q_*"/>.
-                        </p>
-                        <p>
-                            <strong>Step 3.</strong> The update can be written as{" "}
-                            <InlineMath math="Q \leftarrow (1 - \alpha) Q + \alpha (TQ + w)"/>, where the noise{" "}
-                            <InlineMath math="w"/> has mean zero given the past and a variance bounded by a constant plus a
-                            multiple of <InlineMath math="\lVert Q \rVert_\infty^2"/>. Stochastic approximation of a contraction
-                            under the two step size conditions converges to its fixed point (Jaakkola, Jordan &amp; Singh, 1994).
-                            Hence <InlineMath math="Q \to q_*"/>. <InlineMath math="\blacksquare"/>
-                        </p>
-                    </>}
-                    ko={<>
-                        <p>
-                            유한한 MDP이고 <InlineMath math="\gamma < 1"/>이라고 가정한다. Optimality equation의 우변을 operator로 쓴다.
-                        </p>
-                        <BlockMath math="(TQ)(s, a) = \mathbb{E}\big[R + \gamma \max_{a'} Q(S', a') \,\big|\, s, a\big]"/>
-                        <Terms items={[
-                            ["T", "표를 새 표로 바꾸는 Bellman optimality operator"],
-                            ["Q", "임의의 action value 표"],
-                            ["R, S'", "(s, a) 다음에 나오는 보상과 다음 상태(확률변수)"],
-                            ["\\gamma", "discount factor. 여기서는 1보다 작다"],
-                        ]}/>
-                        <p>
-                            <strong>1단계.</strong> <InlineMath math="|\max_a x_a - \max_a y_a| \le \max_a |x_a - y_a|"/>이므로{" "}
-                            <InlineMath math="T"/>는 거리를 줄인다.
-                        </p>
-                        <BlockMath math="\begin{gathered} |(TQ_1)(s,a) - (TQ_2)(s,a)| \le \gamma\, \mathbb{E}\big[\,|\max_{a'} Q_1(S',a') - \max_{a'} Q_2(S',a')|\,\big] \\[4pt] \le \gamma\, \lVert Q_1 - Q_2 \rVert_\infty \end{gathered}"/>
-                        <Terms items={[
-                            ["Q_1, Q_2", "임의의 두 표"],
-                            ["\\lVert \\cdot \\rVert_\\infty", "절댓값이 가장 큰 원소"],
-                            ["S'", "(s, a) 다음 상태"],
-                        ]}/>
-                        <p>
-                            <strong>2단계.</strong> Banach fixed-point theorem에 따라 <InlineMath math="T"/>의 fixed point는 하나뿐이고, optimality
-                            equation에 따라 그 점은 <InlineMath math="q_*"/>이다.
-                        </p>
-                        <p>
-                            <strong>3단계.</strong> 갱신식은 <InlineMath math="Q \leftarrow (1 - \alpha) Q + \alpha (TQ + w)"/>로 쓸 수
-                            있다. Noise <InlineMath math="w"/>는 과거가 주어졌을 때 평균이 0이고, 분산은 상수와{" "}
-                            <InlineMath math="\lVert Q \rVert_\infty^2"/>의 상수배를 더한 값을 넘지 않는다. contraction의 stochastic approximation은
-                            두 step size 조건에서 fixed point로 수렴한다(Jaakkola, Jordan &amp; Singh, 1994). 따라서{" "}
-                            <InlineMath math="Q \to q_*"/>이다. <InlineMath math="\blacksquare"/>
-                        </p>
-                    </>}
-                />
-            </Proof>
 
             <h2>Demo</h2>
             <T
@@ -378,6 +728,16 @@ const QLearningPage = () => {
                     R. S. Sutton, A. G. Barto,{" "}
                     <a href="http://incompleteideas.net/book/the-book-2nd.html" target="_blank" rel="noopener noreferrer">
                         <em>Reinforcement Learning: An Introduction</em></a>, 2nd ed., MIT Press, 2018. Sections 6.5–6.7.
+                </li>
+                <li>
+                    J. N. Tsitsiklis,{" "}
+                    <a href="https://doi.org/10.1007/BF00993306" target="_blank" rel="noopener noreferrer">
+                        <em>Asynchronous Stochastic Approximation and Q-Learning</em></a>, Machine Learning 16, 1994.
+                </li>
+                <li>
+                    E. Even-Dar, Y. Mansour,{" "}
+                    <a href="https://jmlr.org/papers/v5/evendar03a.html" target="_blank" rel="noopener noreferrer">
+                        <em>Learning Rates for Q-learning</em></a>, Journal of Machine Learning Research 5, 2003.
                 </li>
             </ul>
         </>

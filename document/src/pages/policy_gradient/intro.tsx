@@ -74,6 +74,84 @@ const PolicyGradientIntro = () => {
                 </>}
             />
 
+            <h2>{t("The Common Problem and the Score Function", "공통 문제와 score function")}</h2>
+            <T
+                en={<p>
+                    Given is a family of policies <InlineMath math="\pi_\theta"/> whose probabilities are differentiable in{" "}
+                    <InlineMath math="\theta"/>, and an environment that can be sampled but not differentiated. The weights
+                    that maximize the expected return <InlineMath math="J(\theta)"/> are sought. The return depends on{" "}
+                    <InlineMath math="\theta"/> only through the probabilities of the actions, so its gradient can be
+                    written as an expectation. For a single decision with the return <InlineMath math="R(a)"/> the
+                    derivation takes one line:
+                </p>}
+                ko={<p>
+                    주어진 것은 확률을 <InlineMath math="\theta"/>로 미분할 수 있는 정책들 <InlineMath math="\pi_\theta"/>와, sample은 얻을 수 있지만
+                    미분할 수는 없는 환경이다. 기대 return <InlineMath math="J(\theta)"/>를 최대로 만드는 가중치를 찾는다. Return은 행동의 확률을 통해서만{" "}
+                    <InlineMath math="\theta"/>에 의존하므로 기울기를 기댓값으로 쓸 수 있다. 행동을 한 번만 고르고 return <InlineMath math="R(a)"/>를 받는
+                    경우라면 유도는 한 줄이다.
+                </p>}
+            />
+            <BlockMath math="\nabla_\theta \sum_a \pi_\theta(a)\, R(a) = \sum_a \pi_\theta(a)\, \frac{\nabla_\theta \pi_\theta(a)}{\pi_\theta(a)}\, R(a) = \mathbb{E}_{a \sim \pi_\theta}\big[ R(a)\, \nabla_\theta \log \pi_\theta(a) \big]"/>
+            <Terms items={[
+                ["\\pi_\\theta(a)", t("probability of action a", "행동 a의 확률")],
+                ["R(a)", t("return after action a; it need not be differentiable", "행동 a 뒤의 return. 미분할 수 없어도 된다")],
+                ["\\nabla_\\theta \\log \\pi_\\theta(a)", <T en={<><strong>new term</strong>: score function</>} ko={<><strong>새로 추가된 항</strong>. score function</>}/>],
+                ["\\mathbb{E}_{a \\sim \\pi_\\theta}", t("average over actions drawn from the policy", "정책에서 뽑은 행동에 대한 평균")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        The REINFORCE page extends this to whole episodes. The score function has mean 0, since the
+                        probabilities sum to 1. A constant <InlineMath math="b"/> can therefore be subtracted from the return
+                        without changing the expectation, and this constant decides how noisy the estimate is.
+                    </p>
+                    <p>
+                        Take two actions with a softmax policy and equal logits. The score is <InlineMath math="(0.5, -0.5)"/>{" "}
+                        for the first action and <InlineMath math="(-0.5, 0.5)"/> for the second. Let the returns be 3 and 1.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        REINFORCE 페이지에서 이 식을 episode 전체로 넓힌다. 확률의 합이 1이므로 score function의 평균은 0이다. 그래서 return에서 상수{" "}
+                        <InlineMath math="b"/>를 빼도 기댓값은 변하지 않는다. 대신 추정값의 noise는 이 상수에 따라 크게 달라진다.
+                    </p>
+                    <p>
+                        행동이 둘이고 logit이 같은 softmax 정책을 보자. Score는 첫 번째 행동에서 <InlineMath math="(0.5, -0.5)"/>, 두 번째 행동에서{" "}
+                        <InlineMath math="(-0.5, 0.5)"/>다. Return은 3과 1이라고 하자.
+                    </p>
+                </>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Weight", "가중치")}</th><th>{t("Sample if action 1", "행동 1일 때의 sample")}</th><th>{t("Sample if action 2", "행동 2일 때의 sample")}</th><th>{t("Mean", "평균")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td><InlineMath math="R"/></td>
+                        <td><InlineMath math="3 \cdot (0.5, -0.5) = (1.5, -1.5)"/></td>
+                        <td><InlineMath math="1 \cdot (-0.5, 0.5) = (-0.5, 0.5)"/></td>
+                        <td><InlineMath math="(0.5, -0.5)"/></td>
+                    </tr>
+                    <tr>
+                        <td><InlineMath math="R - 2"/></td>
+                        <td><InlineMath math="1 \cdot (0.5, -0.5) = (0.5, -0.5)"/></td>
+                        <td><InlineMath math="-1 \cdot (-0.5, 0.5) = (0.5, -0.5)"/></td>
+                        <td><InlineMath math="(0.5, -0.5)"/></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    Both weights have the same mean. With the baseline 2, the average return, every sample equals the exact
+                    gradient. Without it, half of the samples point in the wrong direction. The advantage used by the later
+                    pages is this idea with a baseline that depends on the state.
+                </p>}
+                ko={<p>
+                    두 가중치의 평균은 같다. 평균 return인 2를 baseline으로 빼면 어느 sample이든 정확한 기울기와 같다. 빼지 않으면 sample의 절반이 반대 방향을 가리킨다. 뒤의
+                    페이지에 나오는 advantage는 이 생각을 상태에 따라 달라지는 baseline으로 넓힌 것이다.
+                </p>}
+            />
+
             <h2>{t("How the Methods Differ", "방법들의 차이")}</h2>
             <T
                 en={<table>
@@ -116,6 +194,52 @@ const PolicyGradientIntro = () => {
                     하나하나가 비싸다면 Continuous Control 대분류의 off-policy 방법이 데이터를 더 잘 쓴다.
                 </p>}
             />
+            <h3>{t("What each method assumes", "방법마다 필요한 가정")}</h3>
+            <T
+                en={<p>
+                    All four need fresh samples of the current policy and a differentiable policy, and none needs a model.
+                    All of them find a local optimum at best, and that only with small steps and good estimates.
+                </p>}
+                ko={<p>
+                    네 방법 모두 현재 정책으로 새로 모은 sample과 미분할 수 있는 정책이 필요하고, 모델은 필요하지 않다. 찾을 수 있는 것은 잘해야 local optimum이고, 그것도 step이
+                    작고 추정이 정확할 때다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Method", "방법")}</th><th>{t("Episodes must end", "Episode가 끝나야 하는가")}</th><th>{t("Bias of the gradient", "기울기의 편향")}</th><th>{t("Statement about one update", "갱신 한 번에 대한 보장")}</th><th>{t("Main parameter", "주로 조절하는 값")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>REINFORCE</td>
+                        <td>{t("yes", "예")}</td>
+                        <td><T en={<>none if the factor <InlineMath math="\gamma^t"/> is kept; most code, including ours, drops it</>} ko={<><InlineMath math="\gamma^t"/>를 남기면 없음. 이 저장소를 포함해 대부분의 코드는 뺀다</>}/></td>
+                        <td>{t("improves for a small enough step and the exact gradient", "정확한 기울기로 충분히 작은 step을 가면 개선된다")}</td>
+                        <td>step size</td>
+                    </tr>
+                    <tr>
+                        <td>A2C</td>
+                        <td>{t("no", "아니요")}</td>
+                        <td>{t("from errors of the critic, set by λ", "Critic의 오차에서 생기고 λ로 조절한다")}</td>
+                        <td>{t("as REINFORCE", "REINFORCE와 같다")}</td>
+                        <td>step size, λ</td>
+                    </tr>
+                    <tr>
+                        <td>TRPO</td>
+                        <td>{t("no", "아니요")}</td>
+                        <td>{t("as A2C", "A2C와 같다")}</td>
+                        <td>{t("lower bound on the return in theory; the practical version approximates it", "이론에서는 return의 하한이 있다. 실제 알고리즘은 이를 근사한다")}</td>
+                        <td>{t("radius δ of the KL constraint", "KL 제약의 반지름 δ")}</td>
+                    </tr>
+                    <tr>
+                        <td>PPO</td>
+                        <td>{t("no", "아니요")}</td>
+                        <td>{t("as A2C, and more after several epochs", "A2C와 같고, 여러 epoch을 돌면 더 커진다")}</td>
+                        <td>{t("none", "없음")}</td>
+                        <td>{t("clip range, epochs, step size", "Clipping 범위, epoch 수, step size")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <h2>{t("Notation and Background", "표기와 배경")}</h2>
             <T

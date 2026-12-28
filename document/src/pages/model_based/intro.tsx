@@ -103,6 +103,67 @@ const ModelBasedIntro = () => {
                     </p>
                 </>}
             />
+            <h3>{t("How fast an error grows", "오차가 커지는 속도")}</h3>
+            <T
+                en={<p>
+                    Suppose that the model is wrong by at most <InlineMath math="\epsilon"/> in every step, and that two
+                    states a distance <InlineMath math="x"/> apart are at most <InlineMath math="L x"/> apart one step
+                    later. After one step the error is at most <InlineMath math="\epsilon"/>. Every further step multiplies
+                    the old error by <InlineMath math="L"/> and adds a new one,{" "}
+                    <InlineMath math="e_{k+1} \le L\, e_k + \epsilon"/>. Unrolling this gives
+                </p>}
+                ko={<p>
+                    모델이 한 스텝마다 최대 <InlineMath math="\epsilon"/>만큼 틀리고, 거리가 <InlineMath math="x"/>인 두 상태가 한 스텝 뒤에 최대{" "}
+                    <InlineMath math="L x"/>만큼 떨어진다고 하자. 한 스텝 뒤의 오차는 <InlineMath math="\epsilon"/> 이하다. 그다음부터는 스텝마다 이전 오차에{" "}
+                    <InlineMath math="L"/>이 곱해지고 새 오차가 더해져 <InlineMath math="e_{k+1} \le L\, e_k + \epsilon"/>이 된다. 이 식을 풀어
+                    쓰면 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="e_H \;\le\; \epsilon \sum_{k=0}^{H-1} L^k = \epsilon\, \frac{L^H - 1}{L - 1} \quad (L \ne 1)"/>
+            <Terms items={[
+                ["e_H", t("distance between predicted and real state after H steps", "H스텝 뒤 예측한 상태와 실제 상태의 거리")],
+                ["\\epsilon", t("largest error of a single step", "한 스텝의 최대 오차")],
+                ["L", t("largest factor by which the real dynamics separates two states in one step", "실제 dynamics가 한 스텝에 두 상태의 거리를 벌리는 최대 비율")],
+                ["H", t("length of the prediction", "예측하는 길이")],
+            ]}/>
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th><InlineMath math="L"/></th><th><InlineMath math="H = 5"/></th><th><InlineMath math="H = 10"/></th><th><InlineMath math="H = 30"/></th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>{t("0.9 (stable system)", "0.9 (안정한 시스템)")}</td>
+                        <td><InlineMath math="4.1\, \epsilon"/></td>
+                        <td><InlineMath math="6.5\, \epsilon"/></td>
+                        <td><InlineMath math="9.6\, \epsilon"/></td>
+                    </tr>
+                    <tr>
+                        <td>1.0</td>
+                        <td><InlineMath math="5\, \epsilon"/></td>
+                        <td><InlineMath math="10\, \epsilon"/></td>
+                        <td><InlineMath math="30\, \epsilon"/></td>
+                    </tr>
+                    <tr>
+                        <td>{t("1.1 (unstable system)", "1.1 (불안정한 시스템)")}</td>
+                        <td><InlineMath math="6.1\, \epsilon"/></td>
+                        <td><InlineMath math="15.9\, \epsilon"/></td>
+                        <td><InlineMath math="164\, \epsilon"/></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    For a stable system a long horizon is harmless. For a pole that falls or a robot that balances,{" "}
+                    <InlineMath math="L"/> exceeds 1 and the error grows exponentially. Replanning after every action resets
+                    the error to zero, so only the error within one horizon matters. A short horizon in turn ignores later
+                    consequences, and a value function at its end supplies them.
+                </p>}
+                ko={<p>
+                    안정한 시스템에서는 horizon이 길어도 괜찮다. 쓰러지는 막대나 균형을 잡는 로봇에서는 <InlineMath math="L"/>이 1보다 크고 오차가 지수적으로 커진다. 행동할 때마다
+                    replanning하면 오차가 0에서 다시 시작하므로 horizon 하나 안에서 생긴 오차만 문제가 된다. 대신 horizon이 짧으면 그 뒤의 결과를 보지 못한다. Horizon 끝에
+                    둔 value function이 이 부분을 채운다.
+                </p>}
+            />
 
             <h2>{t("Pages in This Section", "이 대분류의 페이지")}</h2>
             <T
@@ -143,6 +204,65 @@ const ModelBasedIntro = () => {
                     AlphaZero는 tree search 페이지의 내용을 그대로 이어받으므로 두 페이지는 순서대로 읽는 편이 좋다. 나머지는 따로 읽어도 된다. Value
                     function과 policy gradient를 알고 있으면 도움이 된다. World model 페이지는 baseline이 있는 actor-critic도 쓰며, 상태 자리에는 언제나
                     latent state <InlineMath math="s = (h, z)"/>가 들어간다.
+                </p>}
+            />
+
+            <h2>{t("What Each Method Assumes", "방법마다 필요한 가정")}</h2>
+            <T
+                en={<p>
+                    All four solve the problem stated above, a high return with the help of <InlineMath math="\hat p"/>.
+                    They make different demands on the model and spend their computation at different times.
+                </p>}
+                ko={<p>
+                    네 방법 모두 위에서 정한 문제, 즉 <InlineMath math="\hat p"/>의 도움으로 return을 크게 만드는 문제를 푼다. 모델에 요구하는 것과 계산을 하는 시점이 서로
+                    다르다.
+                </p>}
+            />
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th>{t("Method", "방법")}</th><th>{t("Actions", "행동")}</th><th>{t("Model must provide", "모델에 필요한 것")}</th><th>{t("Computation while acting", "행동할 때의 계산")}</th><th>{t("What is known about the result", "결과에 대해 알려진 것")}</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>{t("CEM with MPC", "CEM을 쓰는 MPC")}</td>
+                        <td>{t("continuous", "연속")}</td>
+                        <td>{t("next state and reward for any action sequence", "임의의 action sequence에 대한 다음 상태와 보상")}</td>
+                        <td>{t("thousands of predictions per step", "스텝마다 수천 번의 예측")}</td>
+                        <td>{t("no guarantee; the search is a heuristic", "보장이 없다. Search가 heuristic이다")}</td>
+                    </tr>
+                    <tr>
+                        <td>MCTS</td>
+                        <td>{t("finite set", "유한 집합")}</td>
+                        <td>{t("exact rules, or a simulator that can be reset", "정확한 규칙이나 되돌릴 수 있는 시뮬레이터")}</td>
+                        <td>{t("many simulations per move", "한 수마다 많은 시뮬레이션")}</td>
+                        <td>{t("converges to the best move as simulations grow (UCT)", "시뮬레이션이 늘면 최선의 수로 수렴한다(UCT)")}</td>
+                    </tr>
+                    <tr>
+                        <td>AlphaZero</td>
+                        <td>{t("finite set", "유한 집합")}</td>
+                        <td>{t("exact rules", "정확한 규칙")}</td>
+                        <td>{t("fewer simulations, each with a network evaluation", "더 적은 시뮬레이션. 매번 신경망을 계산한다")}</td>
+                        <td>{t("no guarantee; strong play shown by experiment", "보장이 없다. 강한 실력은 실험으로 확인되었다")}</td>
+                    </tr>
+                    <tr>
+                        <td>Dreamer</td>
+                        <td>{t("either", "둘 다")}</td>
+                        <td>{t("latent dynamics learned from the agent's own data", "자기 데이터로 배운 latent dynamics")}</td>
+                        <td>{t("one network evaluation", "신경망 계산 한 번")}</td>
+                        <td>{t("no guarantee; as good as the model where the policy goes", "보장이 없다. 정책이 가는 곳에서 모델이 정확한 만큼만 좋다")}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    If the exact rules are known and actions are finite, tree search is the natural choice. If the robot has
+                    few action dimensions and time to compute between steps, MPC with a learned model needs the least data
+                    and adapts at once to a new goal, because the reward enters only the search. If decisions must be fast
+                    or the observation is an image, training a policy inside the model moves the cost to the training phase.
+                </p>}
+                ko={<p>
+                    정확한 규칙을 알고 행동이 유한하면 tree search가 자연스럽다. 행동의 차원이 작고 스텝 사이에 계산할 시간이 있는 로봇이라면, 학습한 모델을 쓰는 MPC가 데이터를 가장 적게
+                    쓴다. 보상은 search에만 들어가므로 목표가 바뀌어도 바로 적응한다. 빠르게 결정해야 하거나 관측이 이미지라면, 모델 안에서 정책을 학습해 계산을 학습 단계로 옮긴다.
                 </p>}
             />
         </>

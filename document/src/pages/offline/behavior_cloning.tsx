@@ -45,6 +45,18 @@ const BehaviorCloningPage = () => {
 
             <h2>{t("Imitation as Maximum Likelihood", "Maximum likelihood로 보는 imitation")}</h2>
             <T
+                en={<p>
+                    Given are trajectories of an expert <InlineMath math="\pi^*"/>, that is pairs of a state and the action
+                    the expert took. A policy whose behaviour in the environment is as good as that of the expert is sought.
+                    The rewards are unknown, and the environment cannot be used during training. The expert is assumed to
+                    choose its action from the same state that the learner receives.
+                </p>}
+                ko={<p>
+                    주어진 것은 expert <InlineMath math="\pi^*"/>의 trajectory, 즉 상태와 그때 expert가 한 행동의 쌍이다. 환경에서 expert만큼 잘 움직이는
+                    정책을 찾으려고 한다. 보상은 모르고, 학습하는 동안 환경을 쓸 수 없다. Expert는 학습하는 정책이 받는 것과 똑같은 상태를 보고 행동을 고른다고 가정한다.
+                </p>}
+            />
+            <T
                 en={<>
                     <p>
                         Let the expert generate state-action pairs. We look for the policy that makes the recorded actions most
@@ -103,6 +115,37 @@ const BehaviorCloningPage = () => {
                         행동을 하므로 그런 일이 생기지 않는다.
                     </p>
                 </>}
+            />
+            <T
+                en={<p>
+                    Maximum likelihood is the same as minimizing a divergence from the expert. In a fixed state, adding and
+                    subtracting <InlineMath math="\log \pi^*(a \mid s)"/> gives
+                </p>}
+                ko={<p>
+                    Maximum likelihood는 expert와의 divergence를 최소화하는 것과 같다. 상태를 고정하고{" "}
+                    <InlineMath math="\log \pi^*(a \mid s)"/>를 더하고 빼면 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="-\,\mathbb{E}_{a \sim \pi^*}\big[\log \pi_\theta(a \mid s)\big] = D_{\mathrm{KL}}\big(\pi^*(\cdot \mid s) \,\|\, \pi_\theta(\cdot \mid s)\big) + \mathcal{H}\big(\pi^*(\cdot \mid s)\big)"/>
+            <Terms items={[
+                ["\\pi^*(a \\mid s)", t("distribution of the expert's actions", "expert 행동의 분포")],
+                ["\\pi_\\theta(a \\mid s)", t("learned policy", "학습하는 정책")],
+                ["D_{\\mathrm{KL}}", t("KL divergence; 0 only if both distributions agree", "KL divergence. 두 분포가 같을 때만 0이다")],
+                ["\\mathcal{H}", t("entropy of the expert; it does not depend on θ", "expert의 entropy. θ와 무관하다")],
+            ]}/>
+            <T
+                en={<p>
+                    The smallest possible loss is thus the entropy of the expert, not 0. A Gaussian policy with fixed
+                    variance can only match the mean. If the expert passes an obstacle on the left in half of the cases and
+                    on the right in the other half, the mean leads into the obstacle. The Diffusion Policy page treats this
+                    case. The minimum is taken state by state, and only over states in <InlineMath math="D"/>. In all other
+                    states the loss says nothing about the policy.
+                </p>}
+                ko={<p>
+                    따라서 손실의 최솟값은 0이 아니라 expert의 entropy다. 분산이 고정된 Gaussian 정책은 평균만 맞출 수 있다. Expert가 장애물을 절반은 왼쪽으로, 절반은 오른쪽으로
+                    피한다면 평균은 장애물로 향한다. 이 경우는 Diffusion Policy 페이지에서 다룬다. 최솟값은 상태마다 따로 구하는 것이고, <InlineMath math="D"/>에 있는
+                    상태에서만 의미가 있다. 다른 상태에서 정책이 어떻게 행동할지에 대해서는 손실이 아무것도 정하지 않는다.
+                </p>}
             />
 
             <h2>{t("Compounding Error and DAgger", "Compounding error와 DAgger")}</h2>
@@ -195,6 +238,182 @@ const BehaviorCloningPage = () => {
                 </>}
             />
 
+            <h2>{t("A Problem That Attains Quadratic Growth", "이차로 커지는 예제")}</h2>
+            <T
+                en={<p>
+                    The factor <InlineMath math="T^2"/> is not an artefact of the proof. Consider a robot on a narrow path.
+                    In every state on the path the learner agrees with the expert with probability{" "}
+                    <InlineMath math="1 - \varepsilon"/>. After one wrong action it has left the path and cannot return, and
+                    every later step costs 1. The expert never pays. The learner is off the path after{" "}
+                    <InlineMath math="t"/> steps with probability <InlineMath math="1 - (1 - \varepsilon)^t"/>, so its
+                    expected cost is
+                </p>}
+                ko={<p>
+                    <InlineMath math="T^2"/>은 증명 방법 때문에 생긴 것이 아니다. 좁은 길을 가는 로봇을 생각하자. 길 위의 상태마다 학습한 정책은{" "}
+                    <InlineMath math="1 - \varepsilon"/>의 확률로 expert와 같은 행동을 한다. 한 번 틀리면 길을 벗어나 돌아오지 못하고, 그때부터 스텝마다 비용 1을
+                    낸다. Expert의 비용은 0이다. <InlineMath math="t"/>스텝 뒤에 길을 벗어나 있을 확률은{" "}
+                    <InlineMath math="1 - (1 - \varepsilon)^t"/>이므로 비용의 기댓값은 다음과 같다.
+                </p>}
+            />
+            <BlockMath math="J(\pi) = \sum_{t=1}^{T} \big( 1 - (1 - \varepsilon)^t \big) \;\approx\; \varepsilon\, \frac{T (T + 1)}{2} \quad \text{for } \varepsilon T \ll 1"/>
+            <Terms items={[
+                ["J(\\pi)", t("expected total cost of the learner", "학습한 정책의 총비용의 기댓값")],
+                ["T", t("length of an episode", "episode의 길이")],
+                ["\\varepsilon", t("probability of a mistake in a state on the path", "길 위의 상태에서 틀릴 확률")],
+                ["(1 - \\varepsilon)^t", t("probability of no mistake in t steps", "t스텝 동안 한 번도 틀리지 않을 확률")],
+            ]}/>
+            <div className="overflow-x-auto">
+                <table>
+                    <thead><tr><th><T en={<><InlineMath math="T"/>, with <InlineMath math="\varepsilon = 0.01"/></>} ko={<><InlineMath math="T"/> (<InlineMath math="\varepsilon = 0.01"/>)</>}/></th><th>{t("Cost, no way back", "돌아올 수 없을 때의 비용")}</th><th><T en={<>Bound <InlineMath math="T^2 \varepsilon"/></>} ko={<>상한 <InlineMath math="T^2 \varepsilon"/></>}/></th><th><T en={<>Cost if each mistake costs one step, <InlineMath math="T \varepsilon"/></>} ko={<>틀릴 때마다 한 스텝만 손해를 볼 때, <InlineMath math="T \varepsilon"/></>}/></th></tr></thead>
+                    <tbody>
+                    <tr><td>10</td><td>0.53</td><td>1</td><td>0.1</td></tr>
+                    <tr><td>30</td><td>4.23</td><td>9</td><td>0.3</td></tr>
+                    <tr><td>100</td><td>37.2</td><td>100</td><td>1</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <T
+                en={<p>
+                    An accuracy of 99% on the expert's states looks excellent and still loses 37 of 100 steps. The last
+                    column is the cost if the policy knows how to return at once. The difference between the two columns
+                    lies entirely in states that behavior cloning never sees. A validation error on held-out expert data
+                    cannot detect it.
+                </p>}
+                ko={<p>
+                    Expert가 들른 상태에서 99% 정확하면 아주 좋아 보이지만, 100스텝 가운데 37스텝에서 비용을 낸다. 마지막 열은 정책이 곧바로 돌아올 줄 알 때의 비용이다. 두 열의 차이는
+                    모두 behavior cloning이 한 번도 보지 못하는 상태에서 생긴다. 따로 남겨 둔 expert 데이터로 validation error를 재도 이 차이는 드러나지 않는다.
+                </p>}
+            />
+
+            <h2>{t("The Guarantee of DAgger", "DAgger의 보장")}</h2>
+            <T
+                en={<p>
+                    Training on the learner's own states changes the bound from quadratic to linear, under a condition on
+                    the task. Let <InlineMath math="Q^*_{k}(s, a)"/> be the expected cost of taking <InlineMath math="a"/>{" "}
+                    in <InlineMath math="s"/> and then following the expert, with <InlineMath math="k"/> steps left in
+                    total. Suppose that one wrong action costs at most <InlineMath math="u"/> in the long run:{" "}
+                    <InlineMath math="Q^*_k(s, a) - Q^*_k(s, \pi^*(s)) \le u"/> for all <InlineMath math="s"/>,{" "}
+                    <InlineMath math="a"/>, <InlineMath math="k"/>. If <InlineMath math="\bar\varepsilon"/> is the average
+                    probability of a mistake on the states of the <strong>learner</strong>, then
+                </p>}
+                ko={<p>
+                    학습한 정책이 직접 들른 상태에서 학습하면, 과제가 한 가지 조건을 만족할 때 상한이 이차에서 일차로 바뀐다. <InlineMath math="s"/>에서{" "}
+                    <InlineMath math="a"/>를 하고 그 뒤로 expert를 따를 때, 남은 스텝이 모두 <InlineMath math="k"/>개이면 비용의 기댓값을{" "}
+                    <InlineMath math="Q^*_{k}(s, a)"/>라고 하자. 잘못된 행동 하나가 끼치는 손해가 길게 보아 <InlineMath math="u"/> 이하라고 가정한다. 즉 모든{" "}
+                    <InlineMath math="s"/>, <InlineMath math="a"/>, <InlineMath math="k"/>에서{" "}
+                    <InlineMath math="Q^*_k(s, a) - Q^*_k(s, \pi^*(s)) \le u"/>다. <strong>학습한 정책</strong>이 들른 상태에서 틀릴 확률의
+                    평균을 <InlineMath math="\bar\varepsilon"/>이라고 하면 다음이 성립한다.
+                </p>}
+            />
+            <BlockMath math="J(\pi) \;\le\; J(\pi^*) + u\, T\, \bar\varepsilon, \qquad \bar\varepsilon = \frac1T \sum_{t=1}^{T} \Pr_{s \sim d^t_\pi}\big[\pi(s) \ne \pi^*(s)\big]"/>
+            <Terms items={[
+                ["J(\\pi), J(\\pi^*)", t("expected total cost of learner and expert", "학습한 정책과 expert의 총비용의 기댓값")],
+                ["u", <T en={<><strong>new term</strong>: largest long-run cost of one deviation</>} ko={<><strong>새로 추가된 항</strong>. 한 번 벗어났을 때 길게 보아 생기는 최대 손해</>}/>],
+                ["T", t("length of an episode", "episode의 길이")],
+                ["\\bar\\varepsilon", <T en={<><strong>new term</strong>: rate of mistakes on the states that the learner visits</>} ko={<><strong>새로 추가된 항</strong>. 학습한 정책이 들르는 상태에서 틀리는 비율</>}/>],
+                ["d^t_\\pi", t("distribution of the learner's state at step t", "t번째 스텝에서 학습한 정책의 상태 분포")],
+            ]}/>
+
+            <Proof title={t("The linear bound", "일차 상한의 증명")}>
+                <T
+                    en={<p>
+                        <strong>Step 1.</strong> Let <InlineMath math="J_t"/> be the expected cost of following{" "}
+                        <InlineMath math="\pi"/> for the first <InlineMath math="t"/> steps and the expert for the remaining
+                        ones. Then <InlineMath math="J_0 = J(\pi^*)"/> and <InlineMath math="J_T = J(\pi)"/>, and the
+                        difference telescopes:
+                    </p>}
+                    ko={<p>
+                        <strong>1단계.</strong> 처음 <InlineMath math="t"/>스텝은 <InlineMath math="\pi"/>를, 나머지는 expert를 따를 때의 비용의
+                        기댓값을 <InlineMath math="J_t"/>라고 하자. <InlineMath math="J_0 = J(\pi^*)"/>이고{" "}
+                        <InlineMath math="J_T = J(\pi)"/>이므로 차이는 다음과 같이 이웃한 항의 합으로 쓸 수 있다.
+                    </p>}
+                />
+                <BlockMath math="J(\pi) - J(\pi^*) = \sum_{t=1}^{T} (J_t - J_{t-1}) = \sum_{t=1}^{T} \mathbb{E}_{s \sim d^t_\pi}\big[ Q^*_{T-t+1}(s, \pi(s)) - Q^*_{T-t+1}(s, \pi^*(s)) \big]"/>
+                <Terms items={[
+                    ["J_t", t("cost when the expert takes over after t steps", "t스텝 뒤에 expert가 넘겨받을 때의 비용")],
+                    ["Q^*_{T-t+1}", t("cost-to-go of the expert with T − t + 1 steps left", "남은 스텝이 T − t + 1개일 때 expert를 따르는 비용")],
+                    ["d^t_\\pi", t("distribution of the learner's state at step t", "t번째 스텝에서 학습한 정책의 상태 분포")],
+                    ["\\pi(s), \\pi^*(s)", t("actions of learner and expert", "학습한 정책의 행동과 expert의 행동")],
+                ]}/>
+                <T
+                    en={<>
+                        <p>
+                            The two policies behind <InlineMath math="J_t"/> and <InlineMath math="J_{t-1}"/> agree in the first{" "}
+                            <InlineMath math="t - 1"/> steps and after step <InlineMath math="t"/>. They differ only in the
+                            action of step <InlineMath math="t"/>, which gives the second equality.
+                        </p>
+                        <p>
+                            <strong>Step 2.</strong> The bracket is 0 where the actions agree and at most <InlineMath math="u"/>{" "}
+                            elsewhere. Its expectation is at most{" "}
+                            <InlineMath math="u \Pr_{s \sim d^t_\pi}[\pi(s) \ne \pi^*(s)]"/>. Summing over{" "}
+                            <InlineMath math="t"/> gives <InlineMath math="u\, T\, \bar\varepsilon"/>.{" "}
+                            <InlineMath math="\blacksquare"/>
+                        </p>
+                    </>}
+                    ko={<>
+                        <p>
+                            <InlineMath math="J_t"/>와 <InlineMath math="J_{t-1}"/>의 두 정책은 처음 <InlineMath math="t - 1"/>스텝과{" "}
+                            <InlineMath math="t"/>번째 스텝 이후에 똑같이 행동한다. 다른 것은 <InlineMath math="t"/>번째 스텝의 행동 하나뿐이고, 여기에서 두 번째 등식이
+                            나온다.
+                        </p>
+                        <p>
+                            <strong>2단계.</strong> 괄호 안의 값은 두 행동이 같으면 0이고 다르면 <InlineMath math="u"/> 이하다. 따라서 기댓값은{" "}
+                            <InlineMath math="u \Pr_{s \sim d^t_\pi}[\pi(s) \ne \pi^*(s)]"/> 이하이고, <InlineMath math="t"/>에 대해
+                            더하면 <InlineMath math="u\, T\, \bar\varepsilon"/>이 된다. <InlineMath math="\blacksquare"/>
+                        </p>
+                    </>}
+                />
+            </Proof>
+
+            <T
+                en={<>
+                    <p>
+                        In the example with the narrow path there is no way back, so <InlineMath math="u"/> is as large as{" "}
+                        <InlineMath math="T"/> and the bound is quadratic again. DAgger does not help if a mistake cannot be
+                        repaired. If the robot can return within a few steps, <InlineMath math="u"/> is a small constant.
+                    </p>
+                    <p>
+                        It remains to bound <InlineMath math="\bar\varepsilon"/> for some policy that DAgger produces. This is
+                        the role of the regret inequality above. The loss of the best round is at most the average loss over the
+                        rounds, and the average is at most that of the best fixed policy plus the regret:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        좁은 길의 예에서는 돌아올 방법이 없으므로 <InlineMath math="u"/>가 <InlineMath math="T"/>만큼 크고 상한은 다시 이차가 된다. 실수를 되돌릴 수 없는
+                        과제에서는 DAgger도 도움이 되지 않는다. 로봇이 몇 스텝 안에 돌아올 수 있으면 <InlineMath math="u"/>는 작은 상수다.
+                    </p>
+                    <p>
+                        이제 DAgger가 만든 정책 가운데 하나에 대해 <InlineMath math="\bar\varepsilon"/>의 상한을 구하면 된다. 여기에 위의 regret 부등식을 쓴다. 가장
+                        좋은 round의 손실은 전체 round의 평균 이하이고, 그 평균은 고정된 정책 가운데 가장 좋은 것의 평균에 regret을 더한 값 이하다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\min_{i \le N} \ell_i(\pi_i) \;\le\; \frac1N \sum_{i=1}^{N} \ell_i(\pi_i) \;\le\; \varepsilon_N + \gamma_N, \qquad \varepsilon_N = \min_{\pi \in \Pi} \frac1N \sum_{i=1}^{N} \ell_i(\pi)"/>
+            <Terms items={[
+                ["\\ell_i(\\pi)", t("expected loss of π on the states visited by the policy of round i", "i번째 round의 정책이 들른 상태에서 π의 손실의 기댓값")],
+                ["\\pi_i", t("policy that acts in round i", "i번째 round에서 행동하는 정책")],
+                ["\\varepsilon_N", t("loss of the best single policy on all collected states", "모은 상태 전체에서 가장 좋은 정책 하나의 손실")],
+                ["\\gamma_N", t("average regret, which goes to 0 as N grows", "평균 regret. N이 커지면 0으로 간다")],
+                ["\\Pi", t("class of policies the network can represent", "신경망이 나타낼 수 있는 정책의 집합")],
+            ]}/>
+            <T
+                en={<p>
+                    The left side is measured on the states of <InlineMath math="\pi_i"/> itself. If the loss bounds the
+                    probability of a mistake, the best of the policies satisfies{" "}
+                    <InlineMath math="J(\pi) \le J(\pi^*) + u\, T\, (\varepsilon_N + \gamma_N)"/>. Two conditions deserve
+                    attention. The network must be able to imitate the expert on all collected states, otherwise{" "}
+                    <InlineMath math="\varepsilon_N"/> is large. The statement concerns the best policy, which has to be
+                    found by evaluation, and not necessarily the last one.
+                </p>}
+                ko={<p>
+                    왼쪽은 <InlineMath math="\pi_i"/> 자신이 들른 상태에서 잰 손실이다. 이 손실이 틀릴 확률의 상한이라면 가장 좋은 정책은{" "}
+                    <InlineMath math="J(\pi) \le J(\pi^*) + u\, T\, (\varepsilon_N + \gamma_N)"/>을 만족한다. 주의할 조건이 두 가지 있다.
+                    신경망이 모은 상태 전체에서 expert를 따라 할 수 있어야 하고, 그렇지 않으면 <InlineMath math="\varepsilon_N"/>이 크다. 그리고 이 결과는 마지막 정책이
+                    아니라 가장 좋은 정책에 대한 것이므로, 평가를 해서 골라야 한다.
+                </p>}
+            />
+
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
@@ -217,6 +436,40 @@ const BehaviorCloningPage = () => {
                     <li><strong>비용</strong>은 supervised learning과 같아서, minibatch마다 forward pass와 backward pass를 한 번씩 한다. Label은 한 스텝에
                         하나씩 늘어 모두 <InlineMath math="O(NT)"/>개다.</li>
                 </ul>}
+            />
+            <h3>{t("Other remedies and causes of failure", "다른 해결책과 실패 원인")}</h3>
+            <T
+                en={<>
+                    <p>
+                        The mismatch can also be reduced without letting the learner drive. DART (Laskey et al., 2017) adds
+                        noise to the commands of the expert while demonstrations are recorded. The expert then has to correct
+                        small deviations, and the data contain states beside the path together with the recovery. In the bound
+                        this lowers the error rate where the learner is likely to go. A robot that is steered by hand can be
+                        treated the same way, by starting demonstrations from displaced positions.
+                    </p>
+                    <p>
+                        Another failure is independent of the horizon. If the input contains a variable that is correlated with
+                        the expert's action but does not cause it, the network may rely on it. De Haan et al. (2019) study this
+                        effect and show that more input information can make the imitator worse. Past actions are a typical
+                        example: the expert's last command predicts the next one well on recorded data, but at run time the
+                        input is the learner's own last command. A low training loss together with poor driving is a sign of
+                        this problem as well as of compounding error. Measuring the loss on the learner's states, as in the
+                        demo, helps to find the cause.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        학습한 정책이 직접 움직이게 하지 않고도 분포의 차이를 줄일 수 있다. DART(Laskey et al., 2017)는 demonstration을 기록하는 동안 expert의 명령에
+                        noise를 더한다. 그러면 expert가 작은 이탈을 바로잡아야 하므로, 길옆의 상태와 거기서 돌아오는 행동이 데이터에 들어간다. 위의 상한으로 보면, 학습한 정책이 갈 만한 곳에서
+                        틀릴 확률이 낮아진다. 사람이 손으로 로봇을 움직일 때는 조금 벗어난 위치에서 demonstration을 시작하면 같은 효과를 얻는다.
+                    </p>
+                    <p>
+                        Horizon과 관계없는 실패도 있다. Expert의 행동과 상관은 있지만 원인은 아닌 변수가 입력에 들어 있으면 신경망이 그 변수에 의존할 수 있다. De Haan et
+                        al.(2019)은 이 현상을 연구해, 입력에 정보를 더 넣었을 때 결과가 오히려 나빠질 수 있음을 보였다. 지난 행동이 대표적인 예다. 기록된 데이터에서는 expert의 직전 명령이
+                        다음 명령을 잘 예측하지만, 실행할 때 입력으로 들어오는 것은 학습한 정책 자신의 직전 명령이다. 학습 손실은 낮은데 실제 주행이 나쁘다면 compounding error뿐 아니라 이
+                        문제도 의심해야 한다. 데모에서처럼 학습한 정책이 들른 상태에서 손실을 재 보면 원인을 찾는 데 도움이 된다.
+                    </p>
+                </>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
@@ -420,6 +673,16 @@ const BehaviorCloningPage = () => {
                     <a href="https://arxiv.org/abs/1011.0686" target="_blank" rel="noopener noreferrer">
                         <em>A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning</em></a>,
                     AISTATS 2011.
+                </li>
+                <li>
+                    M. Laskey, J. Lee, R. Fox, A. Dragan, K. Goldberg,{" "}
+                    <a href="https://arxiv.org/abs/1703.09327" target="_blank" rel="noopener noreferrer">
+                        <em>DART: Noise Injection for Robust Imitation Learning</em></a>, CoRL 2017.
+                </li>
+                <li>
+                    P. de Haan, D. Jayaraman, S. Levine,{" "}
+                    <a href="https://arxiv.org/abs/1905.11979" target="_blank" rel="noopener noreferrer">
+                        <em>Causal Confusion in Imitation Learning</em></a>, NeurIPS 2019.
                 </li>
             </ul>
         </>

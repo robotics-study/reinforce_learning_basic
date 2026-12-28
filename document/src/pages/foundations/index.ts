@@ -15,6 +15,8 @@ const section: ISection = {
     sections: [
         {en: "The Agent and the Environment", ko: "Agent와 환경"},
         {en: "Why the Problem Is Hard", ko: "이 문제가 어려운 이유"},
+        {en: "Evaluation and Improvement", ko: "Evaluation과 improvement"},
+        {en: "How the Sections Relax the Assumptions", ko: "대분류마다 달라지는 가정"},
         {en: "Pages in This Section", ko: "이 대분류의 페이지"},
         {en: "Background and Demos", ko: "배경 지식과 데모"},
     ],

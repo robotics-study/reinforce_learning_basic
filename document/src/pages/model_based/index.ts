@@ -16,6 +16,7 @@ const section: ISection = {
         {en: "Models and Planning", ko: "모델과 planning"},
         {en: "Learned Models and Their Errors", ko: "학습한 모델과 그 오차"},
         {en: "Pages in This Section", ko: "이 대분류의 페이지"},
+        {en: "What Each Method Assumes", ko: "방법마다 필요한 가정"},
     ],
     algorithms: [
         {
