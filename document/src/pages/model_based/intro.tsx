@@ -8,11 +8,11 @@ const MODEL = "\\hat p(s', r \\mid s, a) \\approx p(s', r \\mid s, a), \\qquad a
 
 const ModelBasedIntro = () => {
     const t = useTr()
-    const {go} = useAlgoNav()
+    const {toPage} = useAlgoNav()
     const page = (slug: string, children: ReactNode) => (
-        <button type="button" className="text-[var(--accent)] hover:underline text-left" onClick={() => go(slug)}>
+        <a {...toPage(slug)}>
             {children}
-        </button>
+        </a>
     )
     return (
         <>

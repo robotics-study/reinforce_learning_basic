@@ -8,11 +8,11 @@ const CHAIN = "\\pi(y \\mid x) = \\prod_{t=1}^{T} \\pi(y_t \\mid x, y_1, \\ldots
 
 const FrontierIntro = () => {
     const t = useTr()
-    const {go} = useAlgoNav()
+    const {toPage} = useAlgoNav()
     const page = (slug: string, children: ReactNode) => (
-        <button type="button" className="text-[var(--accent)] hover:underline text-left" onClick={() => go(slug)}>
+        <a {...toPage(slug)}>
             {children}
-        </button>
+        </a>
     )
     return (
         <>
