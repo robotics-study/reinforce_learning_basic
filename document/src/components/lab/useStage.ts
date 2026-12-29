@@ -1,9 +1,21 @@
-import {useEffect, useRef, useState} from "react"
+import {useCallback, useEffect, useRef, useState} from "react"
 import * as THREE from "three"
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js"
 
 // 3D 장면이 함께 쓰는 무대. renderer, 조명, 그림자, 카메라 조작, 테마와 크기 변화를 맡는다.
 // MuJoCo처럼 z가 위쪽이고 단위는 m다.
+
+type Point = [number, number, number]
+
+// 버튼으로 시점을 옮긴다.
+export interface View {
+    zoom: (factor: number) => void
+    // 화면의 가로 방향으로 움직인다. 양수면 오른쪽을 본다.
+    pan: (amount: number) => void
+    reset: () => void
+}
+
+export type Move = (use: (view: View) => void) => void
 
 export interface Stage {
     scene: THREE.Scene
@@ -21,8 +33,8 @@ export interface Stage {
 }
 
 export interface StageOptions {
-    from: [number, number, number]      // 바라보는 점에서 잰 카메라의 위치
-    target?: [number, number, number]
+    from: Point                         // 바라보는 점에서 잰 카메라의 위치
+    target?: Point
     shadow?: number                     // 그림자를 계산하는 범위의 절반(m)
     fov?: number
     ambient?: boolean                   // 배경 그림. 조작을 끄고 카메라가 천천히 돈다
@@ -37,6 +49,7 @@ export const useStage = (
     deps: unknown[],
 ) => {
     const box = useRef<HTMLDivElement>(null)
+    const view = useRef<View | null>(null)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -58,17 +71,43 @@ export const useStage = (
         const scene = new THREE.Scene()
         const camera = new THREE.PerspectiveCamera(fov, 1, 0.05, 200)
         camera.up.set(0, 0, 1)
-        camera.position.set(target[0] + from[0], target[1] + from[1], target[2] + from[2])
         const controls = new OrbitControls(camera, renderer.domElement)
-        controls.target.set(...target)
-        controls.enablePan = false
-        // 휠과 세로로 미는 손가락은 페이지를 넘기는 데 쓴다.
-        controls.enableZoom = false
+        const home = {offset: new THREE.Vector3(...from), target: new THREE.Vector3(...target)}
+        const goHome = () => {
+            controls.target.copy(home.target)
+            camera.position.copy(home.target).add(home.offset)
+            controls.update()
+        }
+        controls.minDistance = 0.2 * home.offset.length()
+        controls.maxDistance = 2.5 * home.offset.length()
+        controls.enablePan = !ambient
+        controls.enableZoom = !ambient
+        // 세로로 미는 손가락은 페이지를 넘긴다. 두 손가락은 확대와 이동에 쓴다.
         renderer.domElement.style.touchAction = "pan-y"
+        // 그냥 굴린 휠은 페이지를 넘기고, Ctrl이나 Cmd와 함께 굴리거나 트랙패드를 벌리면 확대한다.
+        const wheel = (e: WheelEvent) => {
+            if (!e.ctrlKey && !e.metaKey) e.stopPropagation()
+        }
+        el.addEventListener("wheel", wheel, {capture: true, passive: true})
+        view.current = {
+            zoom: (factor) => {
+                camera.position.sub(controls.target).divideScalar(factor).add(controls.target)
+                controls.update()
+            },
+            pan: (amount) => {
+                const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0)
+                right.multiplyScalar(amount * camera.position.distanceTo(controls.target))
+                camera.position.add(right)
+                controls.target.add(right)
+                controls.update()
+            },
+            reset: goHome,
+        }
         controls.enableRotate = !ambient
         controls.autoRotate = Boolean(ambient)
         controls.autoRotateSpeed = 0.8
         controls.maxPolarAngle = Math.PI / 2 - 0.03
+        goHome()
 
         const reach = Math.max(3, 2.5 * shadow)
         scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.6))
@@ -103,11 +142,15 @@ export const useStage = (
         })
         theme.observe(document.documentElement, {attributes: true, attributeFilter: ["class"]})
 
+        // 독자가 옮겨 둔 시점을 지키려고, 바라보는 점이 아니라 따라가는 점이 움직인 만큼만 옮긴다.
+        const followed = new THREE.Vector3(target[0], target[1], 0)
         const shift = new THREE.Vector3()
         const follow = (x: number, y: number) => {
-            shift.set(x - controls.target.x, y - controls.target.y, 0)
+            shift.set(x - followed.x, y - followed.y, 0)
+            followed.add(shift)
             camera.position.add(shift)
             controls.target.add(shift)
+            home.target.add(shift)
             sun.target.position.set(x, y, 0)
             sun.position.set(x + 0.4 * reach, y - 0.5 * reach, reach)
         }
@@ -161,6 +204,8 @@ export const useStage = (
             theme.disconnect()
             seen.disconnect()
             resize.disconnect()
+            el.removeEventListener("wheel", wheel, {capture: true})
+            view.current = null
             controls.dispose()
             scene.traverse((o) => {
                 if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
@@ -175,5 +220,8 @@ export const useStage = (
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, deps)
 
-    return {box, error}
+    const move: Move = useCallback((use) => {
+        if (view.current) use(view.current)
+    }, [])
+    return {box, error, move}
 }

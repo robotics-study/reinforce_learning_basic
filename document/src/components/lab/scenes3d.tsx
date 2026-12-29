@@ -94,7 +94,7 @@ const useRecord = (poses: number[], fps: number) => {
 export const CartPole3D = ({poses}: {poses: number[]}) => {
     const t = useTr()
     const record = useRecord(poses, 50)
-    const {box, error} = useStage({
+    const {box, error, move} = useStage({
         from: [0.95, -5.2, 1.3], target: [0, 0, 0.65], shadow: 3, fov: 32,
     }, ({scene, color, onTheme}) => {
         const limit = CartPole.X_LIMIT
@@ -137,14 +137,14 @@ export const CartPole3D = ({poses}: {poses: number[]}) => {
             pole.rotation.y = angle
         }
     }, [])
-    return <StageBox box={box} error={error} label={t("cart-pole", "막대를 세우는 카트")} shape="aspect-[2/1]"/>
+    return <StageBox box={box} error={error} move={move} label={t("cart-pole", "막대를 세우는 카트")} shape="aspect-[2/1]"/>
 }
 
 // poses: [각도, 토크]의 나열 (20 fps). 각도 0이 위쪽이다. 화살표 고리는 토크의 방향과 크기다.
 export const Pendulum3D = ({poses}: {poses: number[]}) => {
     const t = useTr()
     const record = useRecord(poses, 20)
-    const {box, error} = useStage({
+    const {box, error, move} = useStage({
         from: [1.5, -4.6, 0.7], target: [0, 0, 1.25], shadow: 2, fov: 34,
     }, ({scene, color, onTheme}) => {
         const stand = shadowed(new THREE.BoxGeometry(0.16, 0.16, 1.25), solid(0x94a3b8))
@@ -190,8 +190,8 @@ export const Pendulum3D = ({poses}: {poses: number[]}) => {
         }
     }, [])
     return (
-        <div className="mx-auto" style={{maxWidth: 340}}>
-            <StageBox box={box} error={error} label={t("pendulum", "진자")} shape="aspect-square"/>
+        <div className="w-full mx-auto" style={{maxWidth: 340}}>
+            <StageBox box={box} error={error} move={move} label={t("pendulum", "진자")} shape="aspect-square"/>
         </div>
     )
 }
@@ -235,7 +235,7 @@ export const PointNav3D = ({trails}: {trails: Trail[]}) => {
     const next = useRef(trails)
     next.current = trails
     const side = PointNav.SIZE
-    const {box, error} = useStage({
+    const {box, error, move} = useStage({
         from: overlook(side, side, 5 / 4), target: [side / 2, side / 2, 0], shadow: 0.75 * side, fov: FOV,
     }, (stage) => {
         const {scene, color, onTheme} = stage
@@ -284,7 +284,7 @@ export const PointNav3D = ({trails}: {trails: Trail[]}) => {
             walk(elapsed, still)
         }
     }, [])
-    return <StageBox box={box} error={error} label={t("robot navigation", "로봇 navigation")} shape="aspect-[5/4]"/>
+    return <StageBox box={box} error={error} move={move} label={t("robot navigation", "로봇 navigation")} shape="aspect-[5/4]"/>
 }
 
 export interface GridWalk {
@@ -318,7 +318,7 @@ export const Grid3D = (props: Grid3DProps) => {
         [(s % w + 0.5) * TILE + shift, (h - Math.floor(s / w) - 0.5) * TILE + shift]
     const lane = ({states}: GridWalk, i: number, n: number) => states.map((s) => at(s, (i - (n - 1) / 2) * LANE))
 
-    const {box, error} = useStage({
+    const {box, error, move} = useStage({
         from: overlook(w * TILE, h * TILE, wide ? 2.4 : 4 / 3), target: [w * TILE / 2, h * TILE / 2, 0],
         shadow: 0.75 * span, fov: FOV,
     }, (stage) => {
@@ -398,7 +398,7 @@ export const Grid3D = (props: Grid3DProps) => {
         })
         canvas.addEventListener("pointerup", (e) => {
             const toggle = next.current.onToggleWall
-            if (!toggle || !pressed || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5) return
+            if (!toggle || !pressed || e.button !== 0 || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5) return
             const r = canvas.getBoundingClientRect()
             const ray = new THREE.Raycaster()
             ray.setFromCamera(new THREE.Vector2(
@@ -420,7 +420,7 @@ export const Grid3D = (props: Grid3DProps) => {
     }, [w, h, walks.length])
     return (
         <div style={onToggleWall && {cursor: "pointer"}}>
-            <StageBox box={box} error={error} label={t("robot on a grid", "grid 위의 로봇")}
+            <StageBox box={box} error={error} move={move} label={t("robot on a grid", "grid 위의 로봇")}
                       shape={wide ? "aspect-[12/5]" : "aspect-[4/3]"}/>
         </div>
     )

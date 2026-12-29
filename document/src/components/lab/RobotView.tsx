@@ -31,7 +31,7 @@ const RobotView = ({
     next.current = {poses, speed, live}
     const zoom = ambient ? 0.78 * distance : distance
 
-    const {box, error} = useStage({
+    const {box, error, move} = useStage({
         from: [0.44 * zoom, -0.86 * zoom, 0.27 * zoom], target: [0, 0, height], ambient,
     }, ({scene, color, onTheme, follow, load}) => {
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({opacity: 0.28, fog: false}))
@@ -88,7 +88,7 @@ const RobotView = ({
         }
     }, [robot, dt, height, distance, ambient])
 
-    return <StageBox box={box} error={error} label={label}/>
+    return <StageBox box={box} error={error} label={label} move={ambient ? undefined : move}/>
 }
 
 export default RobotView

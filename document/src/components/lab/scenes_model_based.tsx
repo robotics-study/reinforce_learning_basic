@@ -309,7 +309,7 @@ export const DynamicsScene = ({arrays, seconds = STEP}: {arrays: Record<string, 
     const turns: number[] = []
     for (let k = Math.ceil(low / (2 * Math.PI)); k * 2 * Math.PI <= high; k++) turns.push(k)
     return (
-        <div className="grid grid-cols-[2fr_3fr] items-center gap-2">
+        <div className="grid sm:grid-cols-[2fr_3fr] items-center gap-2">
             <PendulumScene poses={poses}/>
             <svg viewBox="0 0 356 214" className="w-full h-auto block" role="img" aria-label="predicted and real angle">
                 <clipPath id="plot-area"><rect x="34" y="8" width="316" height="176"/></clipPath>
