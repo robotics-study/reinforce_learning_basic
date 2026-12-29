@@ -1,4 +1,4 @@
-import {Link} from "react-router-dom";
+import PageLink from "../../components/PageLink";
 import {T, useTr} from "../../libs/i18n";
 import {BlockMath, InlineMath} from "../../components/math/Tex";
 import Terms from "../../components/math/Terms";
@@ -37,14 +37,14 @@ const G1WalkPage = () => {
             <T
                 en={<p>
                     The Unitree G1 is a humanoid robot, 1.3 m tall, with 29 joints in this model. Two feet give it a small base of
-                    support, so it has to keep stepping in order not to fall. On this page <Link to="/algo/ppo">PPO</Link> teaches it
+                    support, so it has to keep stepping in order not to fall. On this page <PageLink slug="ppo">PPO</PageLink> teaches it
                     to walk at a requested speed and to recover from pushes. The policy was trained beforehand with the Python code
                     of this repository, because it needs about 30 million control steps. The simulation below is not a recording. MuJoCo
                     and the policy run in your browser, and you can steer and push the robot.
                 </p>}
                 ko={<p>
                     Unitree G1은 키 1.3 m의 휴머노이드 로봇이고, 이 모델에는 관절이 29개 있다. 두 발이 받쳐 주는 면적이 작아서 넘어지지 않으려면
-                    계속 발을 디뎌야 한다. 이 페이지에서는 <Link to="/algo/ppo">PPO</Link>로 요청한 속도로 걷고, 밀려도 균형을 되찾는 법을 가르친다.
+                    계속 발을 디뎌야 한다. 이 페이지에서는 <PageLink slug="ppo">PPO</PageLink>로 요청한 속도로 걷고, 밀려도 균형을 되찾는 법을 가르친다.
                     제어 스텝이 3천만 번쯤 필요해서 정책은 이 저장소의 Python 코드로 미리 학습해 두었다. 아래 화면은 녹화가 아니다. MuJoCo와 정책이
                     브라우저에서 실시간으로 돌고, 로봇을 조종하거나 밀어 볼 수 있다.
                 </p>}
@@ -119,7 +119,7 @@ const G1WalkPage = () => {
                     ]}/>
                     <p>
                         The action shifts the targets of the leg joints around a reference motion, as in{" "}
-                        <Link to="/algo/go2_walk">Go2 walking</Link>. The reference motion bends one leg and then the other. On its own it makes the
+                        <PageLink slug="go2_walk">Go2 walking</PageLink>. The reference motion bends one leg and then the other. On its own it makes the
                         robot topple within about a second, since nothing shifts the weight onto the standing foot. Waist and arms are not controlled by the policy.
                         The arms swing at the same gait phase.
                     </p>
@@ -150,7 +150,7 @@ const G1WalkPage = () => {
                         ["z^{\\mathrm{L}}, z^{\\mathrm{R}}", "왼발과 오른발의 높이"],
                     ]}/>
                     <p>
-                        행동은 <Link to="/algo/go2_walk">Go2 보행</Link>에서처럼 reference motion을 기준으로 다리 관절의 목표를 옮긴다. Reference motion은 두 다리를
+                        행동은 <PageLink slug="go2_walk">Go2 보행</PageLink>에서처럼 reference motion을 기준으로 다리 관절의 목표를 옮긴다. Reference motion은 두 다리를
                         번갈아 굽힌다. 디딘 발로 체중을 옮기는 동작이 없어서 reference motion만으로는 1초쯤 만에 넘어진다. 허리와 팔은 정책이 움직이지 않고, 팔은
                         같은 gait phase에 맞춰 흔들린다.
                     </p>
@@ -268,7 +268,7 @@ const G1WalkPage = () => {
                         nothing is promised. Getting up after a fall was never trained, so the demo puts the robot back on its feet.</li>
                     <li><strong>No stability guarantee.</strong> The policy was tested in simulation, not proven stable, and it has not run on a
                         real G1. Sensor noise, delay and motor limits would also have to be randomized. See{" "}
-                        <Link to="/algo/domain_randomization">domain randomization</Link>.</li>
+                        <PageLink slug="domain_randomization">domain randomization</PageLink>.</li>
                 </ul>}
                 ko={<ul>
                     <li><strong>On-policy라서 sample이 많이 든다.</strong> 갱신마다 새로 모은 제어 스텝 16,128개를 쓰고 버린다. 학습 전체는 로봇의
@@ -279,7 +279,7 @@ const G1WalkPage = () => {
                         벗어나면 어떻게 될지 알 수 없다. 넘어진 뒤 일어나는 법은 배우지 않았으므로 데모에서는 로봇을 다시 세워 준다.</li>
                     <li><strong>안정성 보장은 없다.</strong> 시뮬레이션으로 시험했을 뿐 안정성을 증명한 것이 아니고, 실제 G1에서 돌려 보지도 않았다.
                         그러려면 센서 noise와 지연, 모터의 한계도 무작위로 바꿔야 한다.{" "}
-                        <Link to="/algo/domain_randomization">Domain randomization</Link>을 참고하라.</li>
+                        <PageLink slug="domain_randomization">Domain randomization</PageLink>을 참고하라.</li>
                 </ul>}
             />
 

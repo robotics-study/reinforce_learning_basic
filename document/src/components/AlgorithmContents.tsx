@@ -14,7 +14,7 @@ const codeLinks = (algo: IAlgoData) => [
 
 const AlgorithmContents = (algo: IAlgoData) => {
     const {title, slug, contents: Contents} = algo
-    const {go, goSection} = useAlgoNav()
+    const {toPage, toSection} = useAlgoNav()
     const {lang} = useLang()
     const t = useTr()
 
@@ -44,18 +44,18 @@ const AlgorithmContents = (algo: IAlgoData) => {
 
                 <nav className="pager">
                     {prev
-                        ? <a onClick={() => go(prev.slug)}>
+                        ? <a {...toPage(prev.slug)}>
                             <div className="dir">{t("← Prev", "← 이전")}</div>
                             <div className="ttl">{pick(lang, prev.title)}</div>
                         </a>
-                        : <a onClick={() => goSection(algo.section)}>
+                        : <a {...toSection(algo.section)}>
                             <div className="dir">{t("← Prev", "← 이전")}</div>
                             <div className="ttl">
                                 {pick(lang, secTitle)} · Introduction
                             </div>
                         </a>}
                     {next
-                        ? <a className="next" onClick={() => go(next.slug)}>
+                        ? <a className="next" {...toPage(next.slug)}>
                             <div className="dir">{t("Next →", "다음 →")}</div>
                             <div className="ttl">{pick(lang, next.title)}</div>
                         </a>

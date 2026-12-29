@@ -33,8 +33,8 @@ const StitchingFigure = ({labels}: { labels: { first: string; second: string; jo
 
 const OfflineIntro = () => {
     const t = useTr()
-    const {go} = useAlgoNav()
-    const link = (slug: string, text: string) => <a className="cursor-pointer" onClick={() => go(slug)}>{text}</a>
+    const {toPage} = useAlgoNav()
+    const link = (slug: string, text: string) => <a className="cursor-pointer" {...toPage(slug)}>{text}</a>
     return (
         <>
             <T

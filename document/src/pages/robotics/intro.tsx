@@ -1,4 +1,4 @@
-import {Link} from "react-router-dom";
+import PageLink from "../../components/PageLink";
 import {T, useTr} from "../../libs/i18n";
 import {BlockMath, InlineMath} from "../../components/math/Tex";
 import Terms from "../../components/math/Terms";
@@ -129,19 +129,19 @@ const RoboticsIntro = () => {
             <h2>{t("Methods Used for Legged Robots", "다리 로봇에 쓰는 방법")}</h2>
             <T
                 en={<p>
-                    <Link to="/algo/go2_walk">Go2 Walking with ARS</Link> uses a small linear policy and random search, which is enough
+                    <PageLink slug="go2_walk">Go2 Walking with ARS</PageLink> uses a small linear policy and random search, which is enough
                     for a quadruped on flat ground and fits in a browser. A humanoid falls much more easily.{" "}
-                    <Link to="/algo/g1_walk">G1 Humanoid Walking with PPO</Link> uses a neural network, hundreds of simulated robots
-                    and <Link to="/algo/ppo">PPO</Link>, which is also the usual choice in research. For a real robot,{" "}
-                    <Link to="/algo/domain_randomization">domain randomization</Link> is added so that the policy tolerates the
+                    <PageLink slug="g1_walk">G1 Humanoid Walking with PPO</PageLink> uses a neural network, hundreds of simulated robots
+                    and <PageLink slug="ppo">PPO</PageLink>, which is also the usual choice in research. For a real robot,{" "}
+                    <PageLink slug="domain_randomization">domain randomization</PageLink> is added so that the policy tolerates the
                     differences between simulation and hardware.
                 </p>}
                 ko={<p>
-                    <Link to="/algo/go2_walk">ARS로 배우는 Go2 보행</Link>에서는 작은 선형 정책과 random search를 쓴다. 사족보행 로봇이
+                    <PageLink slug="go2_walk">ARS로 배우는 Go2 보행</PageLink>에서는 작은 선형 정책과 random search를 쓴다. 사족보행 로봇이
                     평지를 걷는 데에는 이것으로 충분하고 브라우저에서도 돌아간다. 휴머노이드는 훨씬 쉽게 넘어진다.{" "}
-                    <Link to="/algo/g1_walk">PPO로 배운 G1 휴머노이드 보행</Link>에서는 신경망과 시뮬레이션 로봇 수백 대,{" "}
-                    <Link to="/algo/ppo">PPO</Link>를 쓴다. 연구에서도 보통 이렇게 한다. 실제 로봇에 올릴 때는 시뮬레이션과 다른 점을 견디도록{" "}
-                    <Link to="/algo/domain_randomization">domain randomization</Link>을 더한다.
+                    <PageLink slug="g1_walk">PPO로 배운 G1 휴머노이드 보행</PageLink>에서는 신경망과 시뮬레이션 로봇 수백 대,{" "}
+                    <PageLink slug="ppo">PPO</PageLink>를 쓴다. 연구에서도 보통 이렇게 한다. 실제 로봇에 올릴 때는 시뮬레이션과 다른 점을 견디도록{" "}
+                    <PageLink slug="domain_randomization">domain randomization</PageLink>을 더한다.
                 </p>}
             />
 

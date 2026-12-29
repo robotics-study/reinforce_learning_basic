@@ -9,11 +9,11 @@ const OBJECTIVE = "\\pi_* \\in \\arg\\max_\\pi\\; \\mathbb{E}_\\pi\\big[R_1 + \\
 
 const FoundationsIntro = () => {
     const t = useTr()
-    const {go} = useAlgoNav()
+    const {toPage} = useAlgoNav()
     const page = (slug: string, children: ReactNode) => (
-        <button type="button" className="text-[var(--accent)] hover:underline text-left" onClick={() => go(slug)}>
+        <a {...toPage(slug)}>
             {children}
-        </button>
+        </a>
     )
     return (
         <>

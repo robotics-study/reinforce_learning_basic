@@ -6,8 +6,8 @@ import Terms from "../../components/math/Terms";
 
 const ValueBasedIntro = () => {
     const t = useTr()
-    const {go} = useAlgoNav()
-    const link = (slug: string, title: string) => <a onClick={() => go(slug)} className="cursor-pointer">{title}</a>
+    const {toPage} = useAlgoNav()
+    const link = (slug: string, title: string) => <a className="cursor-pointer" {...toPage(slug)}>{title}</a>
     const rows: Array<[ReactNode, string, string, string]> = [
         [link("function_approximation", "Function Approximation"),
             t("the value itself, with fixed features", "정해 둔 feature로 계산한 value"),
